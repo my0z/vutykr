@@ -69,7 +69,7 @@ for h in $SITES; do
   curl -s -m 25 -A "$UA" "https://$h/sitemap.xml" -o /tmp/sm.xml
   total=$(grep -c "<loc>" /tmp/sm.xml); dups=$(grep -o "<loc>[^<]*" /tmp/sm.xml | sort | uniq -d | wc -l); tp=$(grep -c "/t/" /tmp/sm.xml)
   bad=0; for u in $(grep -o "<loc>[^<]*" /tmp/sm.xml | sed 's/<loc>//' | shuf -n 6 --random-source=<(yes)); do
-    r=$(curl -s -m 20 -A "Mozilla/5.0 (compatible; Googlebot/2.1)" -D /tmp/hd.txt -o /tmp/pg.html -w "%{http_code}" "$u")
+    r=$(curl -s -m 20 -A "$UA" -D /tmp/hd.txt -o /tmp/pg.html -w "%{http_code}" "$u")
     if [ "$r" != 200 ] || grep -qi "x-robots-tag:.*noindex" /tmp/hd.txt || grep -qi '<meta name="robots" content="[^"]*noindex' /tmp/pg.html || ! grep -q 'rel="canonical"' /tmp/pg.html || ! grep -q 'application/ld+json' /tmp/pg.html; then flag "$h 색인 문제 의심 $u ($r)"; bad=1; fi; done
   echo "$h 사이트맵 $total개 중복 $dups 주제페이지 $tp 표본점검 $([ $bad = 0 ] && echo 정상 || echo 이상)"
   [ "$dups" != 0 ] && flag "$h 사이트맵 중복 $dups"

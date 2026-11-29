@@ -14,6 +14,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           bash scripts/health-check.sh > /tmp/health.txt 2>&1 || true
-          bash scripts/health-check.sh -q 2>&1 | head -0 || true
           grep -E "^!!|^== " /tmp/health.txt
           if grep -q "^!!" /tmp/health.txt; then echo "::error::점검에서 이상이 발견됐습니다"; cat /tmp/health.txt; exit 1; fi
