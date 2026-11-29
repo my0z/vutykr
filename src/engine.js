@@ -441,6 +441,10 @@ const handler = {
       }
     }
     if (path === '/' || path === '/index.html') ctx.waitUntil(track(env, req, { type: 'view' }));
+    else if (req.method === 'GET' && /^\/(item\/\d+|guide\/.+|t\/.+|c\/.+|all)$/.test(path) && !isAuto(req)) { // 검색에서 바로 들어오는 상품과 가이드와 주제 페이지도 방문으로 센다 (그 전에는 홈만 셌다)
+      let pn = path; try { pn = decodeURIComponent(path); } catch (e) {}
+      ctx.waitUntil(track(env, req, { type: 'view', code: 'page', name: pn.slice(0, 90) }));
+    }
     { const sr = await seo(req, env, url, ctx, { products: getProducts, clicks: () => getClicks(env, ctx), hist: id => getHist(env, id) }); if (sr) return sr; }
     if (url.pathname === '/api/debug') {
       if (!authed(req, env)) return new Response('Not found', { status: 404 }); // 환경 정보는 관리자만 본다

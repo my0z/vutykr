@@ -209,6 +209,25 @@ async function admin(req, env, url) {
   const catOf = Object.fromEntries(((pj && pj.products) || []).map(p => [String(p.id), p.category]));
   const byCat = {}; cl.forEach(r => { const c = catOf[String(r.pid)] || '목록에서 빠진 상품'; byCat[c] = (byCat[c] || 0) + r.c; });
   const catRows = Object.entries(byCat).map(([k, c]) => ({ k, c })).sort((a, b) => b.c - a.c).slice(0, 12);
+  // 새 통계: 들어온 페이지와 검색엔진 구분과 한국 비율과 로봇 현황과 내부 검색어
+  const SRC = "CASE WHEN ref='' THEN '직접 접속' WHEN ref LIKE '%google.%' THEN '구글' WHEN ref LIKE '%naver.%' THEN '네이버' WHEN ref LIKE '%daum.%' OR ref LIKE '%kakao.%' THEN '다음 카카오' WHEN ref LIKE '%bing.%' THEN '빙' WHEN ref LIKE '%threads.%' THEN '스레드' WHEN ref LIKE '%instagram.%' THEN '인스타그램' WHEN ref LIKE '%facebook.%' OR ref LIKE '%fb.%' THEN '페이스북' WHEN ref LIKE '%youtube.%' THEN '유튜브' ELSE '기타 사이트' END";
+  const PT = "CASE WHEN name LIKE '/item/%' THEN '상품 페이지' WHEN name LIKE '/guide/%' THEN '구매 가이드' WHEN name LIKE '/t/%' THEN '주제 모음' WHEN name LIKE '/c/%' THEN '분야 랭킹' WHEN name='/all' THEN '전체 상품' ELSE '홈' END";
+  const sf = p => p.catch(() => []);
+  const [land, ptype, srcg, krg, bsplit, basn, sq] = await Promise.all([
+    sf(q(env, `SELECT name k, COUNT(*) c FROM hits ${W} AND type='view' AND code='page' GROUP BY name ORDER BY c DESC LIMIT 15`, since)),
+    sf(q(env, `SELECT ${PT} k, COUNT(*) c FROM hits ${W} AND type='view' GROUP BY k ORDER BY c DESC`, since)),
+    sf(q(env, `SELECT ${SRC} k, COUNT(*) c FROM hits ${W} AND type='view' GROUP BY k ORDER BY c DESC`, since)),
+    sf(q(env, `SELECT CASE WHEN country='KR' THEN '한국' WHEN country='' THEN '알 수 없음' ELSE '해외' END k, SUM(type='view') v, SUM(type='click') c FROM hits ${W} GROUP BY k`, since)),
+    sf(q(env, `SELECT bot k, COUNT(*) c FROM hits WHERE ts>=? GROUP BY bot`, since)),
+    sf(q(env, `SELECT CASE WHEN asn IS NULL OR asn='' THEN '(망 정보 없음)' ELSE asn END k, COUNT(*) c FROM hits WHERE bot=1 AND ts>=? GROUP BY k ORDER BY c DESC LIMIT 8`, since)),
+    sf(q(env, `SELECT name k, COUNT(*) c FROM hits ${W} AND type='click' AND pid='search' GROUP BY name ORDER BY c DESC LIMIT 10`, since))
+  ]);
+  const kr = Object.fromEntries(krg.map(r => [r.k, r]));
+  const krV = (kr['한국'] || {}).v || 0, krC = (kr['한국'] || {}).c || 0, allV = krg.reduce((a, r) => a + (r.v || 0), 0);
+  const human = (bsplit.find(r => r.k === 0) || {}).c || 0, robot = (bsplit.find(r => r.k === 1) || {}).c || 0;
+  const engines = srcg.filter(r => ['구글', '네이버', '다음 카카오', '빙'].includes(r.k)).reduce((a, r) => a + r.c, 0);
+  const prodN = {}; ((pj && pj.products) || []).forEach(p => { prodN[p.category] = (prodN[p.category] || 0) + 1; });
+  const catEff = Object.keys(prodN).map(k => ({ k: `${k} · 상품 ${prodN[k]}개`, c: Math.round(((byCat[k] || 0) / prodN[k]) * 100) / 100, raw: byCat[k] || 0 })).sort((a, b) => b.c - a.c).slice(0, 12);
   const wnames = ['일', '월', '화', '수', '목', '금', '토'];
   const wmap = Object.fromEntries(wk.map(r => [r.k, r.c]));
   const wrows = wnames.map((k, i) => ({ k: k + '요일', c: wmap[i] || 0 }));
@@ -264,6 +283,10 @@ button{background:var(--p1);color:#fff;border:0;border-radius:8px;padding:6px 12
 <div class="kpi"><b>${num(t.c)}</b><span>상품 클릭</span></div>
 <div class="kpi"><b>${ctr}%</b><span>클릭률</span></div>
 <div class="kpi"><b>${num(bots[0] && bots[0].c)}</b><span>제외된 봇</span></div>
+<div class="kpi"><b>${allV ? Math.round(krV / allV * 100) : 0}%</b><span>한국 방문 비율</span></div>
+<div class="kpi"><b>${num(engines)}</b><span>검색엔진 유입 (구글 네이버 다음 빙)</span></div>
+<div class="kpi"><b>${human + robot ? Math.round(human / (human + robot) * 100) : 0}%</b><span>사람 비율 (로봇 ${num(robot)}건 제외)</span></div>
+<div class="kpi"><b>${krV ? (krC / krV * 100).toFixed(1) : '0.0'}%</b><span>한국 방문 클릭률</span></div>
 <div class="kpi"><b>${num(usage.req)}</b><span>오늘 요청 추정 (경고 기준 ${num(usage.lim)})</span></div>
 <div class="kpi"><b>${num(usage.month)}</b><span>이번 달 요청 추정 (계정 포함 1000만)</span></div>
 <div class="kpi"><b>${num(usage.img)}</b><span>이번 달 이미지 변환 (한도 ${num(usage.imgLim)})</span></div>
@@ -275,6 +298,12 @@ button{background:var(--p1);color:#fff;border:0;border-radius:8px;padding:6px 12
 <div class="box"><h2>시간대별 방문</h2>${hours}</div>
 <div class="box"><h2>요일별 방문</h2>${bars(wrows)}</div>
 <div class="box"><h2>분야별 클릭</h2>${bars(catRows)}</div>
+<div class="box"><h2>유입 경로 분류 (구글 · 네이버 · SNS)</h2>${bars(srcg)}</div>
+<div class="box"><h2>들어온 페이지 종류</h2>${bars(ptype)}<p class="mute">검색에서 바로 들어온 방문은 상품과 가이드와 주제 페이지로 잡힙니다 (이 기능을 켠 날부터 쌓임)</p></div>
+<div class="box"><h2>들어온 페이지 TOP</h2>${bars(land, r => r.k)}</div>
+<div class="box"><h2>분야별 상품당 클릭 (효율)</h2>${bars(catEff)}<p class="mute">숫자는 상품 1개당 클릭 수입니다. 높은 분야에 상품과 글을 더 넣으면 좋습니다</p></div>
+<div class="box"><h2>검색창에 친 말 TOP</h2>${bars(sq)}</div>
+<div class="box"><h2>걸러진 로봇 접속 망 TOP</h2>${bars(basn)}</div>
 <div class="box"><h2>유입 경로</h2>${bars(ref)}</div>
 <div class="box"><h2>국가</h2>${bars(country)}</div>
 <div class="box"><h2>도시</h2>${bars(city)}</div>
