@@ -52,6 +52,7 @@ const norm = (p, category, badge = '') => ({
   price: p.productPrice,
   image: String(p.productImage || '').replace(/^http:/, 'https:'),
   url: p.productUrl,
+  rocket: p.isRocket ? 1 : 0, // 로켓배송 여부 (구매율이 높아서 순위와 표시에 쓴다)
   badge
 });
 
@@ -262,7 +263,7 @@ async function refresh(env, opts = {}) {
       products.push(norm(p, fc, badge));
     }
   };
-  const slim = p => ({ productId: p.productId, productName: p.productName, productPrice: p.productPrice, productImage: p.productImage, productUrl: p.productUrl });
+  const slim = p => ({ productId: p.productId, productName: p.productName, productPrice: p.productPrice, productImage: p.productImage, productUrl: p.productUrl, isRocket: p.isRocket });
 
   // 검색 결과는 검색어별로 KV에 보관하고 이번에는 가장 오래된 검색어부터 일부만 새로 불러온다
   let pool = {};

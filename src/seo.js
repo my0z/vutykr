@@ -41,7 +41,9 @@ const faqLd = (faq = SITE.faq) => ld({
   mainEntity: faq.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } }))
 });
 // 검색엔진용 목록은 상품 본문 페이지로 잇는다 (방문자가 보는 화면의 상품 링크는 쿠팡으로 바로 간다)
-const li = list => `<ul>${list.map(p => `<li><a href="/item/${esc(p.id)}">${esc(p.name)}</a> ${won(p.price)}</li>`).join('')}</ul>`;
+const RK = p => (p.rocket ? ' <span class="rk" style="color:#0a7d4f;font-size:.85em">로켓배송</span>' : '');
+const rfirst = a => { const w = p => (p.rocket === 1 ? 0 : p.rocket === 0 ? 2 : 1); return a.map((p, i) => [p, i]).sort((x, y) => w(x[0]) - w(y[0]) || x[1] - y[1]).map(x => x[0]); }; // 로켓배송을 앞에 둔다 (모르는 상품은 가운데 · 같은 그룹 안에서는 원래 인기 순서 그대로)
+const li = list => `<ul>${list.map(p => `<li><a href="/item/${esc(p.id)}">${esc(p.name)}</a> ${won(p.price)}${RK(p)}</li>`).join('')}</ul>`;
 const faqHtml = (faq = SITE.faq) => `<section class="faq"><h2>자주 묻는 질문</h2>${faq.map(f => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('')}</section>`;
 // 분야마다 질문과 답을 만든다 (검색엔진과 AI 답변이 그대로 가져갈 수 있게 짧고 분명한 문장으로 쓴다)
 const catFaq = c => {
@@ -133,7 +135,7 @@ function buildTopic(c, k, list) {
 <nav class="crumb"><a href="/">홈</a> › ${season ? '<span>시즌 추천</span>' : `<a href="${catUrl(c)}">${esc(c)}</a>`} › <span>${esc(label)}</span></nav>
 <section><h1>${esc(label)} 추천 가격 비교 (${ym})</h1><p>${esc(label)} 상품 ${items.length}개를 쿠팡 판매 데이터로 모았습니다. 가장 싼 상품은 ${fmt(mn)}원 중간 가격은 ${fmt(md)}원 가장 비싼 상품은 ${fmt(mx)}원입니다. ${esc(cfg.intro || '')}</p></section>
 <section><h2>가격대별 분포</h2><table class="ip-table"><tbody>${dist.map(([nm, n]) => `<tr><th>${esc(nm)}</th><td>${n}개</td></tr>`).join('')}</tbody></table></section>
-<section><h2>${esc(label)} 인기 순위 TOP${top.length}</h2><ol>${top.map(p => `<li><a href="/item/${esc(p.id)}">${esc(p.name)}</a> ${won(p.price)}</li>`).join('')}</ol></section>
+<section><h2>${esc(label)} 인기 순위 TOP${top.length}</h2><ol>${top.map(p => `<li><a href="/item/${esc(p.id)}">${esc(p.name)}</a> ${won(p.price)}${RK(p)}</li>`).join('')}</ol></section>
 <section><h2>${esc(label)} 가장 저렴한 상품 TOP${cheap.length}</h2><ol>${cheap.map(p => `<li><a href="/item/${esc(p.id)}">${esc(p.name)}</a> ${won(p.price)}</li>`).join('')}</ol></section>
 ${units.length ? `<section><h2>단위 가격으로 비교하면</h2><ul class="ip-tips">${units.map(x => `<li><a href="/item/${esc(x.p.id)}">${esc(x.p.name)}</a> ${esc(x.u)}</li>`).join('')}</ul><p class="ip-note">상품명에 적힌 용량으로 계산한 추정값입니다.</p></section>` : ''}
 ${tip ? `<section><h2>${esc(season ? label : c)} 고를 때 확인할 점</h2><ul class="ip-tips">${tip}</ul>${!season && hasGuide(c) ? `<p><a href="${guideUrl(c)}">${esc(c)} 구매 가이드 전체 보기</a></p>` : ''}</section>` : ''}
@@ -151,10 +153,41 @@ ${rel.length ? `<section><h2>${esc(season ? '다른 시즌 추천' : c + ' 다�
   };
 }
 
+
+// ---------- 가격 내림 특가: 최근 14일 최고가보다 5% 이상 싸진 상품 (이 사이트가 기록한 가격 기준) ----------
+async function getDrops(env, list) {
+  if (!env.DB) return [];
+  try {
+    const rows = (await env.DB.prepare('SELECT l.pid pid, (SELECT MAX(h.price) FROM price_hist h WHERE h.pid = l.pid AND h.ts > ?) mx FROM price_last l').bind(Date.now() - 14 * 86400e3).all()).results || [];
+    const byId = new Map(list.map(p => [p.id, p]));
+    return rows.map(r => { const p = byId.get(String(r.pid)); return p && p.price && r.mx && r.mx > p.price ? { p, old: r.mx, cur: p.price, pct: Math.round((r.mx - p.price) / r.mx * 100) } : null; })
+      .filter(x => x && x.pct >= 5 && x.old - x.cur >= 500).sort((a, b) => (b.p.rocket || 0) - (a.p.rocket || 0) || b.pct - a.pct).slice(0, 40);
+  } catch (e) { return []; }
+}
+function buildDeals(drops, list) {
+  if (drops.length < TMIN) return null;
+  const now = new Date(Date.now() + 9 * 3600e3), ym = `${now.getUTCFullYear()}년 ${now.getUTCMonth() + 1}월`;
+  const title = `가격 내림 특가 TOP${Math.min(10, drops.length)} ${ym} | ${SITE.name}`;
+  const desc = `최근 2주 동안 가격이 내린 쿠팡 상품 ${drops.length}개를 모았습니다. 가장 많이 내린 상품은 ${drops.reduce((m, x) => Math.max(m, x.pct), 0)}%이고 이 사이트가 기록한 가격 기준입니다`.slice(0, 150);
+  const faq = [
+    { q: '가격 내림은 어떻게 계산하나요', a: '이 사이트가 쿠팡 파트너스 데이터를 불러올 때 기록한 가격에서 최근 14일 안의 가장 높은 가격과 지금 가격을 비교합니다. 5% 이상 싸진 상품만 보여 줍니다.' },
+    { q: '표시된 가격이 쿠팡 가격과 다를 수 있나요', a: '네 가격과 재고는 수시로 바뀝니다. 기록 시점과 다를 수 있으니 구매 전에 쿠팡에서 최신 가격을 확인하세요.' }
+  ];
+  const body = `<article class="ip gd ssr"><nav class="crumb"><a href="/">홈</a> › <span>가격 내림 특가</span></nav>
+<section><h1>가격 내림 특가 (${ym})</h1><p>최근 2주 동안 가격이 내린 상품 ${drops.length}개를 모았습니다. 로켓배송 상품을 앞에 두었습니다.</p></section>
+<section><h2>가격이 내린 상품</h2><table class="ip-table cmp"><thead><tr><th>상품</th><th>이전 최고가</th><th>지금</th><th>내림</th></tr></thead><tbody>${drops.map(x => `<tr><td><a href="/item/${esc(x.p.id)}">${esc(x.p.name)}</a>${RK(x.p)}</td><td>${fmt(x.old)}원</td><td>${fmt(x.cur)}원</td><td>-${x.pct}%</td></tr>`).join('')}</tbody></table></section>
+<p class="ip-note">이 사이트가 기록한 가격 기준이며 가격과 재고는 쿠팡에서 바뀔 수 있습니다. ${esc(SITE.name)} 사이트는 상품을 소개만 하는 사이트이며 판매 당사자가 아닙니다.</p></article>${faqHtml(faq)}`;
+  return {
+    title, desc, canonical: abs('/deals'), body,
+    ld: [crumbs([['홈', '/'], ['가격 내림 특가', '/deals']]), ld({ '@type': 'CollectionPage', name: '가격 내림 특가', url: abs('/deals'), description: desc, inLanguage: 'ko-KR' }), ld(itemList(drops.slice(0, 10).map(x => x.p), `${SITE.name} 가격 내림 특가`)), faqLd(faq)]
+  };
+}
+
 function route(p) {
   if (p === '/' || p === '/index.html') return { t: 'home' };
   if (p === '/about' || p === '/privacy' || p === '/terms') return { t: 'legal', k: p.slice(1) };
   if (p === '/all') return { t: 'all' };
+  if (p === '/deals') return { t: 'deals' };
   const im = p.match(/^\/item\/(\d{1,20})$/);
   if (im) return { t: 'item', id: im[1] };
   const gm = p.match(/^\/guide\/(.+)$/);
@@ -227,6 +260,8 @@ function buildItem(p, list, hist) {
   const facts = [
     ['카테고리', cat],
     ['쿠팡 판매가', p.price ? `${fmt(p.price)}원` : '쿠팡에서 확인'],
+    p.rocket ? ['배송', '로켓배송'] : null,
+    hist.length >= 2 && p.price && Math.max(...hist.filter(h => h.ts > Date.now() - 14 * 86400e3).map(h => h.price), 0) > p.price ? ['14일 최고가 대비', `${Math.round((1 - p.price / Math.max(...hist.filter(h => h.ts > Date.now() - 14 * 86400e3).map(h => h.price))) * 100)}% 낮음 (이 사이트 기록 기준)`] : null,
     unit ? ['단위 가격', unit + ' 상품명의 용량 기준 추정'] : null,
     idx >= 0 ? ['같은 카테고리 가격 순위', `${byPrice.length}개 중 ${idx + 1}번째로 저렴 (이 사이트에 담긴 상품 기준)`] : null
   ].filter(Boolean);
@@ -293,6 +328,7 @@ function build(r, list) {
   if (r.t === 'item') return buildItem(r.p, list, r.hist || []);
   if (r.t === 'guide') return buildGuide(r.c, list);
   if (r.t === 'topic') return buildTopic(r.c, r.k, list);
+  if (r.t === 'deals') return buildDeals(r.drops || [], list);
   if (r.t === 'legal') { const g = legalPage(SITE, r.k); return { title: g.title, desc: g.desc, canonical: abs('/' + r.k), body: g.body, ld: [crumbs([['홈', '/'], [g.title.split(' | ')[0], '/' + r.k]])] }; }
   const top = list.slice(0, 20);
   if (r.t === 'home') {
@@ -302,6 +338,7 @@ function build(r, list) {
       const l = list.filter(p => p.category === c).slice(0, 5);
       if (l.length) body += `<h2><a href="${catUrl(c)}">${esc(c)} 인기 랭킹</a></h2>${li(l)}`;
     }
+    if (r.drops && r.drops.length >= TMIN) body += `<h2><a href="/deals">가격 내림 특가</a></h2><ul>${r.drops.slice(0, 5).map(x => `<li><a href="/item/${esc(x.p.id)}">${esc(x.p.name)}</a> -${x.pct}% ${fmt(x.cur)}원${RK(x.p)}</li>`).join('')}</ul>`;
     { const t = topicList(list).filter(x => !/^p[0-3]$/.test(x.k)).slice(0, 24); if (t.length) body += `<h2>인기 추천 모음</h2><ul>${t.map(x => `<li><a href="${topicUrl(x.c, x.k)}">${esc(topicLabel(x.c, x.k))}</a></li>`).join('')}</ul>`; }
     if (SITE.guides) body += `<h2>분야별 구매 가이드</h2><ul>${Object.keys(SITE.guides).map(c => `<li><a href="${guideUrl(c)}">${esc(c)} 구매 가이드</a></li>`).join('')}</ul>`;
     body += `</section>${faqHtml()}`;
@@ -387,7 +424,7 @@ function robots() {
 async function sitemap(env) {
   const d = await load(env);
   const last = d && d.updatedAt ? String(d.updatedAt).slice(0, 10) : new Date().toISOString().slice(0, 10);
-  const urls = [['/', 1.0], ['/all', 0.8], ...Object.keys(SITE.cats).map(c => [catUrl(c), 0.7]), ...Object.keys(SITE.guides || {}).map(c => [guideUrl(c), 0.8]), ...(d && d.products ? topicList(d.products).map(t => [topicUrl(t.c, t.k), t.c === '시즌' ? 0.8 : 0.6]) : []), ['/about', 0.3], ['/privacy', 0.2], ['/terms', 0.2], ...[...new Set(((d && d.products) || []).map(x => x.id))].slice(0, 2000).map(id => ['/item/' + id, 0.6])];
+  const urls = [['/', 1.0], ['/all', 0.8], ...Object.keys(SITE.cats).map(c => [catUrl(c), 0.7]), ...Object.keys(SITE.guides || {}).map(c => [guideUrl(c), 0.8]), ...(d && d.products ? topicList(d.products).map(t => [topicUrl(t.c, t.k), t.c === '시즌' ? 0.8 : 0.6]) : []), ...((await getDrops(env, (d && d.products) || [])).length >= TMIN ? [['/deals', 0.8]] : []), ['/about', 0.3], ['/privacy', 0.2], ['/terms', 0.2], ...[...new Set(((d && d.products) || []).map(x => x.id))].slice(0, 2000).map(id => ['/item/' + id, 0.6])];
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([u, p]) => `<url><loc>${esc(abs(u))}</loc>${/^\/(about|privacy|terms)/.test(u) ? '' : `<lastmod>${last}</lastmod>`}<priority>${p}</priority></url>`).join('\n')}\n</urlset>\n`;
   return new Response(xml, { headers: headers('application/xml;charset=utf-8') });
 }
@@ -439,7 +476,7 @@ async function seo(req, env, url, ctx, h = {}) {
     const r = route(p);
     if (!r) return null;
     const cache = caches.default;
-    const key = new Request(url.origin + url.pathname + '?v=53&s=' + SITE.id);
+    const key = new Request(url.origin + url.pathname + '?v=54&s=' + SITE.id);
     let miss = false; // 상품 목록은 읽었는데 이 상품만 없을 때
     const gone = () => new Response('<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>상품이 목록에서 빠졌어요</title><body style="font-family:sans-serif;padding:40px;line-height:1.7"><h1>이 상품은 더 이상 목록에 없어요</h1><p>판매가 끝났거나 인기 목록에서 빠진 상품입니다.</p><p><a href="/all">전체 상품 보기</a></p>', { status: 410, headers: { 'content-type': 'text/html;charset=utf-8', 'cache-control': 'public,max-age=3600', 'x-robots-tag': 'noindex' } });
     const gen = async () => {
@@ -452,8 +489,9 @@ async function seo(req, env, url, ctx, h = {}) {
         r.t === 'item' && h.hist ? h.hist(r.id).catch(() => []) : []
       ]);
       if (!tpl.ok) return null;
-      const list = (d && d.products) || [];
+      const list = rfirst((d && d.products) || []);
       const rr = { ...r };
+      if (r.t === 'deals' || r.t === 'home') rr.drops = await getDrops(env, list);
       if (r.t === 'item') {
         rr.p = list.find(x => x.id === r.id);
         if (!rr.p) { miss = list.length > 0; return null; }
