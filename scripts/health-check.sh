@@ -25,7 +25,13 @@ echo "## 2b. usb.kr 와 ex.scsi.kr"
 for p in / /sitemap.xml /robots.txt; do
   o=$(curl -s -m 20 -o /dev/null -w "%{http_code} %{time_total}" -A "$UA" "https://usb.kr$p"); c=${o% *}; echo "usb.kr$p $o"; [ "$c" != 200 ] && flag "usb.kr$p 응답 $c"
 done
-o=$(curl -s -m 20 -o /dev/null -w "%{http_code}" -A "$UA" https://ex.scsi.kr/); echo "ex.scsi.kr/ $o (403 은 Cloudflare 확인 화면이라 정상으로 본다)"; case "$o" in 200|403|301|302) ;; *) flag "ex.scsi.kr 응답 $o";; esac
+EXH=(); [ -n "$EXSCSI_KEY" ] && EXH=(-H "x-health-key: $EXSCSI_KEY") # 사용자가 Cloudflare 에 이 헤더를 통과시키는 규칙을 만들고 환경 변수 EXSCSI_KEY 를 넣으면 내용까지 점검한다
+o=$(curl -s -m 20 -o /tmp/ex.html -w "%{http_code}" -A "$UA" "${EXH[@]}" https://ex.scsi.kr/)
+if [ "$o" = 403 ] && grep -q "Sorry, you have been blocked" /tmp/ex.html; then echo "ex.scsi.kr/ 403 (Cloudflare 보안 규칙이 이 서버를 막음 · 내용 점검 못 함)"
+elif [ "$o" = 200 ]; then
+  b=$(curl -s -m 20 -o /dev/null -w "%{http_code}" -A "$UA" "${EXH[@]}" https://ex.scsi.kr/board); echo "ex.scsi.kr/ 200 board $b 본문 $(wc -c </tmp/ex.html)바이트"
+  [ "$b" != 200 ] && flag "ex.scsi.kr/board 응답 $b"; [ "$(wc -c </tmp/ex.html)" -lt 2000 ] && flag "ex.scsi.kr 본문이 너무 짧음"
+else echo "ex.scsi.kr/ $o"; flag "ex.scsi.kr 응답 $o"; fi
 echo "## 3. 상품 데이터"
 for h in $SITES; do
   curl -s -m 25 -A "$UA" "https://$h/api/products" | H=$h python3 -c "
