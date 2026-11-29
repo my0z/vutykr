@@ -158,10 +158,10 @@ ${rel.length ? `<section><h2>${esc(season ? '다른 시즌 추천' : c + ' 다�
 async function getDrops(env, list) {
   if (!env.DB) return [];
   try {
-    const rows = (await env.DB.prepare('SELECT l.pid pid, (SELECT MAX(h.price) FROM price_hist h WHERE h.pid = l.pid AND h.ts > ?) mx FROM price_last l').bind(Date.now() - 14 * 86400e3).all()).results || [];
+    const rows = (await env.DB.prepare('SELECT l.pid pid, (SELECT MAX(h.price) FROM price_hist h WHERE h.pid = l.pid AND h.ts > ?) mx, (SELECT COUNT(*) FROM price_hist h2 WHERE h2.pid = l.pid AND h2.ts > ?) cnt FROM price_last l').bind(Date.now() - 14 * 86400e3, Date.now() - 14 * 86400e3).all()).results || [];
     const byId = new Map(list.map(p => [p.id, p]));
-    return rows.map(r => { const p = byId.get(String(r.pid)); return p && p.price && r.mx && r.mx > p.price ? { p, old: r.mx, cur: p.price, pct: Math.round((r.mx - p.price) / r.mx * 100) } : null; })
-      .filter(x => x && x.pct >= 5 && x.old - x.cur >= 500).sort((a, b) => (b.p.rocket || 0) - (a.p.rocket || 0) || b.pct - a.pct).slice(0, 40);
+    return rows.map(r => { const p = byId.get(String(r.pid)); return p && p.price && r.mx && r.mx > p.price && r.cnt <= 4 ? { p, old: r.mx, cur: p.price, pct: Math.round((r.mx - p.price) / r.mx * 100) } : null; }) // 가격이 오르내림을 자주 반복하거나 한 번에 크게 바뀐 상품은 옵션이 바뀐 것일 수 있어 뺀다
+      .filter(x => x && x.pct >= 5 && x.pct <= 30 && x.old - x.cur >= 500).sort((a, b) => (b.p.rocket || 0) - (a.p.rocket || 0) || b.pct - a.pct).slice(0, 40);
   } catch (e) { return []; }
 }
 function buildDeals(drops, list) {
@@ -261,7 +261,7 @@ function buildItem(p, list, hist) {
     ['카테고리', cat],
     ['쿠팡 판매가', p.price ? `${fmt(p.price)}원` : '쿠팡에서 확인'],
     p.rocket ? ['배송', '로켓배송'] : null,
-    hist.length >= 2 && p.price && Math.max(...hist.filter(h => h.ts > Date.now() - 14 * 86400e3).map(h => h.price), 0) > p.price ? ['14일 최고가 대비', `${Math.round((1 - p.price / Math.max(...hist.filter(h => h.ts > Date.now() - 14 * 86400e3).map(h => h.price))) * 100)}% 낮음 (이 사이트 기록 기준)`] : null,
+    hist.length >= 2 && hist.filter(h => h.ts > Date.now() - 14 * 86400e3).length <= 4 && p.price && Math.max(...hist.filter(h => h.ts > Date.now() - 14 * 86400e3).map(h => h.price), 0) > p.price && Math.max(...hist.filter(h => h.ts > Date.now() - 14 * 86400e3).map(h => h.price)) <= p.price / 0.7 ? ['14일 최고가 대비', `${Math.round((1 - p.price / Math.max(...hist.filter(h => h.ts > Date.now() - 14 * 86400e3).map(h => h.price))) * 100)}% 낮음 (이 사이트 기록 기준)`] : null,
     unit ? ['단위 가격', unit + ' 상품명의 용량 기준 추정'] : null,
     idx >= 0 ? ['같은 카테고리 가격 순위', `${byPrice.length}개 중 ${idx + 1}번째로 저렴 (이 사이트에 담긴 상품 기준)`] : null
   ].filter(Boolean);
@@ -476,7 +476,7 @@ async function seo(req, env, url, ctx, h = {}) {
     const r = route(p);
     if (!r) return null;
     const cache = caches.default;
-    const key = new Request(url.origin + url.pathname + '?v=54&s=' + SITE.id);
+    const key = new Request(url.origin + url.pathname + '?v=55&s=' + SITE.id);
     let miss = false; // 상품 목록은 읽었는데 이 상품만 없을 때
     const gone = () => new Response('<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>상품이 목록에서 빠졌어요</title><body style="font-family:sans-serif;padding:40px;line-height:1.7"><h1>이 상품은 더 이상 목록에 없어요</h1><p>판매가 끝났거나 인기 목록에서 빠진 상품입니다.</p><p><a href="/all">전체 상품 보기</a></p>', { status: 410, headers: { 'content-type': 'text/html;charset=utf-8', 'cache-control': 'public,max-age=3600', 'x-robots-tag': 'noindex' } });
     const gen = async () => {
