@@ -1,0 +1,19 @@
+name: health
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '50 23 * * *' # 매일 한국시간 08:50 (예약이 늦을 수 있다)
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: 통합 점검 (이상이 있으면 이 작업이 실패해 메일이 간다)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          bash scripts/health-check.sh > /tmp/health.txt 2>&1 || true
+          bash scripts/health-check.sh -q 2>&1 | head -0 || true
+          grep -E "^!!|^== " /tmp/health.txt
+          if grep -q "^!!" /tmp/health.txt; then echo "::error::점검에서 이상이 발견됐습니다"; cat /tmp/health.txt; exit 1; fi
