@@ -1,0 +1,19 @@
+name: uptime
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '20 */6 * * *' # Cloudflare 예약이 3시간마다 이 작업을 깨우고 이 예약은 보험이다
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: 사이트 8곳 응답 확인 (하나라도 200 이 아니면 실패해 메일이 간다)
+        run: |
+          bad=0
+          for u in vuty.kr bodcar.com seareal.kr zakgong.com pemily.kr bbping.kr noridong.com usb.kr; do
+            c=$(curl -s -m 20 -o /dev/null -w "%{http_code}" -A "Mozilla/5.0 Chrome/120" "https://$u/")
+            [ "$c" = 200 ] || { c=$(curl -s -m 20 -o /dev/null -w "%{http_code}" -A "Mozilla/5.0 Chrome/120" "https://$u/"); }
+            echo "$u $c"; [ "$c" = 200 ] || { echo "::error::$u 응답 $c"; bad=1; }
+          done
+          exit $bad

@@ -143,5 +143,6 @@ async function kickGithub(env, hour) {
   let last = 0;
   try { last = Math.max(0, ...(JSON.parse((await env.DATA.get('live:index')) || '[]')).map(x => x.ts || 0)); } catch (e) {}
   if (Date.now() - last > 40 * 60e3) { const r = await gh('live-banners.yml', { count: '1', videos: '3' }); if (!r.ok) console.error('live-banners dispatch', r.status); }
+  if (hour % 3 === 0) { const r = await gh('uptime.yml'); if (!r.ok) console.error('uptime dispatch', r.status); } // 3시간마다 사이트가 살아 있는지 확인한다 (이상이 있을 때만 실패 메일)
   if (hour === 21) { const r = await gh('maintenance.yml'); if (!r.ok) console.error('maintenance dispatch', r.status); } // 한국 시간 오전 6시: 백업과 점검
 }
