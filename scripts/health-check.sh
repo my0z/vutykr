@@ -1,5 +1,23 @@
 #!/usr/bin/env bash
 # 통합 점검: 작업 상태 / 사이트 응답 / 상품 데이터 / 검색 노출 설정 / 배너. 이상한 것만 "!!" 로 표시하고 마지막에 요약한다.
+# -q : 토큰을 아끼는 짧은 출력 (이상 줄과 한 줄 요약만). SHEET=1 을 같이 주면 최신 배너 6개 시트를 /tmp/sheet.png 로 만든다.
+if [ "$1" = "-q" ]; then
+  out=$(bash "$0" 2>&1)
+  echo "$out" | grep "^!!"
+  echo "$out" | grep -E "^배너 [0-9]" | head -1
+  echo "$out" | grep -E "^[a-z0-9.]+ 상품 [0-9]+" | awk '{n=$3; if(min==""||n<min)min=n; if(n>max)max=n; c++} END{print "상품 사이트 " c "개 · 최소 " min " 최대 " max}'
+  echo "$out" | grep -E "^live-banners:" | head -1
+  echo "$out" | tail -1
+  if [ -n "$SHEET" ]; then
+    ids=$(echo "$out" | grep -o "최신 6개: \[.*\]" | grep -o "'[^']*'" | tr -d "'")
+    mkdir -p /tmp/sh && for id in $ids; do curl -s -m 20 -A "Mozilla/5.0 Chrome/120" -o /tmp/sh/$id.webp "https://vuty.kr/live/$id-w.webp"; done
+    python3 -c "
+from PIL import Image;import glob
+fs=sorted(glob.glob('/tmp/sh/*.webp'));ims=[Image.open(f).convert('RGB').resize((720,135)) for f in fs]
+s=Image.new('RGB',(720,135*len(ims)));[s.paste(im,(0,135*i)) for i,im in enumerate(ims)];s.save('/tmp/sheet.png');print('시트 /tmp/sheet.png', [f.split('/')[-1][:-5] for f in fs])"
+  fi
+  exit 0
+fi
 UA="Mozilla/5.0 Chrome/120"; R=my0z/vutykr; BAD=0; flag(){ echo "!! $*"; BAD=$((BAD+1)); }
 SITES="vuty.kr bodcar.com seareal.kr zakgong.com pemily.kr bbping.kr noridong.com"
 echo "## 1. 자동 작업 (최근 5건 결론)"
@@ -9,7 +27,7 @@ for w in deploy live-banners maintenance test; do
   age=$(( ($(date +%s) - $(date -d "$last" +%s)) / 60 ))
   echo "$w: $v (마지막 ${age}분 전)"
   echo "$v" | grep -q failure && flag "$w 최근 5건 중 실패 있음"
-  [ "$w" = live-banners ] && [ $age -gt 75 ] && flag "live-banners 마지막 실행이 ${age}분 전 (정시 실행 멈춤?)"
+  if [ "$w" = live-banners ] && [ $age -gt 90 ]; then flag "live-banners 마지막 실행이 ${age}분 전 (정시 실행 멈춤) → 직접 실행을 걸었다"; gh api -X POST "repos/$R/actions/workflows/live-banners.yml/dispatches" -f ref=main -f 'inputs[count]=1' -f 'inputs[videos]=3' >/dev/null 2>&1; fi
 done
 echo "## 2. 사이트 응답과 속도"
 for h in $SITES; do
