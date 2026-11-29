@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # 통합 점검: 작업 상태 / 사이트 응답 / 상품 데이터 / 검색 노출 설정 / 배너. 이상한 것만 "!!" 로 표시하고 마지막에 요약한다.
 UA="Mozilla/5.0 Chrome/120"; R=my0z/vutykr; BAD=0; flag(){ echo "!! $*"; BAD=$((BAD+1)); }
-SITES="vuty.kr bodcar.com seareal.kr zakgong.com pemily.kr bbping.kr"
+SITES="vuty.kr bodcar.com seareal.kr zakgong.com pemily.kr bbping.kr noridong.com"
 echo "## 1. 자동 작업 (최근 5건 결론)"
 for w in deploy live-banners maintenance test; do
   v=$(gh api "repos/$R/actions/workflows/$w.yml/runs?per_page=5" --jq '[.workflow_runs[]|.conclusion//"running"]|join(" ")' 2>/dev/null)
@@ -21,6 +21,11 @@ for h in $SITES; do
   done
   echo "$line"
 done
+echo "## 2b. usb.kr 와 ex.scsi.kr"
+for p in / /sitemap.xml /robots.txt; do
+  o=$(curl -s -m 20 -o /dev/null -w "%{http_code} %{time_total}" -A "$UA" "https://usb.kr$p"); c=${o% *}; echo "usb.kr$p $o"; [ "$c" != 200 ] && flag "usb.kr$p 응답 $c"
+done
+o=$(curl -s -m 20 -o /dev/null -w "%{http_code}" -A "$UA" https://ex.scsi.kr/); echo "ex.scsi.kr/ $o (403 은 Cloudflare 확인 화면이라 정상으로 본다)"; case "$o" in 200|403|301|302) ;; *) flag "ex.scsi.kr 응답 $o";; esac
 echo "## 3. 상품 데이터"
 for h in $SITES; do
   curl -s -m 25 -A "$UA" "https://$h/api/products" | H=$h python3 -c "
