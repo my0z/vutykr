@@ -414,6 +414,7 @@ function inject(html, pg, img, boot) {
     img ? `<meta name="twitter:image" content="${esc(img)}">` : '',
     `<link rel="icon" type="image/svg+xml" href="/favicon.svg">`,
     `<link rel="alternate" type="text/plain" href="/llms.txt" title="LLM site summary">`,
+    `<link rel="alternate" type="application/rss+xml" href="/feed.xml" title="${esc(SITE.name)}">`,
     ...pg.ld
   ].filter(Boolean).join('\n');
   return html
@@ -439,6 +440,15 @@ async function sitemap(env) {
   const urls = [['/', 1.0], ['/all', 0.8], ...Object.keys(SITE.cats).map(c => [catUrl(c), 0.7]), ...Object.keys(SITE.guides || {}).map(c => [guideUrl(c), 0.8]), ...(d && d.products ? topicList(d.products).map(t => [topicUrl(t.c, t.k), t.c === '시즌' ? 0.8 : 0.6]) : []), ...((await getDrops(env, (d && d.products) || [])).length >= TMIN ? [['/deals', 0.8]] : []), ['/about', 0.3], ['/privacy', 0.2], ['/terms', 0.2], ...[...new Set(rfirst((d && d.products) || []).map(x => x.id))].slice(0, 150).map(id => ['/item/' + id, 0.5])];
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([u, p]) => `<url><loc>${esc(abs(u))}</loc>${/^\/(about|privacy|terms)/.test(u) ? '' : `<lastmod>${last}</lastmod>`}<priority>${p}</priority></url>`).join('\n')}\n</urlset>\n`;
   return new Response(xml, { headers: headers('application/xml;charset=utf-8') });
+}
+
+async function feed(env) {
+  const d = await load(env);
+  const ps = (d && d.products) || [];
+  const now = new Date().toUTCString();
+  const its = [...topicList(ps).slice(0, 30).map(t => [t.k + ' 모음', topicUrl(t.c, t.k)]), ...[...new Map(rfirst(ps).map(x => [x.id, x])).values()].slice(0, 30).map(x => [x.name, '/item/' + x.id])];
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>${esc(SITE.name)}</title><link>${esc(abs('/'))}</link><description>${esc(SITE.desc)}</description><language>ko</language><lastBuildDate>${now}</lastBuildDate>\n${its.map(([t, u]) => `<item><title>${esc(t)}</title><link>${esc(abs(u))}</link><guid>${esc(abs(u))}</guid><pubDate>${now}</pubDate></item>`).join('\n')}\n</channel></rss>\n`;
+  return new Response(xml, { headers: headers('application/rss+xml;charset=utf-8') });
 }
 
 async function llms(env) {
@@ -482,13 +492,14 @@ async function seo(req, env, url, ctx, h = {}) {
     if (p === '/favicon.svg') return favicon();
     if (p === '/robots.txt') return robots();
     if (p === '/sitemap.xml') return await sitemap(env);
+    if (p === '/feed.xml') return await feed(env);
     if (p === '/llms.txt') return await llms(env);
     if (p === '/llms-full.txt') return await llmsFull(env);
     if (/^\/[0-9a-f]{32}\.txt$/.test(p) && p === `/${await indexNowKey(SITE)}.txt`) return new Response(p.slice(1, 33), { headers: { 'content-type': 'text/plain;charset=utf-8', 'cache-control': 'public,max-age=86400' } });
     const r = route(p);
     if (!r) return null;
     const cache = caches.default;
-    const key = new Request(url.origin + url.pathname + '?v=57&s=' + SITE.id);
+    const key = new Request(url.origin + url.pathname + '?v=58&s=' + SITE.id);
     let miss = false; // 상품 목록은 읽었는데 이 상품만 없을 때
     const gone = () => new Response('<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>상품이 목록에서 빠졌어요</title><body style="font-family:sans-serif;padding:40px;line-height:1.7"><h1>이 상품은 더 이상 목록에 없어요</h1><p>판매가 끝났거나 인기 목록에서 빠진 상품입니다.</p><p><a href="/all">전체 상품 보기</a></p>', { status: 410, headers: { 'content-type': 'text/html;charset=utf-8', 'cache-control': 'public,max-age=3600', 'x-robots-tag': 'noindex' } });
     const gen = async () => {
