@@ -19,6 +19,7 @@ import moreBodcar from './guides/bodcar-more.js';
 import moreSeareal from './guides/seareal-more.js';
 import moreZakgong from './guides/zakgong-more.js';
 import zakgong from './zakgong.js';
+import finds from './finds.js';
 
 // 분야별 구매 가이드 글을 각 사이트 설정에 붙인다 (새 사이트는 sites/guides/<이름>.js 를 만들고 여기에 한 줄을 더한다)
 const withMore = (g, more) => { for (const [c, v] of Object.entries(g)) v.sections = [...v.sections, ...(more[c] || [])]; return g; };
@@ -33,7 +34,7 @@ pemily.theme.extra = bright({ a: '#d4f5d9', b: '#fff3c2', c: '#d6efff', base: '#
 bebepong.theme.extra = bright({ a: '#e4dcff', b: '#fff0c2', c: '#d9f3ec', base: '#f8f5ff', line: '#e3dcff', soft: '#efeaff', g1: '#7c5cff', g2: '#b19cff', g3: '#ffb703', glow: '124,92,255' });
 noridong.theme.extra = bright({ a: '#ffe0cc', b: '#fff0c2', c: '#d7f5f0', base: '#fff8ef', line: '#ffe6cc', soft: '#fff0de', g1: '#ff7a45', g2: '#ffb347', g3: '#2ec4b6', glow: '255,122,69' });
 
-export const SITES = { vuty, bodcar, seareal, zakgong, pemily, bebepong, noridong };
+export const SITES = { vuty, bodcar, seareal, zakgong, pemily, bebepong, noridong, finds };
 export const DEFAULT_SITE = 'vuty'; // 등록되지 않은 주소(workers.dev 등)로 들어오면 보여 줄 사이트
 
 // 쿠팡 파트너스 경제적 이해관계 표시 문구 (공식 예시 문장과 같은 뜻으로 쉼표만 뺐다)

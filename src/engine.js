@@ -1,4 +1,5 @@
 import { isAuto, noGo } from './dc.js';
+import { providerSearch } from './providers.js';
 // 사이트 하나가 하는 일 전부 (상품 갱신과 짧은 링크와 이미지와 요청 처리) — 사이트마다 설정만 다르고 코드는 이 하나를 같이 쓴다
 import { goPage } from './go.js';
 import { pingIndexNow } from './indexnow.js';
@@ -53,6 +54,7 @@ const norm = (p, category, badge = '') => ({
   image: String(p.productImage || '').replace(/^http:/, 'https:'),
   url: p.productUrl,
   rocket: p.isRocket ? 1 : 0, // 로켓배송 여부 (구매율이 높아서 순위와 표시에 쓴다)
+  ...(p.currency ? { cur: p.currency } : {}), // 쿠팡이 아닌 공급처는 통화를 함께 저장한다
   badge
 });
 
@@ -84,15 +86,15 @@ async function searchLink(env, q) {
 
 // 쿠팡 파트너스 API는 시간당 10회까지라서 검색과 베스트를 합쳐 9회까지만 쓴다 (초과하면 API가 막힐 수 있다)
 // 세 사이트가 같은 키를 쓰므로 횟수는 사이트마다 따로 세지 않고 공용 저장소(G)에서 합쳐서 센다
-async function allowSearch(env) {
+async function allowSearch(env, key = 'apiq', cap = 9) {
   const G = env.G || env.DATA;
   const hour = Math.floor(Date.now() / 3600e3);
   let o = null;
-  try { o = JSON.parse((await G.get('apiq')) || 'null'); } catch (e) {}
+  try { o = JSON.parse((await G.get(key)) || 'null'); } catch (e) {}
   if (!o || o.h !== hour) o = { h: hour, n: 0 };
-  if (o.n >= 9) return false;
+  if (o.n >= cap) return false;
   o.n++;
-  await G.put('apiq', JSON.stringify(o), { expirationTtl: 3700 });
+  await G.put(key, JSON.stringify(o), { expirationTtl: 3700 });
   return true;
 }
 
@@ -263,7 +265,7 @@ async function refresh(env, opts = {}) {
       products.push(norm(p, fc, badge));
     }
   };
-  const slim = p => ({ productId: p.productId, productName: p.productName, productPrice: p.productPrice, productImage: p.productImage, productUrl: p.productUrl, isRocket: p.isRocket });
+  const slim = p => ({ productId: p.productId, productName: p.productName, productPrice: p.productPrice, productImage: p.productImage, productUrl: p.productUrl, isRocket: p.isRocket, currency: p.currency });
 
   // 검색 결과는 검색어별로 KV에 보관하고 이번에는 가장 오래된 검색어부터 일부만 새로 불러온다
   let pool = {};
@@ -300,8 +302,8 @@ async function refresh(env, opts = {}) {
   for (const [cat, kw] of order) {
     if (done >= (opts.perRun || PER_RUN)) break; // 한 시간에 두 사이트를 돌릴 때는 검색 횟수를 나눠 쓴다
     try {
-      if (!(await allowSearch(env))) { errors.push('search ' + kw + ': 시간당 호출 한도 보호로 건너뜀'); break; }
-      pool[kw] = { t: Date.now(), cat, items: (await call(`${BASE}/search`, { keyword: kw, limit: PER_KEYWORD }, env)).map(slim) };
+      if (!(await allowSearch(env, SITE.provider ? 'apiq_' + SITE.id : 'apiq', SITE.provider ? 40 : 9))) { errors.push('search ' + kw + ': 시간당 호출 한도 보호로 건너뜀'); break; }
+      pool[kw] = { t: Date.now(), cat, items: (SITE.provider ? await providerSearch(SITE, env, kw, PER_KEYWORD * 2) : await call(`${BASE}/search`, { keyword: kw, limit: PER_KEYWORD }, env)).map(slim) };
       done++;
     } catch (e) { console.error('search', kw, e.message); errors.push('search ' + kw + ': ' + e.message); }
   }
@@ -435,7 +437,8 @@ const handler = {
         const direct = () => new Response(null, { status: 302, headers: { Location: link.u, 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' } });
         const g = url.searchParams.get('go');
         if (g === 'a') return direct(); // 관리자가 통계에서 누른 링크는 세지 않고 바로 보낸다
-        if (isAuto(req)) return noGo(); // 로봇과 데이터센터 접속은 쿠팡으로 보내지 않는다 (무효 클릭 방지)
+        if (isAuto(req)) return noGo(); // 로봇과 데이터센터 접속은 쿠팡으로 보내지 않는다
+        if (SITE.lang === 'en') { ctx.waitUntil(track(env, req, { type: 'click', code, pid: link.i, name: link.n })); return direct(); } // 영어 사이트는 안내 페이지 없이 바로 보낸다 (무효 클릭 방지)
         if (g) { ctx.waitUntil(track(env, req, { type: 'click', code, pid: link.i, name: link.n })); return direct(); } // 안내 페이지에서 실제로 쿠팡으로 넘어갈 때 한 번 센다
         const d = await getProducts(env).catch(() => null);
         return goPage(SITE, code, ((d && d.products) || []).find(x => x.id === link.i));

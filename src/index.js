@@ -3,6 +3,8 @@ import { SITES, DEFAULT_SITE, siteForHost, redirectForHost, AUTO_PROMOS } from '
 import { createCommunity } from './community.js';
 import { createAnalytics } from './analytics.js';
 import { createSeo } from './seo.js';
+import { createGlobalSeo } from './global-seo.js';
+import { providerReady } from './providers.js';
 import { createSite } from './engine.js';
 import { shellResponse } from './shell.js';
 import { liveRoute } from './live.js';
@@ -15,7 +17,7 @@ function engineFor(site) {
   if (!e) {
     const community = createCommunity(site);
     const analytics = createAnalytics(site, community);
-    const seo = createSeo(site).seo;
+    const seo = (site.lang === 'en' ? createGlobalSeo(site) : createSeo(site)).seo;
     e = createSite(site, { analytics, seo, community });
     engines.set(site.id, e);
   }
@@ -94,7 +96,7 @@ export default {
       const need = [];
       for (const id of ids) {
         const e = bind(env, SITES[id]);
-        if (!e) continue;
+        if (!e || !providerReady(SITES[id], env)) continue; // 공급처 키가 아직 없는 사이트는 건너뛴다
         let n = 0, empty = 0, thin = 0, oldest = 0, upd = 0;
         try {
           const pj = JSON.parse((await e.DATA.get('products')) || 'null') || {}, list = pj.products || [];
