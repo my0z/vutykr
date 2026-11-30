@@ -6,8 +6,8 @@ export default {
   lang: 'en',
   provider: 'ebay', // 상품 공급처 (src/providers.js)
   priceMin: 8, priceMax: 400, // 가져올 상품 가격 범위 (USD)
-  domains: ['finds.usb.kr'],
-  host: 'https://finds.usb.kr',
+  domains: ['finds.zakgong.com'],
+  host: 'https://finds.zakgong.com',
   name: 'FINDS',
   mark: '🔎',
   icon: '🔎',
