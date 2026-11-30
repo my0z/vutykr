@@ -5,5 +5,5 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          for u in https://finds.usb.kr/ https://finds.usb.kr/api/promos https://finds.usb.kr/robots.txt; do echo "== $u"; curl -s -m 20 -D - -o /tmp/b.txt -A "Mozilla/5.0 Chrome/120" "$u" | grep -iE "^HTTP|server:|cf-ray|content-type|set-cookie|x-frame" | head -6; head -c 160 /tmp/b.txt | tr '\n' ' '; echo; done
-          getent hosts finds.usb.kr | head -3; getent hosts kl.usb.kr | head -2
+          for u in https://kl.usb.kr/ https://zzzxyz.usb.kr/ https://finds.usb.kr/ https://finds.zakgong.com/ https://sell.usb.kr/; do printf "%s -> " "$u"; curl -s -m 20 -o /tmp/b.txt -w "%{http_code} " -A "Mozilla/5.0 Chrome/120" "$u"; grep -o "<title>[^<]*" /tmp/b.txt | head -1; echo; done
+          getent hosts finds.usb.kr zzzxyz.usb.kr kl.usb.kr | head -6
