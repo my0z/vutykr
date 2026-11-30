@@ -29,7 +29,7 @@ routes = [
   { pattern = "www.noridong.kr", custom_domain = true },
   { pattern = "noridong.co.kr", custom_domain = true },
   { pattern = "www.noridong.co.kr", custom_domain = true },
-  { pattern = "finds.usb.kr", custom_domain = true }
+  { pattern = "finds.usb.kr/*", zone_name = "usb.kr" } # usb.kr 에는 와일드카드(*) DNS 가 있어 커스텀 도메인이 먹히지 않아 라우트로 연결한다
 ]
 
 # 작공은 아직 운영 전환 전이라 도메인 연결 없음 (전환할 때 routes에 추가)
