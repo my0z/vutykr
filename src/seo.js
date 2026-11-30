@@ -257,8 +257,17 @@ function buildItem(p, list, hist) {
   if (hist.length >= 2) trend = `<p>${mdate(hist[0].ts)}부터 기록한 가격 중 가장 낮은 값은 ${fmt(Math.min(...prices))}원 가장 높은 값은 ${fmt(Math.max(...prices))}원이고 마지막으로 바뀐 날은 ${mdate(hist[hist.length - 1].ts)}입니다.</p>`;
   else if (hist.length === 1) trend = `<p>${mdate(hist[0].ts)}부터 이 상품의 가격을 기록하고 있으며 지금까지 가격이 바뀐 적은 없습니다.</p>`;
   else trend = '<p>이 상품의 가격 기록을 쌓는 중입니다. 쿠팡 파트너스 데이터를 불러올 때 가격이 바뀐 것이 확인되면 이곳에 표시합니다.</p>';
+  // 이 상품만의 데이터: 개수당 가격과 가격 위치와 같은 브랜드와 이 상품이 들어 있는 추천 모음 (비슷한 틀의 얇은 페이지로 보이지 않게 한다)
+  const cm = [...String(p.name).matchAll(/(\d{1,4})\s?(피스|pcs|개입|개|매|장|롤|켤레|팩|색)(?![가-힣a-z])/gi)];
+  const perUnit = cm.length === 1 && p.price && Number(cm[0][1]) >= 2 ? `${fmt(Math.round(p.price / Number(cm[0][1])))}원 (${cm[0][2]}당)` : '';
+  const cheaperThan = byPrice.length >= 8 && idx >= 0 ? Math.round((1 - idx / (byPrice.length - 1)) * 100) : null;
+  const br = brandOf(p.name);
+  const sameBrand = isBrand(cat, br) ? same.filter(x => x.id !== p.id && brandOf(x.name) === br).slice(0, 4) : [];
+  const inTopics = topicList(list).filter(t => (topicItems(list, t.c, t.k) || []).some(x => x.id === p.id)).slice(0, 5);
   const facts = [
     ['카테고리', cat],
+    perUnit ? ['개수당 가격', perUnit + ' 상품명의 개수 기준 추정'] : null,
+    cheaperThan !== null ? ['가격 위치', `${cat} ${byPrice.length}개 중 ${cheaperThan >= 50 ? `${cheaperThan}%보다 저렴` : `${100 - cheaperThan}%보다 비싼 편`}`] : null,
     ['쿠팡 판매가', p.price ? `${fmt(p.price)}원` : '쿠팡에서 확인'],
     p.rocket ? ['배송', '로켓배송'] : null,
     hist.length >= 2 && hist.filter(h => h.ts > Date.now() - 14 * 86400e3).length <= 4 && p.price && Math.max(...hist.filter(h => h.ts > Date.now() - 14 * 86400e3).map(h => h.price), 0) > p.price && Math.max(...hist.filter(h => h.ts > Date.now() - 14 * 86400e3).map(h => h.price)) <= p.price / 0.7 ? ['14일 최고가 대비', `${Math.round((1 - p.price / Math.max(...hist.filter(h => h.ts > Date.now() - 14 * 86400e3).map(h => h.price))) * 100)}% 낮음 (이 사이트 기록 기준)`] : null,
@@ -286,6 +295,8 @@ function buildItem(p, list, hist) {
 <section><h2>가격 변화</h2>${spark(hist)}${trend}<p class="ip-note">쿠팡 파트너스 데이터를 불러온 시점의 가격이 바뀐 경우만 기록한 값이며 상품마다 불러오는 시점이 다릅니다.</p></section>
 <section><h2>${esc(cat)} 가격 비교</h2><table class="ip-table cmp"><thead><tr><th>상품</th><th>쿠팡 판매가</th></tr></thead><tbody>${near.map(x => `<tr class="${x.id === p.id ? 'me' : ''}"><td><a href="/item/${esc(x.id)}">${esc(x.name)}</a></td><td>${fmt(x.price)}원</td></tr>`).join('')}</tbody></table></section>
 ${tip ? `<section><h2>${esc(cat)} 고를 때 확인할 점</h2><ul class="ip-tips">${tip}</ul>${SITE.guides && SITE.guides[cat] ? `<p><a href="${guideUrl(cat)}">${esc(cat)} 구매 가이드 전체 보기</a></p>` : ''}</section>` : ''}
+${inTopics.length ? `<section><h2>이 상품이 들어 있는 추천 모음</h2><ul class="ip-tips">${inTopics.map(t => `<li><a href="${topicUrl(t.c, t.k)}">${esc(topicLabel(t.c, t.k))}</a> ${t.n}개 중</li>`).join('')}</ul></section>` : ''}
+${sameBrand.length ? `<section><h2>같은 브랜드의 다른 상품</h2><ul class="ip-tips">${sameBrand.map(x => `<li><a href="/item/${esc(x.id)}">${esc(x.name)}</a> ${won(x.price)}</li>`).join('')}</ul></section>` : ''}
 ${similar.length ? `<section><h2>같은 카테고리의 다른 상품</h2><div class="ip-sim">${similar.map(x => `<a href="/item/${esc(x.id)}">${x.image ? `<img src="${esc(x.image)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : `<span>${SITE.emptyIcon}</span>`}<b>${esc(x.name)}</b><em>${x.price ? fmt(x.price) + '원' : ''}</em></a>`).join('')}</div></section>` : ''}
 </article>${faqHtml(faq)}`;
   return {
@@ -424,7 +435,7 @@ function robots() {
 async function sitemap(env) {
   const d = await load(env);
   const last = d && d.updatedAt ? String(d.updatedAt).slice(0, 10) : new Date().toISOString().slice(0, 10);
-  const urls = [['/', 1.0], ['/all', 0.8], ...Object.keys(SITE.cats).map(c => [catUrl(c), 0.7]), ...Object.keys(SITE.guides || {}).map(c => [guideUrl(c), 0.8]), ...(d && d.products ? topicList(d.products).map(t => [topicUrl(t.c, t.k), t.c === '시즌' ? 0.8 : 0.6]) : []), ...((await getDrops(env, (d && d.products) || [])).length >= TMIN ? [['/deals', 0.8]] : []), ['/about', 0.3], ['/privacy', 0.2], ['/terms', 0.2], ...[...new Set(((d && d.products) || []).map(x => x.id))].slice(0, 2000).map(id => ['/item/' + id, 0.6])];
+  const urls = [['/', 1.0], ['/all', 0.8], ...Object.keys(SITE.cats).map(c => [catUrl(c), 0.7]), ...Object.keys(SITE.guides || {}).map(c => [guideUrl(c), 0.8]), ...(d && d.products ? topicList(d.products).map(t => [topicUrl(t.c, t.k), t.c === '시즌' ? 0.8 : 0.6]) : []), ...((await getDrops(env, (d && d.products) || [])).length >= TMIN ? [['/deals', 0.8]] : []), ['/about', 0.3], ['/privacy', 0.2], ['/terms', 0.2], ...[...new Set(rfirst((d && d.products) || []).map(x => x.id))].slice(0, 150).map(id => ['/item/' + id, 0.5])];
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([u, p]) => `<url><loc>${esc(abs(u))}</loc>${/^\/(about|privacy|terms)/.test(u) ? '' : `<lastmod>${last}</lastmod>`}<priority>${p}</priority></url>`).join('\n')}\n</urlset>\n`;
   return new Response(xml, { headers: headers('application/xml;charset=utf-8') });
 }
@@ -476,7 +487,7 @@ async function seo(req, env, url, ctx, h = {}) {
     const r = route(p);
     if (!r) return null;
     const cache = caches.default;
-    const key = new Request(url.origin + url.pathname + '?v=55&s=' + SITE.id);
+    const key = new Request(url.origin + url.pathname + '?v=56&s=' + SITE.id);
     let miss = false; // 상품 목록은 읽었는데 이 상품만 없을 때
     const gone = () => new Response('<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>상품이 목록에서 빠졌어요</title><body style="font-family:sans-serif;padding:40px;line-height:1.7"><h1>이 상품은 더 이상 목록에 없어요</h1><p>판매가 끝났거나 인기 목록에서 빠진 상품입니다.</p><p><a href="/all">전체 상품 보기</a></p>', { status: 410, headers: { 'content-type': 'text/html;charset=utf-8', 'cache-control': 'public,max-age=3600', 'x-robots-tag': 'noindex' } });
     const gen = async () => {
