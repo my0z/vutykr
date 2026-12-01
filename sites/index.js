@@ -20,10 +20,12 @@ import moreSeareal from './guides/seareal-more.js';
 import moreZakgong from './guides/zakgong-more.js';
 import zakgong from './zakgong.js';
 import finds from './finds.js';
+import onsu from './onsu.js';
+import guideOnsu from './guides/onsu.js';
 
 // 분야별 구매 가이드 글을 각 사이트 설정에 붙인다 (새 사이트는 sites/guides/<이름>.js 를 만들고 여기에 한 줄을 더한다)
 const withMore = (g, more) => { for (const [c, v] of Object.entries(g)) v.sections = [...v.sections, ...(more[c] || [])]; return g; };
-vuty.guides = withMore(guideVuty, moreVuty); bodcar.guides = withMore(guideBodcar, moreBodcar); seareal.guides = withMore(guideSeareal, moreSeareal); zakgong.guides = withMore(guideZakgong, moreZakgong); pemily.guides = guidePemily; bebepong.guides = guideBebepong; noridong.guides = guideNoridong;
+vuty.guides = withMore(guideVuty, moreVuty); bodcar.guides = withMore(guideBodcar, moreBodcar); seareal.guides = withMore(guideSeareal, moreSeareal); zakgong.guides = withMore(guideZakgong, moreZakgong); pemily.guides = guidePemily; bebepong.guides = guideBebepong; noridong.guides = guideNoridong; onsu.guides = guideOnsu;
 
 // 사이트마다 화사한 꾸밈 (쁘띠.끄는 자기 설정 파일에 있다)
 bodcar.theme.extra = bright({ a: '#cfe3ff', b: '#d0f1ff', c: '#e1dcff', base: '#f3f8ff', line: '#d3e3ff', soft: '#e8f1ff', g1: '#0b5fff', g2: '#2f9bff', g3: '#7c5cff', glow: '11,95,255' });
@@ -34,7 +36,9 @@ pemily.theme.extra = bright({ a: '#d4f5d9', b: '#fff3c2', c: '#d6efff', base: '#
 bebepong.theme.extra = bright({ a: '#e4dcff', b: '#fff0c2', c: '#d9f3ec', base: '#f8f5ff', line: '#e3dcff', soft: '#efeaff', g1: '#7c5cff', g2: '#b19cff', g3: '#ffb703', glow: '124,92,255' });
 noridong.theme.extra = bright({ a: '#ffe0cc', b: '#fff0c2', c: '#d7f5f0', base: '#fff8ef', line: '#ffe6cc', soft: '#fff0de', g1: '#ff7a45', g2: '#ffb347', g3: '#2ec4b6', glow: '255,122,69' });
 
-export const SITES = { vuty, bodcar, seareal, zakgong, pemily, bebepong, noridong, finds };
+onsu.theme.extra = bright({ a: '#ffe0cc', b: '#fff0c2', c: '#d6efff', base: '#fff8f2', line: '#f3e1d3', soft: '#fff0e3', g1: '#ea580c', g2: '#f59e0b', g3: '#0ea5e9', glow: '234,88,12' });
+
+export const SITES = { vuty, bodcar, seareal, zakgong, pemily, bebepong, noridong, finds, onsu };
 export const DEFAULT_SITE = 'vuty'; // 등록되지 않은 주소(workers.dev 등)로 들어오면 보여 줄 사이트
 
 // 쿠팡 파트너스 경제적 이해관계 표시 문구 (공식 예시 문장과 같은 뜻으로 쉼표만 뺐다)
