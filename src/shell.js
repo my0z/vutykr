@@ -20,6 +20,9 @@ export function themeCss(t) {
     + `@media(prefers-color-scheme:dark){.t1{background:${T.t1.dbg || T.t1.bg};color:${T.t1.dink || T.t1.ink}}.t2{background:${T.t2.dbg || T.t2.bg};color:${T.t2.dink || T.t2.ink}}}` + X;
 }
 
+// 모든 사이트가 쓰는 썸네일 움직임 (움직임 줄이기 설정이면 꺼진다)
+const MOTION = `@media(prefers-reduced-motion:no-preference){.pi::after{content:'';position:absolute;inset:-20% auto -20% -60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-18deg);pointer-events:none;opacity:0}.pc:hover .pi::after{animation:vshine .9s ease}@keyframes vshine{0%{left:-60%;opacity:1}100%{left:130%;opacity:1}}.pc:hover .pi img{transform:scale(1.09) rotate(-.8deg)}.pi img{transition:transform .6s cubic-bezier(.2,.8,.2,1)}.pc:hover{transform:translateY(-7px) rotate(-.4deg)}.rail .pc:nth-child(-n+6) .pi{animation:vfloat 4.5s ease-in-out infinite}.rail .pc:nth-child(2n) .pi{animation-delay:-1.2s}.rail .pc:nth-child(3n) .pi{animation-delay:-2.4s}@keyframes vfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}.rkb.top{animation:vpulse 2.4s ease-in-out infinite}@keyframes vpulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--p1) 45%,transparent)}50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--p1) 0%,transparent)}}.slide.on .bg img{animation:vken 9s ease-out both}@keyframes vken{from{transform:scale(1)}to{transform:scale(1.08)}}.pi{font-size:2.4rem}.pi:not(:has(img)){animation:vfloat 3s ease-in-out infinite}}`;
+
 // 브라우저 쪽 코드(app.js)가 쓰는 사이트 정보
 export function clientSite(site) {
   return {
@@ -35,7 +38,7 @@ export function renderShell(site, html) {
     TITLE: esc(site.title), DESC: esc(site.desc), THEME_COLOR: esc(site.theme.color),
     NAME: esc(site.name), MARK: logoSvg(site, 'var(--p1)', 'var(--p2)'), TOPBAR: esc(site.topbar), SEARCH: esc(site.searchPlaceholder),
     DISC: site.plain ? '' : esc(DISC), DISC_TOP: site.plain ? '' : esc(DISC.replace(/^이 포스팅은 /, "").replace(/제공받습니다\.$/, "제공 받을 수도 있습니다.")), HOSTNAME: esc(hostName),
-    THEME_CSS: themeCss(site.theme) + (site.css || '') + (site.noBanner ? '#promo,.promo2{display:none!important}' : '') + (site.plain ? '.feebar,.disc{display:none!important}' : '') + '.types{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}.types a{display:block;text-decoration:none;color:inherit;border-radius:14px;overflow:hidden;background:var(--card);border:1px solid var(--line)}.types img{width:100%;height:auto;display:block}.types b{display:block;padding:8px 10px 0}.types small{display:block;padding:0 10px 10px;color:var(--mute)}', SITE_JSON: js(clientSite(site)), PROMOS: js(promos)
+    THEME_CSS: themeCss(site.theme) + MOTION + (site.noBanner ? '#promo,.promo2{display:none!important}' : '') + (site.plain ? '.feebar,.disc{display:none!important}' : '') + '.types{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}.types a{display:block;text-decoration:none;color:inherit;border-radius:14px;overflow:hidden;background:var(--card);border:1px solid var(--line)}.types img{width:100%;height:auto;display:block}.types b{display:block;padding:8px 10px 0}.types small{display:block;padding:0 10px 10px;color:var(--mute)}', SITE_JSON: js(clientSite(site)), PROMOS: js(promos)
   };
   if (site.plain) html = html.replace(/<p>[^<]*쿠팡[^<]*<\/p>\s*/g, '').replace(/<meta name="robots" content="index[^>]*>/, '').replace('</head>', '<meta name="robots" content="noindex,nofollow"></head>');
   return html.replace(/\{\{([A-Z_]+)\}\}/g, (m, k) => (k in map ? map[k] : m));
