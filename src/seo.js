@@ -399,7 +399,7 @@ var l=document.createElement('link');l.rel='preload';l.as='image';l.href=s;l.set
 
 function inject(html, pg, img, boot) {
   const tags = [
-    '<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">',
+    SITE.plain ? '<meta name="robots" content="noindex,nofollow">' : '<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">',
     SITE.verify && SITE.verify.naver ? `<meta name="naver-site-verification" content="${esc(SITE.verify.naver)}">` : '',
     SITE.verify && SITE.verify.google ? `<meta name="google-site-verification" content="${esc(SITE.verify.google)}">` : '',
     SITE.verify && SITE.verify.bing ? `<meta name="msvalidate.01" content="${esc(SITE.verify.bing)}">` : '',
@@ -418,18 +418,20 @@ function inject(html, pg, img, boot) {
     `<link rel="alternate" type="application/rss+xml" href="/feed.xml" title="${esc(SITE.name)}">`,
     ...pg.ld
   ].filter(Boolean).join('\n');
-  return html
+  const out = html
     .replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(pg.title)}</title>`)
     .replace(/<meta name="description"[^>]*>/, `<meta name="description" content="${esc(pg.desc)}">`)
     .replace(/<link rel="stylesheet" href="\/style\.css[^"]*">/, m => m + (boot ? `\n<script>window.__p=${JSON.stringify(boot).replace(/</g, '\\u003c')}</script>` + (pg.home ? `\n<script>${HERO_JS}</script>` : '') : ''))
     .replace('</head>', tags + '\n</head>')
     .replace(/<main id="view" class="wrap">[\s\S]*?<\/main>/, () => `<main id="view" class="wrap">${pg.body}</main>`)
     .replace('</body>', () => `<script type="application/json" id="faq-data">${JSON.stringify(SITE.faq).replace(/</g, '\\u003c')}</script>\n</body>`);
+  return SITE.plain ? out.replace(/<p[^>]*>[^<]*쿠팡[^<]*<\/p>\s*/g, '') : out;
 }
 
 const headers = (type, ttl = 600) => ({ 'content-type': type, 'cache-control': `public,max-age=300,s-maxage=${ttl}` });
 
 function robots() {
+  if (SITE.plain) return new Response('User-agent: *\nDisallow: /\n', { headers: headers('text/plain;charset=utf-8') });
   const bots = ['*', 'Googlebot', 'Googlebot-Image', 'Bingbot', 'Yeti', 'Daumoa', 'GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-User', 'Claude-SearchBot', 'anthropic-ai', 'PerplexityBot', 'Perplexity-User', 'Google-Extended', 'Applebot', 'Applebot-Extended', 'Meta-ExternalAgent', 'Amazonbot', 'DuckAssistBot', 'CCBot'];
   const txt = bots.map(b => `User-agent: ${b}\nAllow: /\nDisallow: /0\nDisallow: /api/\n`).join('\n') + `\nSitemap: ${abs('/sitemap.xml')}\n`;
   return new Response(txt, { headers: headers('text/plain;charset=utf-8', 3600) });
@@ -500,7 +502,7 @@ async function seo(req, env, url, ctx, h = {}) {
     const r = route(p);
     if (!r) return null;
     const cache = caches.default;
-    const key = new Request(url.origin + url.pathname + '?v=59&s=' + SITE.id);
+    const key = new Request(url.origin + url.pathname + '?v=60&s=' + SITE.id);
     let miss = false; // 상품 목록은 읽었는데 이 상품만 없을 때
     const gone = () => new Response('<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>상품이 목록에서 빠졌어요</title><body style="font-family:sans-serif;padding:40px;line-height:1.7"><h1>이 상품은 더 이상 목록에 없어요</h1><p>판매가 끝났거나 인기 목록에서 빠진 상품입니다.</p><p><a href="/all">전체 상품 보기</a></p>', { status: 410, headers: { 'content-type': 'text/html;charset=utf-8', 'cache-control': 'public,max-age=3600', 'x-robots-tag': 'noindex' } });
     const gen = async () => {
