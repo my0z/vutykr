@@ -352,6 +352,7 @@ function build(r, list) {
     if (r.drops && r.drops.length >= TMIN) body += `<h2><a href="/deals">가격 내림 특가</a></h2><ul>${r.drops.slice(0, 5).map(x => `<li><a href="/item/${esc(x.p.id)}">${esc(x.p.name)}</a> -${x.pct}% ${fmt(x.cur)}원${RK(x.p)}</li>`).join('')}</ul>`;
     { const t = topicList(list).filter(x => !/^p[0-3]$/.test(x.k)).slice(0, 24); if (t.length) body += `<h2>인기 추천 모음</h2><ul>${t.map(x => `<li><a href="${topicUrl(x.c, x.k)}">${esc(topicLabel(x.c, x.k))}</a></li>`).join('')}</ul>`; }
     { const o = Object.values(SITES).filter(x => x.id !== SITE.id && !x.draft && x.lang !== 'en'); if (o.length) body += `<h2>함께 보면 좋은 사이트</h2><ul>${o.map(x => `<li><a href="${esc(x.host)}/">${esc(x.name)}</a> ${esc(x.tagline || '')}</li>`).join('')}</ul>`; }
+    if (SITE.types) body += `<h2>온수기 종류</h2><ul>${SITE.types.map(t => `<li><a href="${t.href}"><img src="${t.img}" alt="${esc(t.name)} 온수기 그림" width="160" height="110" loading="lazy"> ${esc(t.name)}</a> ${esc(t.text)}</li>`).join('')}</ul>`;
     if (SITE.guides) body += `<h2>분야별 구매 가이드</h2><ul>${Object.keys(SITE.guides).map(c => `<li><a href="${guideUrl(c)}">${esc(c)} 구매 가이드</a></li>`).join('')}</ul>`;
     body += `</section>${faqHtml()}`;
     return {
@@ -499,7 +500,7 @@ async function seo(req, env, url, ctx, h = {}) {
     const r = route(p);
     if (!r) return null;
     const cache = caches.default;
-    const key = new Request(url.origin + url.pathname + '?v=58&s=' + SITE.id);
+    const key = new Request(url.origin + url.pathname + '?v=59&s=' + SITE.id);
     let miss = false; // 상품 목록은 읽었는데 이 상품만 없을 때
     const gone = () => new Response('<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>상품이 목록에서 빠졌어요</title><body style="font-family:sans-serif;padding:40px;line-height:1.7"><h1>이 상품은 더 이상 목록에 없어요</h1><p>판매가 끝났거나 인기 목록에서 빠진 상품입니다.</p><p><a href="/all">전체 상품 보기</a></p>', { status: 410, headers: { 'content-type': 'text/html;charset=utf-8', 'cache-control': 'public,max-age=3600', 'x-robots-tag': 'noindex' } });
     const gen = async () => {

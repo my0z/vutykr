@@ -24,18 +24,18 @@ export function themeCss(t) {
 export function clientSite(site) {
   return {
     id: site.id, name: site.name, empty: site.emptyIcon, heroEmpty: site.heroEmpty, tiles: site.tiles,
-    cats: Object.keys(site.cats), guides: Object.keys(site.guides || {}), icons: Object.fromEntries(Object.entries(site.cats).map(([c, v]) => [c, v.icon]))
+    types: site.types || [], noBanner: !!site.noBanner, cats: Object.keys(site.cats), guides: Object.keys(site.guides || {}), icons: Object.fromEntries(Object.entries(site.cats).map(([c, v]) => [c, v.icon]))
   };
 }
 
 export function renderShell(site, html) {
   const hostName = new URL(site.host).hostname;
-  const promos = PROMOS.filter(p => p.site !== site.id).map(p => [p.id, p.text, p.url]);
+  const promos = site.noBanner ? [] : PROMOS.filter(p => p.site !== site.id).map(p => [p.id, p.text, p.url]);
   const map = {
     TITLE: esc(site.title), DESC: esc(site.desc), THEME_COLOR: esc(site.theme.color),
     NAME: esc(site.name), MARK: logoSvg(site, 'var(--p1)', 'var(--p2)'), TOPBAR: esc(site.topbar), SEARCH: esc(site.searchPlaceholder),
     DISC: esc(DISC), DISC_TOP: esc(DISC.replace(/^이 포스팅은 /, "").replace(/제공받습니다\.$/, "제공 받을 수도 있습니다.")), HOSTNAME: esc(hostName),
-    THEME_CSS: themeCss(site.theme), SITE_JSON: js(clientSite(site)), PROMOS: js(promos)
+    THEME_CSS: themeCss(site.theme) + (site.noBanner ? '#promo,.promo2{display:none!important}' : '') + '.types{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}.types a{display:block;text-decoration:none;color:inherit;border-radius:14px;overflow:hidden;background:var(--card);border:1px solid var(--line)}.types img{width:100%;height:auto;display:block}.types b{display:block;padding:8px 10px 0}.types small{display:block;padding:0 10px 10px;color:var(--mute)}', SITE_JSON: js(clientSite(site)), PROMOS: js(promos)
   };
   return html.replace(/\{\{([A-Z_]+)\}\}/g, (m, k) => (k in map ? map[k] : m));
 }

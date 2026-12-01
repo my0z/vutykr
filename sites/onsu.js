@@ -6,6 +6,15 @@ export default {
     { k: '캠핑 이동식 온수', re: '캠핑|이동식|휴대|야외|샤워', lead: '야외와 캠핑에서 쓰는 이동식 온수 샤워 용품을 모았습니다.', tips: ['전원 방식과 사용 시간을 확인하세요.'] },
     { k: '이사 신혼 온수기', re: '주방|싱크대|미니|소형|벽걸이|설치', lead: '이사와 신혼집에서 많이 찾는 소형 온수기를 모았습니다.', tips: ['설치 공간과 전기 용량을 먼저 확인하세요.'] },
   ], // 시기별 모음 페이지 (/t/시즌/이름): 이름에 낱말이 든 상품이 6개 이상일 때만 만든다
+  types: [ // 온수기 종류 그림 (직접 그린 그림)
+    { img: '/types/tank.svg', name: '저장식', text: '물을 미리 데워 두고 씁니다', href: '/c/저장식온수기' },
+    { img: '/types/inst.svg', name: '순간식', text: '쓰는 순간 바로 데웁니다', href: '/c/순간온수기' },
+    { img: '/types/shower.svg', name: '샤워용', text: '욕실과 캠핑 샤워에 씁니다', href: '/c/샤워온수' },
+    { img: '/types/kitchen.svg', name: '주방용', text: '싱크대 설거지용 소형', href: '/c/주방온수' },
+    { img: '/types/parts.svg', name: '설치 부속', text: '밸브와 호스와 연결 부속', href: '/c/설치부속' },
+    { img: '/types/frost.svg', name: '동파 방지', text: '열선과 보온재', href: '/c/동파방지보온' }
+  ],
+  noBanner: true, // 상단과 중간 배너를 보이지 않는다
   strict: true, // 분류 규칙이 있는 분야는 상품 이름에 그 단어가 있을 때만 담는다
   domains: ['onsu.zakgong.com'],
   host: 'https://onsu.zakgong.com',
