@@ -64,6 +64,12 @@ const secure = res => {
 
 export default {
   async fetch(req, env, ctx) {
+    const res = await this.handle(req, env, ctx);
+    const st = siteForHost(new URL(req.url).hostname);
+    if (st && st.plain && res.status !== 101) { const r = new Response(res.body, res); r.headers.set('x-robots-tag', 'noindex, nofollow'); return r; } // 임시 테스트 사이트는 검색엔진에 숨긴다
+    return res;
+  },
+  async handle(req, env, ctx) {
     const url = new URL(req.url);
     const to = redirectForHost(url.hostname); // 다른 주소로 들어오면 경로와 검색어를 그대로 두고 대표 주소로 영구 이동
     if (to) return secure(Response.redirect(to + url.pathname + url.search, 301));

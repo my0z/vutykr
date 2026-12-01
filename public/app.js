@@ -55,7 +55,7 @@
   let timer;
   const narrow = on => view.classList.toggle('narrow', on);
   const ilink = p => link(p); // 상품을 누르면 본문 페이지를 거치지 않고 바로 쿠팡으로 간다
-  const link = (p, extra) => `href="${esc(p.url)}" target="_blank" rel="sponsored noopener nofollow"${extra || ''}`;
+  const link = (p, extra) => SITE.plain ? `role="img" style="cursor:default"${extra || ''}` : `href="${esc(p.url)}" target="_blank" rel="sponsored noopener nofollow"${extra || ''}`;
 
   function nav(cur) {
     const items = [['home', '홈', '/'], ['all', '🛍 전체상품', '/all'], ...CATS.map(c => [c, c, '/c/' + encodeURIComponent(c)]), ['talk', '💬 수다방', '#/talk']];
