@@ -69,7 +69,8 @@ const GEN = new Set(['프리미엄', '국내산', '국산', '고급', '대용량
 const brandOf = n => String(n || '').replace(/^\s*[\[(][^\])]*[\])]\s*/, '').split(/\s+/)[0].replace(/[^0-9a-zA-Z가-힣]/g, '');
 const isBrand = (c, b) => { if (!b || b.length < 2 || /^\d/.test(b) || GEN.has(b)) return false; const stop = NORM(c + ' ' + ((SITE.cats[c].kw || []).join(' '))); return !stop.includes(NORM(b)) && !/^(강아지|고양이|아기|유아|여성|남성|신생아|아동|어린이|초등|주방|욕실|차량|자동차|낚시|캠핑)/.test(b); };
 const topicUrl = (c, k) => `/t/${encodeURIComponent(c)}/${encodeURIComponent(k)}`;
-const topicLabel = (c, k) => { if (c === '시즌') return k; const m = /^p([0-3])$/.exec(k); return m ? `${c} ${BANDS[m[1]][2]}` : k.startsWith('b:') ? `${k.slice(2)} ${c}` : k; };
+const UP = [10000, 20000, 30000, 50000, 100000];
+const topicLabel = (c, k) => { if (c === '시즌') return k; let m2; if (k === 'r') return `${c} 로켓배송`; if ((m2 = /^(.+)@(u(\d+)|r)$/.exec(k))) return m2[3] ? `${m2[1]} ${m2[3] / 10000}만원 이하` : `${m2[1]} 로켓배송`; if (k.startsWith('a:')) return `${k.slice(2).split('|').join(' 대 ')} ${c} 비교`; const m = /^p([0-3])$/.exec(k); return m ? `${c} ${BANDS[m[1]][2]}` : k.startsWith('b:') ? `${k.slice(2)} ${c}` : k; };
 const SEASON = '시즌';
 const seasonDef = k => (SITE.seasons || []).find(x => x.k === k);
 function topicItems(list, c, k) {
@@ -84,7 +85,20 @@ function topicItems(list, c, k) {
   const inCat = list.filter(p => p.category === c && p.price);
   let out;
   const bm = /^p([0-3])$/.exec(k);
-  if (bm) { const [lo, hi] = BANDS[bm[1]]; out = inCat.filter(p => p.price >= lo && p.price < hi); }
+  let cm;
+  const kwOut = kw => { const toks = kw.split(/\s+/).map(NORM).filter(Boolean); return inCat.filter(p => toks.every(t => NORM(p.name).includes(t))); };
+  if (k === 'r') out = inCat.filter(p => p.rocket === 1);
+  else if ((cm = /^(.+)@(u(\d+)|r)$/.exec(k))) {
+    if (!((SITE.cats[c].kw || []).includes(cm[1]))) return null;
+    const base = kwOut(cm[1]);
+    out = cm[3] ? base.filter(p => p.price <= Number(cm[3])) : base.filter(p => p.rocket === 1);
+    if (out.length >= base.length) return null; // 기본 모음과 같으면 만들지 않는다
+  } else if (k.startsWith('a:')) {
+    const [x, y] = k.slice(2).split('|');
+    if (!isBrand(c, x) || !isBrand(c, y)) return null;
+    out = inCat.filter(p => { const b = brandOf(p.name); return b === x || b === y; });
+    if (!out.some(p => brandOf(p.name) === x) || !out.some(p => brandOf(p.name) === y)) return null;
+  } else if (bm) { const [lo, hi] = BANDS[bm[1]]; out = inCat.filter(p => p.price >= lo && p.price < hi); }
   else if (k.startsWith('b:')) {
     const b = k.slice(2);
     if (!isBrand(c, b)) return null;
@@ -94,21 +108,27 @@ function topicItems(list, c, k) {
     const toks = k.split(/\s+/).map(NORM).filter(Boolean);
     out = inCat.filter(p => toks.every(t => NORM(p.name).includes(t)));
   }
-  if (out.length < TMIN || out.length > inCat.length * 0.9) return null; // 분야 전체와 거의 같으면 따로 만들 이유가 없다
+  if (out.length < TMIN || (!cm && !k.startsWith('a:') && out.length > inCat.length * 0.9)) return null; // 분야 전체와 거의 같으면 따로 만들 이유가 없다
   return out;
 }
+const TL = new WeakMap();
 function topicList(list) {
+  if (TL.has(list)) return TL.get(list);
   const out = [];
   for (const d of SITE.seasons || []) { const it = topicItems(list, SEASON, d.k); if (it) out.push({ c: SEASON, k: d.k, n: it.length }); }
   for (const c of Object.keys(SITE.cats)) {
     const bc = {};
     for (const p of list) if (p.category === c && p.price) { const b = brandOf(p.name); if (b) bc[b] = (bc[b] || 0) + 1; }
     const brands = Object.keys(bc).filter(b => bc[b] >= TMIN).sort((a, b) => bc[b] - bc[a]).map(b => 'b:' + b);
-    for (const k of [...(SITE.cats[c].kw || []), ...brands, 'p0', 'p1', 'p2', 'p3']) {
+    const top = brands.slice(0, 5).map(b => b.slice(2)), pairs = [];
+    for (let i = 0; i < top.length; i++) for (let j = i + 1; j < top.length; j++) pairs.push('a:' + top[i] + '|' + top[j]);
+    const kws = SITE.cats[c].kw || [];
+    for (const k of [...kws, ...brands, 'p0', 'p1', 'p2', 'p3', 'r', ...kws.flatMap(w => [...UP.map(n => w + '@u' + n), w + '@r']), ...pairs]) {
       const it = topicItems(list, c, k);
       if (it) out.push({ c, k, n: it.length });
     }
   }
+  TL.set(list, out);
   return out;
 }
 const median = a => { const b = [...a].sort((x, y) => x - y), m = b.length >> 1; return b.length % 2 ? b[m] : Math.round((b[m - 1] + b[m]) / 2); };
@@ -440,7 +460,7 @@ function robots() {
 async function sitemap(env) {
   const d = await load(env);
   const last = d && d.updatedAt ? String(d.updatedAt).slice(0, 10) : new Date().toISOString().slice(0, 10);
-  const urls = [['/', 1.0], ['/all', 0.8], ...Object.keys(SITE.cats).map(c => [catUrl(c), 0.7]), ...Object.keys(SITE.guides || {}).map(c => [guideUrl(c), 0.8]), ...(d && d.products ? topicList(d.products).map(t => [topicUrl(t.c, t.k), t.c === '시즌' ? 0.8 : 0.6]) : []), ...((await getDrops(env, (d && d.products) || [])).length >= TMIN ? [['/deals', 0.8]] : []), ['/about', 0.3], ['/privacy', 0.2], ['/terms', 0.2], ...[...new Set(rfirst((d && d.products) || []).map(x => x.id))].slice(0, 150).map(id => ['/item/' + id, 0.5])];
+  const urls = [['/', 1.0], ['/all', 0.8], ...Object.keys(SITE.cats).map(c => [catUrl(c), 0.7]), ...Object.keys(SITE.guides || {}).map(c => [guideUrl(c), 0.8]), ...(d && d.products ? topicList(d.products).slice(0, 260).map(t => [topicUrl(t.c, t.k), t.c === '시즌' ? 0.8 : 0.6]) : []), ...((await getDrops(env, (d && d.products) || [])).length >= TMIN ? [['/deals', 0.8]] : []), ['/about', 0.3], ['/privacy', 0.2], ['/terms', 0.2], ...[...new Set(rfirst((d && d.products) || []).map(x => x.id))].slice(0, 150).map(id => ['/item/' + id, 0.5])];
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([u, p]) => `<url><loc>${esc(abs(u))}</loc>${/^\/(about|privacy|terms)/.test(u) ? '' : `<lastmod>${last}</lastmod>`}<priority>${p}</priority></url>`).join('\n')}\n</urlset>\n`;
   return new Response(xml, { headers: headers('application/xml;charset=utf-8') });
 }
@@ -502,7 +522,7 @@ async function seo(req, env, url, ctx, h = {}) {
     const r = route(p);
     if (!r) return null;
     const cache = caches.default;
-    const key = new Request(url.origin + url.pathname + '?v=61&s=' + SITE.id);
+    const key = new Request(url.origin + url.pathname + '?v=62&s=' + SITE.id);
     let miss = false; // 상품 목록은 읽었는데 이 상품만 없을 때
     const gone = () => new Response('<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>상품이 목록에서 빠졌어요</title><body style="font-family:sans-serif;padding:40px;line-height:1.7"><h1>이 상품은 더 이상 목록에 없어요</h1><p>판매가 끝났거나 인기 목록에서 빠진 상품입니다.</p><p><a href="/all">전체 상품 보기</a></p>', { status: 410, headers: { 'content-type': 'text/html;charset=utf-8', 'cache-control': 'public,max-age=3600', 'x-robots-tag': 'noindex' } });
     const gen = async () => {
