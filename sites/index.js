@@ -39,6 +39,10 @@ noridong.theme.extra = bright({ a: '#ffe0cc', b: '#fff0c2', c: '#d7f5f0', base: 
 onsu.theme.extra = bright({ a: '#ffe0cc', b: '#fff0c2', c: '#d6efff', base: '#fff8f2', line: '#f3e1d3', soft: '#fff0e3', g1: '#ea580c', g2: '#f59e0b', g3: '#0ea5e9', glow: '234,88,12' });
 
 export const SITES = { vuty, bodcar, seareal, zakgong, pemily, bebepong, noridong, finds, onsu };
+// 광고 (승인받은 뒤 ID만 넣으면 켜진다 · 비어 있으면 아무것도 나오지 않는다)
+// adsense: 'ca-pub-숫자' 한 개로 모든 사이트 · adfit: 사이트마다 광고 단위 'DAN-...' (PC용 728x90 · 모바일용 320x100)
+export const ADS = { adsense: '', adfit: { vuty: {}, bodcar: {}, seareal: {}, zakgong: {}, pemily: {}, bebepong: {}, noridong: {}, onsu: {} } };
+
 export const DEFAULT_SITE = 'vuty'; // 등록되지 않은 주소(workers.dev 등)로 들어오면 보여 줄 사이트
 
 // 쿠팡 파트너스 경제적 이해관계 표시 문구 (공식 예시 문장과 같은 뜻으로 쉼표만 뺐다)
