@@ -1,7 +1,7 @@
 // 주간 리포트: 7일 동안의 사람 방문과 클릭과 검색 유입과 상품 수를 모아 마크다운으로 만든다 (GitHub 이슈로 올려 메일로 받는다)
 const { CLOUDFLARE_API_TOKEN: T, CLOUDFLARE_ACCOUNT_ID: A } = process.env;
 const api = (p, o = {}) => fetch(`https://api.cloudflare.com/client/v4/accounts/${A}${p}`, { ...o, headers: { authorization: `Bearer ${T}`, 'content-type': 'application/json' } }).then(r => r.json());
-const SITES = [['쁘띠.끄', 'vuty.kr', 'vutykr-db'], ['bodcar', 'bodcar.com', 'bodcar-db'], ['seareal', 'seareal.kr', 'seareal-db'], ['zakgong', 'zakgong.com', 'vutykr-db-zakgong'], ['pemily', 'pemily.kr', 'vutykr-db-pemily'], ['bbping', 'bbping.kr', 'vutykr-db-bebepong'], ['노리동', 'noridong.com', 'vutykr-db-noridong']];
+const SITES = [['쁘띠.끄', 'vuty.kr', 'vutykr-db'], ['bodcar', 'bodcar.com', 'bodcar-db'], ['seareal', 'seareal.kr', 'seareal-db'], ['zakgong', 'zakgong.com', 'vutykr-db-zakgong'], ['pemily', 'pemily.kr', 'vutykr-db-pemily'], ['bbping', 'bbping.kr', 'vutykr-db-bebepong'], ['노리동', 'noridong.com', 'vutykr-db-noridong'], ['onsu', 'onsu.zakgong.com', 'vutykr-db-onsu']];
 const now = Date.now(), since = now - 7 * 864e5, since2 = now - 14 * 864e5;
 const dbs = Object.fromEntries(((await api('/d1/database?per_page=50')).result || []).map(d => [d.name, d.uuid]));
 const q = async (name, sql) => { try { const r = await api(`/d1/database/${dbs[name]}/query`, { method: 'POST', body: JSON.stringify({ sql }) }); return (r.result && r.result[0] && r.result[0].results) || []; } catch (e) { return []; } };
@@ -30,6 +30,44 @@ const live = await get('https://vuty.kr/api/live');
 const items = Array.isArray(live) ? live : (live && live.items) || [];
 const usbV = (await q('new-usb-db', `SELECT SUM(n) s FROM visits WHERE day>='${new Date(since).toISOString().slice(0, 10)}'`))[0];
 const usbSrc = await q('new-usb-db', `SELECT v k, SUM(n) n FROM v_stats WHERE k='src' AND day>='${new Date(since).toISOString().slice(0, 10)}' GROUP BY v ORDER BY n DESC`);
+
+// 서치콘솔 노출과 클릭 (GSC_SA_JSON 시크릿이 있을 때만: 서비스 계정을 서치콘솔 사용자로 추가해야 한다)
+import { createSign, createHmac } from 'node:crypto';
+let gsc = '';
+if (process.env.GSC_SA_JSON) {
+  try {
+    const sa = JSON.parse(process.env.GSC_SA_JSON), b64 = o => Buffer.from(JSON.stringify(o)).toString('base64url'), t0 = Math.floor(Date.now() / 1000);
+    const un = b64({ alg: 'RS256', typ: 'JWT' }) + '.' + b64({ iss: sa.client_email, scope: 'https://www.googleapis.com/auth/webmasters.readonly', aud: 'https://oauth2.googleapis.com/token', iat: t0, exp: t0 + 3000 });
+    const jwt = un + '.' + createSign('RSA-SHA256').update(un).sign(sa.private_key, 'base64url');
+    const tk = (await (await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: 'grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Ajwt-bearer&assertion=' + jwt })).json()).access_token;
+    const day = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
+    const lines = [];
+    for (const [label, host] of SITES) {
+      let got = null;
+      for (const site of ['sc-domain:' + host.replace(/^[^.]+\.(zakgong\.com)$/, '$1'), 'https://' + host + '/']) {
+        const r = await fetch(`https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(site)}/searchAnalytics/query`, { method: 'POST', headers: { authorization: 'Bearer ' + tk, 'content-type': 'application/json' }, body: JSON.stringify({ startDate: day(9), endDate: day(2), dimensions: ['query'], rowLimit: 5 }) });
+        if (r.ok) { got = await r.json(); got.site = site; break; }
+      }
+      if (!got) { lines.push(`- **${label}** 조회 안 됨 (서비스 계정이 서치콘솔 사용자로 추가됐는지 확인)`); continue; }
+      const rs = got.rows || [], tot = rs.reduce((a, x) => [a[0] + x.clicks, a[1] + x.impressions], [0, 0]);
+      lines.push(`- **${label}** 상위 검색어 합계 노출 ${tot[1]} 클릭 ${tot[0]}${rs.length ? ' · ' + rs.map(x => `${x.keys[0]}(${x.impressions}/${x.clicks})`).join(' ') : ' · 아직 노출 없음'}`);
+    }
+    gsc = '\n### 구글 검색 (노출/클릭, 최근 7일)\n' + lines.join('\n') + '\n';
+  } catch (e) { gsc = '\n### 구글 검색\n- 조회 실패: ' + e.message + '\n'; }
+} else gsc = '\n### 구글 검색\n- 아직 연결 전입니다 (GitHub 시크릿 GSC_SA_JSON 필요)\n';
+
+// 쿠팡 파트너스 수수료 보고서 (COUPANG_ACCESS_KEY 와 COUPANG_SECRET_KEY 시크릿이 있을 때만)
+let cp = '';
+if (process.env.COUPANG_ACCESS_KEY && process.env.COUPANG_SECRET_KEY) {
+  try {
+    const f = d => d.toISOString().slice(0, 10).replace(/-/g, '');
+    const path = '/v2/providers/affiliate_open_api/apis/openapi/v1/reports/commission', qs = `startDate=${f(new Date(Date.now() - 7 * 864e5))}&endDate=${f(new Date(Date.now() - 864e5))}`;
+    const dt = new Date().toISOString().slice(2, 19).replace(/[-:]/g, '') + 'Z', sig = createHmac('sha256', process.env.COUPANG_SECRET_KEY).update(dt + 'GET' + path + qs).digest('hex');
+    const r = await (await fetch(`https://api-gateway.coupang.com${path}?${qs}`, { headers: { authorization: `CEA algorithm=HmacSHA256, access-key=${process.env.COUPANG_ACCESS_KEY}, signed-date=${dt}, signature=${sig}` } })).json();
+    const d = r.data || [], sum = k => d.reduce((a, x) => a + (Number(x[k]) || 0), 0);
+    cp = `\n### 쿠팡 파트너스 (최근 7일)\n- 클릭 ${sum('click')} · 주문 ${sum('order')} · 수수료 ${sum('commission')}원${r.rCode && r.rCode !== '0' ? ' · 응답: ' + r.rMessage : ''}\n`;
+  } catch (e) { cp = '\n### 쿠팡 파트너스\n- 조회 실패: ' + e.message + '\n'; }
+} else cp = '\n### 쿠팡 파트너스\n- 아직 연결 전입니다 (GitHub 시크릿 COUPANG_ACCESS_KEY 와 COUPANG_SECRET_KEY 필요)\n';
 const md = `## 주간 리포트 (${new Date(now + 9 * 36e5).toISOString().slice(0, 10)} 기준 최근 7일)
 
 사람 방문과 클릭만 센 값입니다. 괄호는 지난주와 비교입니다.
@@ -41,6 +79,7 @@ ${rows.join('\n')}
 ### 유입과 많이 본 페이지
 ${tops.join('\n') || '데이터 없음'}
 
+${gsc}${cp}
 ### usb.kr
 - 7일 방문 ${(usbV && usbV.s) || 0}회 · 유입: ${usbSrc.map(r => `${r.k} ${r.n}`).join(' · ') || '쌓이는 중'}
 
