@@ -9,6 +9,7 @@ import { createSite } from './engine.js';
 import { shellResponse } from './shell.js';
 import { liveRoute } from './live.js';
 import { bnBeacon, bnPrune } from './banner-stats.js';
+import { pullRevenue } from './revenue.js';
 
 // 사이트마다 엔진을 한 번만 만들어 둔다 (인스턴스가 살아 있는 동안 재사용)
 const engines = new Map();
@@ -128,6 +129,7 @@ export default {
         }
       })());
     }
+    ctx.waitUntil(pullRevenue(env).then(r => console.log('rev', JSON.stringify(r))).catch(e => console.error('rev', e.message))); // 하루 한 번 쿠팡 수익 보고서 (20시간 안에 받았으면 건너뛴다)
     ctx.waitUntil(kickGithub(env, hour).catch(e => console.error('kick', e.message))); // GitHub 예약 실행이 늦거나 안 돌 때를 대비해 Cloudflare 예약이 직접 깨운다
     if (hour === 20) { // 하루에 한 번 오래된 접속 기록을 정리한다
       ctx.waitUntil(bnPrune(env));

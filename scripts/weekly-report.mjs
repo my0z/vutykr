@@ -32,7 +32,7 @@ const usbV = (await q('new-usb-db', `SELECT SUM(n) s FROM visits WHERE day>='${n
 const usbSrc = await q('new-usb-db', `SELECT v k, SUM(n) n FROM v_stats WHERE k='src' AND day>='${new Date(since).toISOString().slice(0, 10)}' GROUP BY v ORDER BY n DESC`);
 
 // 서치콘솔 노출과 클릭 (GSC_SA_JSON 시크릿이 있을 때만: 서비스 계정을 서치콘솔 사용자로 추가해야 한다)
-import { createSign, createHmac } from 'node:crypto';
+import { createSign } from 'node:crypto';
 let gsc = '';
 if (process.env.GSC_SA_JSON) {
   try {
@@ -56,18 +56,15 @@ if (process.env.GSC_SA_JSON) {
   } catch (e) { gsc = '\n### 구글 검색\n- 조회 실패: ' + e.message + '\n'; }
 } else gsc = '\n### 구글 검색\n- 아직 연결 전입니다 (GitHub 시크릿 GSC_SA_JSON 필요)\n';
 
-// 쿠팡 파트너스 수수료 보고서 (COUPANG_ACCESS_KEY 와 COUPANG_SECRET_KEY 시크릿이 있을 때만)
+// 쿠팡 파트너스 수익 (워커가 하루 한 번 받아 D1 vutykr-db 의 rev 표에 쌓는다 · 키를 따로 넣을 필요 없음)
 let cp = '';
-if (process.env.COUPANG_ACCESS_KEY && process.env.COUPANG_SECRET_KEY) {
-  try {
-    const f = d => d.toISOString().slice(0, 10).replace(/-/g, '');
-    const path = '/v2/providers/affiliate_open_api/apis/openapi/v1/reports/commission', qs = `startDate=${f(new Date(Date.now() - 7 * 864e5))}&endDate=${f(new Date(Date.now() - 864e5))}`;
-    const dt = new Date().toISOString().slice(2, 19).replace(/[-:]/g, '') + 'Z', sig = createHmac('sha256', process.env.COUPANG_SECRET_KEY).update(dt + 'GET' + path + qs).digest('hex');
-    const r = await (await fetch(`https://api-gateway.coupang.com${path}?${qs}`, { headers: { authorization: `CEA algorithm=HmacSHA256, access-key=${process.env.COUPANG_ACCESS_KEY}, signed-date=${dt}, signature=${sig}` } })).json();
-    const d = r.data || [], sum = k => d.reduce((a, x) => a + (Number(x[k]) || 0), 0);
-    cp = `\n### 쿠팡 파트너스 (최근 7일)\n- 클릭 ${sum('click')} · 주문 ${sum('order')} · 수수료 ${sum('commission')}원${r.rCode && r.rCode !== '0' ? ' · 응답: ' + r.rMessage : ''}\n`;
-  } catch (e) { cp = '\n### 쿠팡 파트너스\n- 조회 실패: ' + e.message + '\n'; }
-} else cp = '\n### 쿠팡 파트너스\n- 아직 연결 전입니다 (GitHub 시크릿 COUPANG_ACCESS_KEY 와 COUPANG_SECRET_KEY 필요)\n';
+{
+  const d7 = new Date(Date.now() + 9 * 36e5 - 7 * 864e5).toISOString().slice(0, 10).replace(/-/g, '');
+  const sums = await q('vutykr-db', `SELECT kind k, SUM(n) n, COUNT(*) c FROM rev WHERE day>='${d7}' AND day NOT IN ('', '_last') GROUP BY kind`);
+  const run = (await q('vutykr-db', "SELECT raw, at FROM rev WHERE kind='_run'"))[0];
+  const g = k => { const r = sums.find(x => x.k === k); return r ? Math.round(r.n) : 0; };
+  cp = run ? `\n### 쿠팡 파트너스 (최근 7일)\n- 클릭 ${g('clicks')} · 주문 ${g('orders')} · 취소 ${g('cancels')} · 수수료 ${g('commission')}원\n- 마지막 수집 ${new Date(run.at + 9 * 36e5).toISOString().slice(0, 16).replace('T', ' ')} · 응답 ${run.raw}\n` : '\n### 쿠팡 파트너스\n- 수집 대기 중 (워커가 매시 정각에 시도합니다)\n';
+}
 const md = `## 주간 리포트 (${new Date(now + 9 * 36e5).toISOString().slice(0, 10)} 기준 최근 7일)
 
 사람 방문과 클릭만 센 값입니다. 괄호는 지난주와 비교입니다.

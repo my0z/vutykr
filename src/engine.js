@@ -26,7 +26,7 @@ function codeFor(id, salt) {
 
 const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
 
-async function sign(method, path, query, env) {
+export async function sign(method, path, query, env) {
   const d = new Date().toISOString().replace(/[-:]/g, '').slice(2, 15) + 'Z'; // yymmddTHHmmssZ
   const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(env.COUPANG_SECRET_KEY),
     { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
