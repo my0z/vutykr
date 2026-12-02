@@ -75,7 +75,7 @@ async function searchLink(env, q) {
   await G.put('dlq', JSON.stringify(o), { expirationTtl: 3700 });
   try {
     const path = '/v2/providers/affiliate_open_api/apis/openapi/v1/deeplink';
-    const res = await fetch(HOST + path, { method: 'POST', headers: { Authorization: await sign('POST', path, '', env), 'Content-Type': 'application/json;charset=UTF-8' }, body: JSON.stringify({ coupangUrls: [target] }), signal: AbortSignal.timeout(8000) });
+    const res = await fetch(HOST + path, { method: 'POST', headers: { Authorization: await sign('POST', path, '', env), 'Content-Type': 'application/json;charset=UTF-8' }, body: JSON.stringify({ coupangUrls: [target], subId: SITE.id }), signal: AbortSignal.timeout(8000) });
     if (!res.ok) return target;
     const link = ((await res.json()).data || [])[0];
     if (!link || !link.shortenUrl) return target;
@@ -280,7 +280,7 @@ async function refresh(env, opts = {}) {
     if (pool[k] && Date.now() - pool[k].t < BEST_TTL) continue;
     try {
       if (!(await allowSearch(env))) { errors.push('best ' + b.id + ': 시간당 호출 한도 보호로 건너뜀'); continue; }
-      pool[k] = { t: Date.now(), items: (await call(`${BASE}/bestcategories/${b.id}`, { limit: b.limit || 12 }, env)).map(slim) };
+      pool[k] = { t: Date.now(), items: (await call(`${BASE}/bestcategories/${b.id}`, { limit: b.limit || 12, subId: SITE.id }, env)).map(slim) };
     } catch (e) { console.error('best', b.id, e.message); errors.push('best ' + b.id + ': ' + e.message); }
   }
   // 최근 30일 쿠팡 클릭이 많은 분야는 검색어를 더 일찍 갱신한다 (하루에 한 번만 D1 에서 집계해 pool 에 보관)
@@ -303,7 +303,7 @@ async function refresh(env, opts = {}) {
     if (done >= (opts.perRun || PER_RUN)) break; // 한 시간에 두 사이트를 돌릴 때는 검색 횟수를 나눠 쓴다
     try {
       if (!(await allowSearch(env, SITE.provider ? 'apiq_' + SITE.id : 'apiq', SITE.provider ? 40 : 9))) { errors.push('search ' + kw + ': 시간당 호출 한도 보호로 건너뜀'); break; }
-      pool[kw] = { t: Date.now(), cat, items: (SITE.provider ? await providerSearch(SITE, env, kw, PER_KEYWORD * 2) : await call(`${BASE}/search`, { keyword: kw, limit: PER_KEYWORD }, env)).map(slim) };
+      pool[kw] = { t: Date.now(), cat, items: (SITE.provider ? await providerSearch(SITE, env, kw, PER_KEYWORD * 2) : await call(`${BASE}/search`, { keyword: kw, limit: PER_KEYWORD, subId: SITE.id }, env)).map(slim) };
       done++;
     } catch (e) { console.error('search', kw, e.message); errors.push('search ' + kw + ': ' + e.message); }
   }

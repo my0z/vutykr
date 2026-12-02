@@ -92,6 +92,7 @@ async function track(env, req, ev) {
     if (ev.type === 'click') {
       const dest = req.headers.get('sec-fetch-dest');
       if (dest && dest !== 'document') bot = 1;
+      if (!req.headers.get('sec-fetch-site') || !req.headers.get('referer')) bot = 1; // 실제 브라우저는 사이트 안에서 누르면 이 두 헤더를 보낸다 (없으면 자동 접속)
       if (iph) {
         const burst = await env.DB.prepare("SELECT COUNT(*) n FROM hits WHERE type='click' AND iph=? AND ts>?").bind(iph, Date.now() - 60e3).first();
         if (burst && burst.n >= 5) bot = 1;

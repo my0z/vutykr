@@ -63,10 +63,11 @@ let cp = '';
   const S = f => `SUM(json_extract(raw,'$.${f}'))`;
   const [m] = await q('vutykr-db', `SELECT ${S('click')} click, ${S('order')} ord, ${S('cancel')} cancel, ${S('gmv')} gmv, ${S('commission')} comm FROM rev WHERE kind='commission' AND day>='${d7}' AND day NOT IN ('', '_last')`);
   const [m30] = await q('vutykr-db', `SELECT ${S('order')} ord, ${S('commission')} comm FROM rev WHERE kind='commission' AND day NOT IN ('', '_last')`);
+  const bySub = await q('vutykr-db', `SELECT json_extract(raw,'$.subId') s, ${S('click')} click, ${S('order')} ord, ${S('commission')} comm FROM rev WHERE kind='commission' AND day>='${d7}' AND day NOT IN ('', '_last') GROUP BY s ORDER BY comm DESC`);
   const ords = await q('vutykr-db', `SELECT json_extract(raw,'$.productName') n, json_extract(raw,'$.commission') c FROM rev WHERE kind='orders' AND day>='${d7}' AND day NOT IN ('', '_last') ORDER BY c DESC LIMIT 5`);
   const run = (await q('vutykr-db', "SELECT raw, at FROM rev WHERE kind='_run'"))[0];
   const v = (o, k) => Math.round((o && o[k]) || 0);
-  cp = run ? `\n### 쿠팡 파트너스 (쿠팡 집계 · 최근 7일)\n- 클릭 ${v(m, 'click')} · 주문 ${v(m, 'ord')} · 취소 ${v(m, 'cancel')} · 판매액 ${v(m, 'gmv')}원 · 수수료 ${v(m, 'comm')}원\n- 최근 30일 주문 ${v(m30, 'ord')} · 수수료 ${v(m30, 'comm')}원\n${ords.map(o => `  - ${String(o.n).slice(0, 40)} ${o.c}원`).join('\n')}${ords.length ? '\n' : ''}- 마지막 수집 ${new Date(run.at + 9 * 36e5).toISOString().slice(0, 16).replace('T', ' ')} · 응답 ${run.raw}\n` : '\n### 쿠팡 파트너스\n- 수집 대기 중 (워커가 매시 정각에 시도합니다)\n';
+  cp = run ? `\n### 쿠팡 파트너스 (쿠팡 집계 · 최근 7일)\n- 클릭 ${v(m, 'click')} · 주문 ${v(m, 'ord')} · 취소 ${v(m, 'cancel')} · 판매액 ${v(m, 'gmv')}원 · 수수료 ${v(m, 'comm')}원\n- 최근 30일 주문 ${v(m30, 'ord')} · 수수료 ${v(m30, 'comm')}원\n- 사이트별: ${bySub.map(x => `${x.s || '꼬리표 없음'} 클릭 ${v(x, 'click')} 주문 ${v(x, 'ord')} ${v(x, 'comm')}원`).join(' · ') || '없음'}\n${ords.map(o => `  - ${String(o.n).slice(0, 40)} ${o.c}원`).join('\n')}${ords.length ? '\n' : ''}- 마지막 수집 ${new Date(run.at + 9 * 36e5).toISOString().slice(0, 16).replace('T', ' ')} · 응답 ${run.raw}\n` : '\n### 쿠팡 파트너스\n- 수집 대기 중 (워커가 매시 정각에 시도합니다)\n';
 }
 const md = `## 주간 리포트 (${new Date(now + 9 * 36e5).toISOString().slice(0, 10)} 기준 최근 7일)
 
