@@ -239,6 +239,22 @@ async function admin(req, env, url) {
   try { imgq = JSON.parse((await env.DATA.get('imgq')) || 'null'); } catch (e) {}
   const month = await env.DB.prepare('SELECT SUM(n) s FROM budget WHERE day>=?').bind(utcDay().slice(0, 7) + '-01').first().catch(() => null);
   const usage = { month: month && month.s ? month.s : 0, req: bud ? bud.n : 0, lim: Number(env.DAILY_BUDGET || 300000), img: imgq && imgq.m === utcDay().slice(0, 7) ? imgq.n : 0, imgLim: 4000 };
+  // 쿠팡 파트너스 수익 (워커가 하루 한 번 rev 표에 쌓은 값 · 최근 30일)
+  const RS = f => `SUM(json_extract(raw,'$.${f}'))`, d7r = new Date(Date.now() + 9 * 36e5 - 7 * 864e5).toISOString().slice(0, 10).replace(/-/g, '');
+  const rq = sql => (env.GDB || env.DB).prepare(sql).all().then(r => r.results || []).catch(() => []);
+  const [rv30, rv7, rvSub, rvRun] = await Promise.all([
+    rq(`SELECT ${RS('click')} click, ${RS('order')} ord, ${RS('commission')} comm FROM rev WHERE kind='commission' AND day NOT IN ('', '_last')`),
+    rq(`SELECT ${RS('click')} click, ${RS('order')} ord, ${RS('commission')} comm FROM rev WHERE kind='commission' AND day>='${d7r}' AND day NOT IN ('', '_last')`),
+    rq(`SELECT json_extract(raw,'$.subId') s, ${RS('click')} click, ${RS('order')} ord, ${RS('commission')} comm FROM rev WHERE kind='commission' AND day NOT IN ('', '_last') GROUP BY s ORDER BY comm DESC`),
+    rq(`SELECT MAX(at) t FROM rev WHERE kind='_run'`)
+  ]);
+  const r30 = rv30[0] || {}, r7 = rv7[0] || {}, won = n => num(Math.round(n || 0)) + '원';
+  const mine = rvSub.find(r => r.s === SITE.id) || {};
+  const rvAt = rvRun[0] && rvRun[0].t ? new Date(rvRun[0].t + 9 * 3600e3).toISOString().slice(5, 16).replace('T', ' ') : '아직 없음';
+  const revHtml = `<section class="box" style="margin-bottom:12px"><h2>쿠팡 파트너스 수익 (전체 사이트 합계 · 마지막 수집 ${esc(rvAt)})</h2>
+<div class="kpis"><div class="kpi"><b>${won(r30.comm)}</b><span>최근 30일 수수료</span></div><div class="kpi"><b>${won(r7.comm)}</b><span>최근 7일 수수료</span></div><div class="kpi"><b>${num(r30.ord)}</b><span>30일 주문</span></div><div class="kpi"><b>${num(r30.click)}</b><span>30일 쿠팡 집계 클릭</span></div><div class="kpi"><b>${won(mine.comm)}</b><span>이 사이트(${esc(SITE.id)}) 30일 수수료</span></div></div>
+<div class="wrap"><table><tr><th>사이트 꼬리표</th><th>클릭</th><th>주문</th><th>수수료</th></tr>${rvSub.map(r => `<tr><td>${esc(r.s || '(꼬리표 없음 · 이전 링크)')}</td><td>${num(r.click)}</td><td>${num(r.ord)}</td><td>${won(r.comm)}</td></tr>`).join('') || '<tr><td colspan="4" class="mute">수집된 수익이 없습니다</td></tr>'}</table></div>
+<p class="mute">쿠팡 보고서 기준이라 하루 늦게 반영되고 주문 취소는 빠질 수 있습니다. 사이트별 꼬리표는 12월 2일부터 붙었습니다.</p></section>`;
   const t = tot[0] || {};
   const ctr = t.v ? ((t.c || 0) / t.v * 100).toFixed(1) : '0.0';
   const maxD = Math.max(1, ...daily.map(r => Math.max(r.v, r.c)));
@@ -292,6 +308,7 @@ button{background:var(--p1);color:#fff;border:0;border-radius:8px;padding:6px 12
 <div class="kpi"><b>${num(usage.month)}</b><span>이번 달 요청 추정 (계정 포함 1000만)</span></div>
 <div class="kpi"><b>${num(usage.img)}</b><span>이번 달 이미지 변환 (한도 ${num(usage.imgLim)})</span></div>
 </section>
+${revHtml}
 <section class="box"><h2>일별 추이 (한국시간)</h2><div class="legend"><i style="background:var(--p3)"></i>방문<i style="background:var(--p1)"></i>클릭</div>${chart}</section>
 <section class="box" style="margin-top:12px"><h2>일별 요약 (한국시간)</h2><div class="wrap"><table><tr><th>날짜</th><th>방문자</th><th>방문</th><th>클릭</th><th>클릭률</th></tr>${daily.slice().reverse().map(r => `<tr><td>${esc(r.d)}</td><td>${num(r.u)}</td><td>${num(r.v)}</td><td>${num(r.c)}</td><td>${r.v ? (r.c / r.v * 100).toFixed(1) : '0.0'}%</td></tr>`).join('') || '<tr><td colspan="5" class="mute">기록이 없습니다</td></tr>'}</table></div></section>
 <section class="grid" style="margin-top:12px">
