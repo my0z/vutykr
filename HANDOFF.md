@@ -1,0 +1,59 @@
+# 인수인계 (2026-12-03 KST)
+
+새 대화는 이 파일부터 읽는다. 이전 대화가 너무 길어져 여기로 옮겼다.
+
+## 사용자 규칙
+- 답은 한국어로 짧게 서론 없이. 한국어 문장에 쉼표를 쓰지 않는다.
+- 코드 만들기 전에 `TZ=Asia/Seoul date` 로 시간을 맞춘다. 시간은 KST.
+- 명령은 `&&` 로 이어 한 줄로 만들고 코드블록 하나에 한 줄만.
+- 비용은 거의 0 으로. 무료 GitHub Actions 와 Cloudflare 무료 한도를 쓴다.
+- 키와 토큰을 채팅에 붙이게 하지 않는다. 사용자가 Cloudflare 와 GitHub 화면에 직접 넣는다.
+- 거짓 급박함 후기 사칭 건강 효능 표현 금지. 배너는 지우지 않는다(사이트별로 끄는 건 가능).
+- `wrangler deploy` 를 직접 하지 않는다. main 에 푸시하면 GitHub Actions 가 배포한다.
+- Firecrawl 은 크레딧이 적어 되도록 안 쓴다. SNS 계정은 쓰지 않는다.
+- 쿠팡 링크가 있는 페이지에는 파트너스 광고 문구가 반드시 있어야 한다.
+
+## 저장소
+- `my0z/vutykr` (main): 쇼핑 사이트 워커 하나로 여러 도메인을 돌린다.
+  - vuty.kr(쁘띠.끄 id vuty) · bodcar.com · seareal.kr · zakgong.com · pemily.kr · bbping.kr(id bebepong) · noridong.com · finds.zakgong.com(영어 FINDS · eBay 키 대기 중이라 닫혀 있음)
+  - onsu.zakgong.com 은 테스트였고 삭제함. zakgong.com 으로 301.
+- `my0z/usb.new` (브랜치 `claude/usb-kr-renewal-site-6725i8`): usb.kr 와 ex.scsi.kr. 하루 약 50명 · 네이버 유입이 있는 유일한 사이트.
+- `my0z/scsikr` · `my0z/insta.coupang` 은 별도. insta 는 자기 CLAUDE.md 와 HANDOFF.md 를 따른다.
+
+## vutykr 구조 요점
+- `sites/<id>.js` 사이트 설정 · `sites/guides/` 가이드 글 · `sites/index.js` 목록과 `ADS`(광고 ID)
+- `src/index.js` 도메인별 분기와 매시 cron(`scheduled`: 사이트 2개씩 상품 갱신 · 쿠팡 수익 수집 · GitHub 작업 깨우기)
+- `src/engine.js` 쿠팡 API(시간당 10회 제한) · 링크에 `subId=사이트id` 를 붙인다
+- `src/seo.js` 서버 렌더링 · 주제 페이지(`/t/분야/키`: 검색어 · 브랜드 · 가격대 p0~p3 · 로켓 r · 10만원 이상 h · `검색어@u30000` 가격 이하 · `검색어@r` · 브랜드 비교 `a:A|B` · 시즌) · 사이트맵(주제 260 · 상품 150) · `/feed.xml` · `/llms.txt` · 캐시 키 `?v=64`(화면 바꾸면 올린다)
+- `src/shell.js` 화면 틀 · 모든 사이트 썸네일 움직임(MOTION) · 사이트 옵션 `noBanner` `plain` `types`
+- `src/analytics.js` D1 hits 기록 · 봇 거르기(데이터센터 · 헤더 없음 · 연속 클릭)
+- `src/revenue.js` 쿠팡 파트너스 보고서를 매일 받아 D1 `vutykr-db` 의 `rev` 표에 저장
+- 시험: `cp 파일 /tmp/x.mjs && node --check /tmp/x.mjs`
+
+## 자동으로 도는 것
+- 매시: 상품 갱신 · 쿠팡 수익 수집(20시간마다) · IndexNow
+- GitHub Actions: health(매일) · uptime · weekly-report(월요일 09시 Issues 에 주간 리포트) · live-banners · maintenance
+- 주간 리포트 = 사이트별 사람 방문 · 쿠팡 실제 클릭 주문 수수료(사이트별) · usb.kr 방문
+
+## 지금 숫자 (12월 2일 기준)
+- 쿠팡 30일: 클릭 131 · 주문 11 · 수수료 45,321원. 92만원 모니터 한 건이 27,720원 → 고가 상품이 핵심.
+- 우리 통계 클릭은 봇 때문에 부풀려져 있었다. 12월 2일에 거르기를 강화함.
+- 검색 유입은 아직 거의 없음(새 도메인이라 색인 대기). usb.kr 만 네이버 유입이 있다.
+
+## 사용자가 할 일 (대기 중)
+1. 서치콘솔 판매자 목록 경고에서 "수정 확인" 누르기 (description availability brand 는 넣음 · 배송과 반품은 모르는 값이라 일부러 안 넣음)
+2. 카카오 애드핏 가입 → 사이트마다 PC 728x90 와 모바일 320x100 단위 → `DAN-` 코드를 주면 `sites/index.js` 의 `ADS.adfit` 에 넣는다
+3. (선택) 애드센스 `ca-pub-` 번호 → `ADS.adsense` 에 넣으면 광고와 ads.txt 가 켜진다
+4. (선택) 서치콘솔 자동 수집: 서비스 계정 JSON 을 GitHub 시크릿 `GSC_SA_JSON` 에 넣고 서비스 계정을 각 사이트 서치콘솔 사용자로 추가. 사용자는 폰에서 GitHub 앱이 열려 404 가 났다. PC 웹에서 my0z 로 로그인해야 한다.
+5. (보류) FINDS: eBay 키(`EBAY_CLIENT_ID` `EBAY_CLIENT_SECRET` `EBAY_CAMPAIGN_ID`)를 Cloudflare 시크릿에 넣으면 연다.
+6. (보류) scsi.kr 이전: `usb.new/docs/scsi-cutover.md` 참고. scsi.kr 존 WAF 가 데이터센터를 막아 ex.scsi.kr 내용 확인이 안 된다.
+
+## 다음에 할 만한 일
+- 사이트별 수익(subId)이 쌓이면 돈 되는 사이트에 집중
+- 고가 상품 비교 페이지 확대
+- 가격 내림 이메일 알림(개인정보 동의와 발송 서비스가 필요해서 보류)
+- 수수료 높은 다른 제휴(링크프라이스 텐핑 알리) 검토
+
+## 환경 메모
+- 이 클라우드 세션의 프록시 허용 목록에 사이트 도메인과 api.cloudflare.com 이 있다. 환경 변수 `CLOUDFLARE_API_TOKEN` 으로 D1 조회가 된다(존 DNS 와 라우트 권한은 없음).
+- GitHub GraphQL 은 막혀 있어 `gh api` REST 를 쓴다. 워크플로 실행은 `gh api repos/my0z/vutykr/actions/workflows/<파일>/dispatches -f ref=main`.
