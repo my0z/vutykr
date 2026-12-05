@@ -54,9 +54,9 @@
 5. (보류) FINDS: eBay 키(`EBAY_CLIENT_ID` `EBAY_CLIENT_SECRET` `EBAY_CAMPAIGN_ID`)를 Cloudflare 시크릿에 넣으면 연다.
 6. (보류) scsi.kr 이전: `usb.new/docs/scsi-cutover.md` 참고. scsi.kr 존 WAF 가 데이터센터를 막아 ex.scsi.kr 내용 확인이 안 된다.
 
-7. (완료) 모두의 반찬(moban): 12월 5일 도메인 연결 · 분야 12개 · 갱신은 다른 사이트 평균 상품 수의 80% 까지 우선으로 채운다(src/index.js scheduled). 구매 가이드 12편(sites/guides/moban.js)과 배너용 영어 이름(scripts/product-en.mjs)까지 다른 사이트와 같게 넣음. 남은 일: 쿠팡 베스트 분류 1012 로 상품이 담기는지 확인 · 배너 이미지(PROMOS)는 banners 워크플로를 돌려야 생김 · 생기면 health-check.sh 배너 점검 목록에 moban 추가.
+7. (완료) 모두의 반찬(moban): 12월 5일 도메인 연결 · 분야 16개(외국 반찬 포함 · 종류에 한계를 두지 않는다) · 갱신은 다른 사이트 평균 상품 수의 80% 까지 우선으로 채운다(src/index.js scheduled). 구매 가이드 16편(sites/guides/moban.js)과 배너용 영어 이름(scripts/product-en.mjs)까지 다른 사이트와 같게 넣음. 남은 일: 쿠팡 베스트 분류 1012 로 상품이 담기는지 확인 · 배너 이미지(PROMOS)는 banners 워크플로를 돌려야 생김 · 생기면 health-check.sh 배너 점검 목록에 moban 추가.
 
-- 규칙: 어느 주소(.com .kr .co.kr 와 www)로 들어와도 대표 주소로 한 번에 301 (sites/index.js `redirectForHost`). .com 이 있는 사이트(bodcar zakgong noridong)는 .com 으로 바로 가고 나머지는 .kr 로 간다. bodcar.kr 과 bodcar.co.kr 은 12월 5일 routes 에 추가.
+- 규칙: 어느 주소(.com .kr .co.kr 와 www)로 들어와도 대표 주소로 한 번에 301 (sites/index.js `redirectForHost`). .com 이 있는 사이트(bodcar zakgong noridong)는 .com 으로 바로 가고 나머지는 .kr 로 간다. bodcar.kr 과 bodcar.co.kr 은 기존 DNS 레코드가 있어 연결이 거절됨(code 100117): 사용자가 Cloudflare 에서 그 두 존의 DNS 레코드(www 포함)를 지우면 routes 에 넣는다. 코드의 이동 규칙은 이미 있다.
 
 ## 다음에 할 만한 일
 - 사이트별 수익(subId)이 쌓이면 돈 되는 사이트에 집중
