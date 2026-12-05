@@ -553,6 +553,11 @@ async function seo(req, env, url, ctx, h = {}) {
     if (p === '/favicon.svg') return favicon();
     if (p === '/robots.txt') return robots();
     if (p === '/ads.txt' && ADS.adsense) return new Response(`google.com, ${ADS.adsense.replace(/^ca-/, '')}, DIRECT, f08c47fec0942fa0\n`, { headers: headers('text/plain;charset=utf-8') });
+    if (p === '/api/drops') { // 가격 내림 구독 메일이 가져가는 오늘의 내린 상품 (usb.kr 의 발송기가 부른다)
+      const d = await load(env), list = rfirst((d && d.products) || []);
+      const dr = (await getDrops(env, list)).slice(0, 5).map(x => ({ name: x.p.name.slice(0, 60), old: x.old, cur: x.cur, pct: x.pct, rocket: x.p.rocket === 1, url: abs('/item/' + x.p.id) }));
+      return new Response(JSON.stringify({ site: SITE.id, name: SITE.name, host: SITE.host, drops: dr }), { headers: { 'content-type': 'application/json', 'cache-control': 'public,max-age=900', 'access-control-allow-origin': '*' } });
+    }
     if (p === '/sitemap.xml') return await sitemap(env);
     if (p === '/feed.xml') return await feed(env);
     if (p === '/llms.txt') return await llms(env);
