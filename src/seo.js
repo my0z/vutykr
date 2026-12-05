@@ -58,7 +58,7 @@ const catFaq = c => {
     { q: `${c} 상품은 어디서 구매하나요`, a: `상품을 누르면 안내 페이지를 거쳐 쿠팡으로 이동하며 구매와 배송과 교환과 환불은 쿠팡에서 직접 처리합니다. ${SITE.name} 사이트는 상품을 소개만 하는 사이트입니다.` }
   ];
 };
-const nav = () => `<nav><a href="/">홈</a> <a href="/all">전체 상품</a> ${Object.keys(SITE.cats).map(c => `<a href="${catUrl(c)}">${esc(c)}</a>`).join(' ')}</nav>`;
+const nav = () => `<nav><a href="/">홈</a> <a href="/all">전체 상품</a> <a href="/log">가격 소식</a> ${Object.keys(SITE.cats).map(c => `<a href="${catUrl(c)}">${esc(c)}</a>`).join(' ')}</nav>`;
 
 const guideUrl = c => '/guide/' + encodeURIComponent(c);
 const hasGuide = c => !!(SITE.guides && SITE.guides[c]);
@@ -217,6 +217,8 @@ function route(p) {
   if (p === '/about' || p === '/privacy' || p === '/terms') return { t: 'legal', k: p.slice(1) };
   if (p === '/all') return { t: 'all' };
   if (p === '/deals') return { t: 'deals' };
+  if (p === '/log') return { t: 'logs' };
+  { const lm = p.match(/^\/log\/([a-z0-9-]{1,80})$/); if (lm) return { t: 'log', slug: lm[1] }; }
   const im = p.match(/^\/item\/(\d{1,20})$/);
   if (im) return { t: 'item', id: im[1] };
   const gm = p.match(/^\/guide\/(.+)$/);
@@ -364,9 +366,31 @@ ${others.length ? `<section><h2>다른 분야 구매 가이드</h2><ul class="ip
   };
 }
 
+// 사이트마다 매일 올라오는 가격 소식 글 (KV 'logs' · 발행기가 쓴다). 허용한 태그만 남기고 나머지는 지운다
+const cleanHtml = h => String(h || '').replace(/<(\/?)([a-z0-9]+)[^>]*>/gi, (m, c, t) => /^(p|strong|ul|li|h2|h3|br)$/i.test(t) ? `<${c}${t.toLowerCase()}>` : '');
+const logUrl = slug => '/log/' + slug;
+function buildLogs(logs) {
+  const title = `가격 소식 | ${SITE.name}`, desc = `${SITE.name} 에서 매일 정리하는 가격 변동과 인기 상품 소식입니다.`;
+  const body = `<article class="ip gd ssr"><nav class="crumb"><a href="/">홈</a> › <span>가격 소식</span></nav><section><h1>${esc(SITE.name)} 가격 소식</h1><p>${esc(desc)}</p></section>
+<section><ul class="ip-tips">${logs.map(l => `<li><a href="${logUrl(l.slug)}">${esc(l.title)}</a> <small>${esc(String(l.date).slice(0, 10))}</small></li>`).join('') || '<li>아직 글이 없습니다</li>'}</ul></section></article>`;
+  return { title, desc, canonical: abs('/log'), body, ld: [crumbs([['홈', '/'], ['가격 소식', '/log']])] };
+}
+function buildLog(l, list) {
+  const items = (l.ids || []).map(id => list.find(p => p.id === String(id))).filter(Boolean).slice(0, 8);
+  const desc = String(l.desc || '').slice(0, 150);
+  const body = `<article class="ip gd ssr"><nav class="crumb"><a href="/">홈</a> › <a href="/log">가격 소식</a> › <span>${esc(l.title)}</span></nav>
+<section><h1>${esc(l.title)}</h1><p><small>${esc(String(l.date).slice(0, 10))}</small></p>${cleanHtml(l.body)}</section>
+${items.length ? `<section><h2>글에 나온 상품</h2><ul class="ip-tips">${items.map(p => `<li><a href="${esc(p.url)}" target="_blank" rel="sponsored nofollow noopener">${esc(p.name)}</a> ${won(p.price)}</li>`).join('')}</ul></section>` : ''}
+<p class="ip-note"><a href="/log">다른 가격 소식 보기</a> 가격과 재고는 쿠팡에서 바뀔 수 있습니다. ${esc(SITE.name)} 사이트는 상품을 소개만 하는 사이트이며 판매 당사자가 아닙니다.</p></article>`;
+  const img = (items.find(p => p.image) || {}).image;
+  return { title: `${l.title} | ${SITE.name}`, desc, canonical: abs(logUrl(l.slug)), body, ld: [crumbs([['홈', '/'], ['가격 소식', '/log'], [l.title, logUrl(l.slug)]]), ld({ '@type': 'Article', headline: l.title, description: desc, inLanguage: 'ko-KR', datePublished: String(l.date).slice(0, 10), dateModified: String(l.date).slice(0, 10), image: img || undefined, author: { '@type': 'Organization', name: SITE.name }, publisher: { '@type': 'Organization', name: SITE.name } })] };
+}
+
 function build(r, list) {
   if (r.t === 'item') return buildItem(r.p, list, r.hist || []);
   if (r.t === 'guide') return buildGuide(r.c, list);
+  if (r.t === 'logs') return buildLogs(r.logs || []);
+  if (r.t === 'log') return r.l ? buildLog(r.l, list) : null;
   if (r.t === 'topic') return buildTopic(r.c, r.k, list);
   if (r.t === 'deals') return buildDeals(r.drops || [], list);
   if (r.t === 'legal') { const g = legalPage(SITE, r.k); return { title: g.title, desc: g.desc, canonical: abs('/' + r.k), body: g.body, ld: [crumbs([['홈', '/'], [g.title.split(' | ')[0], '/' + r.k]])] }; }
@@ -470,10 +494,11 @@ function robots() {
   return new Response(txt, { headers: headers('text/plain;charset=utf-8', 3600) });
 }
 
+async function logsOf(env) { try { return JSON.parse((await env.DATA.get('logs', { cacheTtl: 60 })) || '[]'); } catch (e) { return []; } }
 async function sitemap(env) {
   const d = await load(env);
   const last = d && d.updatedAt ? String(d.updatedAt).slice(0, 10) : new Date().toISOString().slice(0, 10);
-  const urls = [['/', 1.0], ['/all', 0.8], ...Object.keys(SITE.cats).map(c => [catUrl(c), 0.7]), ...Object.keys(SITE.guides || {}).map(c => [guideUrl(c), 0.8]), ...(d && d.products ? topicList(d.products).slice(0, 260).map(t => [topicUrl(t.c, t.k), t.c === '시즌' ? 0.8 : 0.6]) : []), ...((await getDrops(env, (d && d.products) || [])).length >= TMIN ? [['/deals', 0.8]] : []), ['/about', 0.3], ['/privacy', 0.2], ['/terms', 0.2], ...[...new Set(rfirst((d && d.products) || []).map(x => x.id))].slice(0, 150).map(id => ['/item/' + id, 0.5])];
+  const urls = [['/', 1.0], ['/all', 0.8], ['/log', 0.6], ...(await logsOf(env)).slice(0, 60).map(l => [logUrl(l.slug), 0.6]), ...Object.keys(SITE.cats).map(c => [catUrl(c), 0.7]), ...Object.keys(SITE.guides || {}).map(c => [guideUrl(c), 0.8]), ...(d && d.products ? topicList(d.products).slice(0, 260).map(t => [topicUrl(t.c, t.k), t.c === '시즌' ? 0.8 : 0.6]) : []), ...((await getDrops(env, (d && d.products) || [])).length >= TMIN ? [['/deals', 0.8]] : []), ['/about', 0.3], ['/privacy', 0.2], ['/terms', 0.2], ...[...new Set(rfirst((d && d.products) || []).map(x => x.id))].slice(0, 150).map(id => ['/item/' + id, 0.5])];
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([u, p]) => `<url><loc>${esc(abs(u))}</loc>${/^\/(about|privacy|terms)/.test(u) ? '' : `<lastmod>${last}</lastmod>`}<priority>${p}</priority></url>`).join('\n')}\n</urlset>\n`;
   return new Response(xml, { headers: headers('application/xml;charset=utf-8') });
 }
@@ -482,7 +507,7 @@ async function feed(env) {
   const d = await load(env);
   const ps = (d && d.products) || [];
   const now = new Date().toUTCString();
-  const its = [...topicList(ps).slice(0, 30).map(t => [t.k + ' 모음', topicUrl(t.c, t.k)]), ...[...new Map(rfirst(ps).map(x => [x.id, x])).values()].slice(0, 30).map(x => [x.name, '/item/' + x.id])];
+  const its = [...(await logsOf(env)).slice(0, 20).map(l => [l.title, logUrl(l.slug)]), ...topicList(ps).slice(0, 30).map(t => [t.k + ' 모음', topicUrl(t.c, t.k)]), ...[...new Map(rfirst(ps).map(x => [x.id, x])).values()].slice(0, 30).map(x => [x.name, '/item/' + x.id])];
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>${esc(SITE.name)}</title><link>${esc(abs('/'))}</link><description>${esc(SITE.desc)}</description><language>ko</language><lastBuildDate>${now}</lastBuildDate>\n${its.map(([t, u]) => `<item><title>${esc(t)}</title><link>${esc(abs(u))}</link><guid>${esc(abs(u))}</guid><pubDate>${now}</pubDate></item>`).join('\n')}\n</channel></rss>\n`;
   return new Response(xml, { headers: headers('application/rss+xml;charset=utf-8') });
 }
@@ -536,7 +561,7 @@ async function seo(req, env, url, ctx, h = {}) {
     const r = route(p);
     if (!r) return null;
     const cache = caches.default;
-    const key = new Request(url.origin + url.pathname + '?v=67&s=' + SITE.id);
+    const key = new Request(url.origin + url.pathname + '?v=68&s=' + SITE.id);
     let miss = false; // 상품 목록은 읽었는데 이 상품만 없을 때
     const gone = () => new Response('<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>상품이 목록에서 빠졌어요</title><body style="font-family:sans-serif;padding:40px;line-height:1.7"><h1>이 상품은 더 이상 목록에 없어요</h1><p>판매가 끝났거나 인기 목록에서 빠진 상품입니다.</p><p><a href="/all">전체 상품 보기</a></p>', { status: 410, headers: { 'content-type': 'text/html;charset=utf-8', 'cache-control': 'public,max-age=3600', 'x-robots-tag': 'noindex' } });
     const gen = async () => {
@@ -552,6 +577,10 @@ async function seo(req, env, url, ctx, h = {}) {
       const list = rfirst((d && d.products) || []);
       const rr = { ...r };
       if (r.t === 'deals' || r.t === 'home') rr.drops = await getDrops(env, list);
+      if (r.t === 'logs' || r.t === 'log') {
+        let all = []; try { all = JSON.parse((await env.DATA.get('logs', { cacheTtl: 60 })) || '[]'); } catch (e) {}
+        if (r.t === 'logs') rr.logs = all.slice(0, 60); else { rr.l = all.find(x => x.slug === r.slug); if (!rr.l) return null; }
+      }
       if (r.t === 'item') {
         rr.p = list.find(x => x.id === r.id);
         if (!rr.p) { miss = list.length > 0; return null; }
