@@ -43,6 +43,12 @@ export const EN = {
     건강관리: ['dog supplement', 'dog toothbrush', 'cat ear cleaner'], 의류: ['a dog sweater', 'a dog raincoat', 'a pet scarf'], 소동물조류: ['a hamster wheel', 'a rabbit food bag', 'a bird cage'],
     관상어: ['a fish tank aquarium', 'a fish food container', 'an aquarium filter', 'an aquarium heater'],
   },
+  moban: {
+    밑반찬: ['stir fried anchovies in a container', 'braised lotus root side dish', 'korean side dishes in small containers'], 김치: ['a jar of napa cabbage kimchi', 'cubed radish kimchi', 'a bowl of fresh kimchi'], 나물무침: ['seasoned spinach namul side dish', 'korean bracken fern namul', 'seasoned bean sprouts in a bowl'],
+    국찌개: ['a bowl of korean beef radish soup', 'kimchi stew in a pot', 'soybean paste stew in a stone pot'], 젓갈장아찌: ['salted pollock roe in a jar', 'pickled perilla leaves', 'korean salted seafood jars'], 고기반찬: ['korean marinated beef bulgogi', 'spicy stir fried pork', 'braised beef in soy sauce'],
+    생선해산물반찬: ['soy sauce marinated crab', 'grilled mackerel on a plate', 'stir fried squid side dish'], 도시락반찬세트: ['a korean side dish set in containers', 'a lunch box with several side dishes', 'portioned korean side dishes'], 전부침튀김: ['korean meat patties jeon on a plate', 'korean pancake jeon assortment', 'pan fried zucchini jeon'],
+    김자반류: ['roasted seasoned laver snack packs', 'seaweed flakes in a bowl', 'crispy seaweed chips'], 두부계란반찬: ['braised tofu in sauce', 'korean rolled omelette slices', 'steamed egg in a bowl'], 찜요리: ['korean braised chicken in a pot', 'braised short ribs', 'spicy steamed seafood in a dish'],
+  },
   noridong: {
     블록레고: ['colorful building blocks', 'a toy brick set', 'magnetic building tiles'], 인형캐릭터: ['a teddy bear plush', 'a stuffed animal toy', 'a toy doll'], 보드게임퍼즐: ['a board game box with cards', 'a jigsaw puzzle', 'a deck of playing cards', 'a board game with dice'],
     역할소꿉놀이: ['a toy kitchen play set', 'a toy doctor kit', 'pretend play food toys'], 로봇RC카: ['a remote control car toy', 'a toy robot', 'a toy race car'], 야외물놀이: ['a water gun toy', 'a bubble wand', 'a kids scooter', 'a sandbox toy set'],
