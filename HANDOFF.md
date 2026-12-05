@@ -56,7 +56,7 @@
 
 7. (완료) 모두의 반찬(moban): 12월 5일 도메인 연결 · 분야 16개(외국 반찬 포함 · 종류에 한계를 두지 않는다) · 갱신은 다른 사이트 평균 상품 수의 80% 까지 우선으로 채운다(src/index.js scheduled). 구매 가이드 16편(sites/guides/moban.js)과 배너용 영어 이름(scripts/product-en.mjs)까지 다른 사이트와 같게 넣음. 남은 일: 쿠팡 베스트 분류 1012 로 상품이 담기는지 확인 · 배너 28장은 stock-banners 로 만들어 넣음(remix 방식은 사진 풀이 없어 새 사이트에 안 됨) · usb.kr/0 통계와 health-check 에도 moban 추가함.
 
-- 규칙: 어느 주소(.com .kr .co.kr 와 www)로 들어와도 대표 주소로 한 번에 301 (sites/index.js `redirectForHost`). .com 이 있는 사이트(bodcar zakgong noridong)는 .com 으로 바로 가고 나머지는 .kr 로 간다. bodcar.kr 은 사용자가 DNS 를 지워서 12월 5일 연결함. bodcar.co.kr 은 기존 DNS 레코드가 있어 연결이 거절됨(code 100117): 레코드(www 포함)를 지우면 routes 에 넣는다. 코드의 이동 규칙은 이미 있다.
+- 규칙: 어느 주소(.com .kr .co.kr 와 www)로 들어와도 대표 주소로 한 번에 301 (sites/index.js `redirectForHost`). .com 이 있는 사이트(bodcar zakgong noridong)는 .com 으로 바로 가고 나머지는 .kr 로 간다. bodcar.kr 과 bodcar.co.kr 은 Cloudflare DNS 에 A 나 CNAME 레코드(이름 @ 와 www)가 남아 있으면 연결이 거절된다(code 100117). 12월 5일에 한 번 지웠다고 했지만 여전히 남아 있었음. 지워진 걸 확인한 뒤 routes 에 넣는다. 코드의 이동 규칙은 이미 있다.
 
 ## 다음에 할 만한 일
 - 사이트별 수익(subId)이 쌓이면 돈 되는 사이트에 집중
