@@ -126,6 +126,11 @@ function topicList(list) {
     const brands = Object.keys(bc).filter(b => bc[b] >= TMIN).sort((a, b) => bc[b] - bc[a]).map(b => 'b:' + b);
     const top = brands.slice(0, 5).map(b => b.slice(2)), pairs = [];
     for (let i = 0; i < top.length; i++) for (let j = i + 1; j < top.length; j++) pairs.push('a:' + top[i] + '|' + top[j]);
+    // 10만원 이상 상품이 2개 이상인 브랜드끼리도 비교 쌍을 만든다 (고가 상품이 수익 핵심)
+    const hc = {};
+    for (const p of list) if (p.category === c && p.price >= 100000) { const b = brandOf(p.name); if (b) hc[b] = (hc[b] || 0) + 1; }
+    const hot = Object.keys(hc).filter(b => hc[b] >= 2 && bc[b] >= TMIN).sort((a, b) => hc[b] - hc[a]).slice(0, 6);
+    for (let i = 0; i < hot.length; i++) for (let j = i + 1; j < hot.length; j++) { const a = 'a:' + hot[i] + '|' + hot[j], z = 'a:' + hot[j] + '|' + hot[i]; if (!pairs.includes(a) && !pairs.includes(z)) pairs.push(a); }
     const kws = SITE.cats[c].kw || [];
     for (const k of [...kws, ...brands, 'p0', 'p1', 'p2', 'p3', 'r', 'h', ...kws.flatMap(w => [...UP.map(n => w + '@u' + n), w + '@r', w + '@h']), ...pairs]) {
       const it = topicItems(list, c, k);
@@ -531,7 +536,7 @@ async function seo(req, env, url, ctx, h = {}) {
     const r = route(p);
     if (!r) return null;
     const cache = caches.default;
-    const key = new Request(url.origin + url.pathname + '?v=66&s=' + SITE.id);
+    const key = new Request(url.origin + url.pathname + '?v=67&s=' + SITE.id);
     let miss = false; // 상품 목록은 읽었는데 이 상품만 없을 때
     const gone = () => new Response('<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>상품이 목록에서 빠졌어요</title><body style="font-family:sans-serif;padding:40px;line-height:1.7"><h1>이 상품은 더 이상 목록에 없어요</h1><p>판매가 끝났거나 인기 목록에서 빠진 상품입니다.</p><p><a href="/all">전체 상품 보기</a></p>', { status: 410, headers: { 'content-type': 'text/html;charset=utf-8', 'cache-control': 'public,max-age=3600', 'x-robots-tag': 'noindex' } });
     const gen = async () => {
