@@ -62,6 +62,9 @@
 - 12월 5일 가격 소식(`/log`): 사이트마다 KV `logs` 를 읽어 보여 준다(src/seo.js). 글은 VM 발행기 `usb.new/generator/sites-log.js` 가 3시간마다 한 사이트씩 쓴다(오늘 글이 없는 곳부터 · 하루 사이트당 1건). 사실은 코드가 계산하고 모델은 문단만 쓰며 사실에 없는 숫자가 있으면 정해진 문장으로 대신한다. VM 은 4코어 24GB ARM 이고 Ollama 와 Groq 를 쓴다. 쿠팡 API 는 안 쓴다. 다음: 글 품질 보고 모델 올리기 · 검색 순위 추적 · 매일 KV 와 D1 백업 · 가격 내림 이메일 알림.
 - mail.usb.kr 보내는 도메인 목록은 vuty.kr `/api/mail-domains` 에서 자동으로 가져온다. 문의 메일은 사이트 주소에서 `help@도메인` 으로 자동 생성된다(src/legal.js).
 
+- 12월 5일 VM 자동화(usb.new/generator · 크론은 `bash generator/install-cron.sh` 로 등록): 가격 소식 글 `sites-log.js`(3시간) · 네이버 검색 순위 `rank.js`(월요일 · 각 사이트 /0 에 표시) · KV 백업 `backup.js`(매일 04:20 · ~/backups 14일 · D1 은 VM 토큰에 D1 읽기 권한이 없어 아직 안 됨).
+- 가격 내림 소식 메일: usb.new `sendDigest`(src/lib/subs.js)가 매일 10시(한국) 돈다. 확인을 마친 구독자에게 7일에 한 번 · 사이트의 `/api/drops` 에서 5% 이상 내린 상품이 3개 이상일 때만 · 제목 `(광고)` · 수신 거부 링크 포함. 관리자 시험은 usb.kr/0/digest (?send=1 이면 실제 발송).
+
 ## 다음에 할 만한 일
 - 사이트별 수익(subId)이 쌓이면 돈 되는 사이트에 집중
 - 고가 상품 비교 페이지 확대 (12월 3일 검색어별 `@h` 추가함 · 다음은 고가 브랜드 비교 쌍은 12월 5일 확대함)
