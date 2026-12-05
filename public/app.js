@@ -132,6 +132,13 @@
     const rail = $('rail');
     view.querySelector('.rb.l').onclick = () => rail.scrollBy({ left: -rail.clientWidth * .8, behavior: 'smooth' });
     view.querySelector('.rb.r').onclick = () => rail.scrollBy({ left: rail.clientWidth * .8, behavior: 'smooth' });
+    // 마우스로 끌어서 넘기기 (터치는 기본 스크롤이 이미 된다)
+    let dx = 0, sx = 0, s0 = 0, drag = false, moved = false;
+    rail.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button) return; drag = true; moved = false; sx = e.clientX; s0 = rail.scrollLeft; });
+    window.addEventListener('pointermove', e => { if (!drag) return; dx = e.clientX - sx; if (!moved && Math.abs(dx) > 5) { moved = true; rail.style.scrollSnapType = 'none'; rail.style.cursor = 'grabbing'; } if (moved) rail.scrollLeft = s0 - dx; });
+    window.addEventListener('pointerup', () => { if (!drag) return; drag = false; rail.style.scrollSnapType = ''; rail.style.cursor = ''; });
+    rail.addEventListener('click', e => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+    rail.addEventListener('dragstart', e => e.preventDefault());
     const loadPosts = () => api('/api/posts?sort=new').then(d => { $('posts').innerHTML = d.posts.slice(0, 3).map(p => `<a class="pt" href="#/p/${p.id}"><span class="bd ${p.board}">${NAME[p.board] || ''}</span><h4>${esc(p.title)}</h4><p>${esc(p.ex)}</p></a>`).join('') || '<p class="hint">아직 글이 없어요</p>'; }).catch(() => {});
     if (io) { const po = new IntersectionObserver(es => { if (es[0].isIntersecting) { po.disconnect(); loadPosts(); } }, { rootMargin: '300px' }); po.observe($('posts')); } else loadPosts();
   }
