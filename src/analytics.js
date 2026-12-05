@@ -255,6 +255,12 @@ async function admin(req, env, url) {
 <div class="kpis"><div class="kpi"><b>${won(r30.comm)}</b><span>최근 30일 수수료</span></div><div class="kpi"><b>${won(r7.comm)}</b><span>최근 7일 수수료</span></div><div class="kpi"><b>${num(r30.ord)}</b><span>30일 주문</span></div><div class="kpi"><b>${num(r30.click)}</b><span>30일 쿠팡 집계 클릭</span></div><div class="kpi"><b>${won(mine.comm)}</b><span>이 사이트(${esc(SITE.id)}) 30일 수수료</span></div></div>
 <div class="wrap"><table><tr><th>사이트 꼬리표</th><th>클릭</th><th>주문</th><th>수수료</th></tr>${rvSub.map(r => `<tr><td>${esc(r.s || '(꼬리표 없음 · 이전 링크)')}</td><td>${num(r.click)}</td><td>${num(r.ord)}</td><td>${won(r.comm)}</td></tr>`).join('') || '<tr><td colspan="4" class="mute">수집된 수익이 없습니다</td></tr>'}</table></div>
 <p class="mute">쿠팡 보고서 기준이라 하루 늦게 반영되고 주문 취소는 빠질 수 있습니다. 사이트별 꼬리표는 12월 2일부터 붙었습니다.</p></section>`;
+  // 네이버 검색 순위 (VM 이 매주 월요일에 KV 'rank' 에 쌓는다)
+  let rk = []; try { rk = JSON.parse((await env.DATA.get('rank')) || '[]'); } catch (e) {}
+  const rkNow = rk[0], rkPrev = rk[1];
+  const rankHtml = rkNow ? `<section class="box" style="margin-bottom:12px"><h2>네이버 검색 순위 (${esc(rkNow.date)} 기준 · 상위 100위 안)</h2>
+<div class="kpis"><div class="kpi"><b>${rkNow.rows.filter(r => r.pos).length}/${rkNow.rows.length}</b><span>순위권 검색어${rkPrev ? ` (지난번 ${rkPrev.rows.filter(r => r.pos).length})` : ''}</span></div></div>
+<div class="wrap"><table><tr><th>검색어</th><th>순위</th><th>지난번</th><th>주소</th></tr>${rkNow.rows.filter(r => r.pos).sort((a, b) => a.pos - b.pos).map(r => { const pv = rkPrev && rkPrev.rows.find(x => x.q === r.q); return `<tr><td>${esc(r.q)}</td><td>${r.pos}위</td><td>${pv && pv.pos ? pv.pos + '위' : '-'}</td><td><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.url.replace(/^https?:\/\//, '').slice(0, 50))}</a></td></tr>`; }).join('') || '<tr><td colspan="4">상위 100위 안에 든 검색어가 아직 없습니다</td></tr>'}</table></div></section>` : '';
   const t = tot[0] || {};
   const ctr = t.v ? ((t.c || 0) / t.v * 100).toFixed(1) : '0.0';
   const maxD = Math.max(1, ...daily.map(r => Math.max(r.v, r.c)));
@@ -308,7 +314,7 @@ button{background:var(--p1);color:#fff;border:0;border-radius:8px;padding:6px 12
 <div class="kpi"><b>${num(usage.month)}</b><span>이번 달 요청 추정 (계정 포함 1000만)</span></div>
 <div class="kpi"><b>${num(usage.img)}</b><span>이번 달 이미지 변환 (한도 ${num(usage.imgLim)})</span></div>
 </section>
-${revHtml}
+${revHtml}${rankHtml}
 <section class="box"><h2>일별 추이 (한국시간)</h2><div class="legend"><i style="background:var(--p3)"></i>방문<i style="background:var(--p1)"></i>클릭</div>${chart}</section>
 <section class="box" style="margin-top:12px"><h2>일별 요약 (한국시간)</h2><div class="wrap"><table><tr><th>날짜</th><th>방문자</th><th>방문</th><th>클릭</th><th>클릭률</th></tr>${daily.slice().reverse().map(r => `<tr><td>${esc(r.d)}</td><td>${num(r.u)}</td><td>${num(r.v)}</td><td>${num(r.c)}</td><td>${r.v ? (r.c / r.v * 100).toFixed(1) : '0.0'}%</td></tr>`).join('') || '<tr><td colspan="5" class="mute">기록이 없습니다</td></tr>'}</table></div></section>
 <section class="grid" style="margin-top:12px">
