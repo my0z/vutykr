@@ -88,5 +88,7 @@ PROMOS.push(...AUTO); // 매일 새로 만드는 배너 (scripts/auto-banner.mjs
 const BY_HOST = new Map(Object.values(SITES).flatMap(s => s.domains.map(d => [d, s])));
 // 대표 주소로 옮겨 줄 다른 주소들 (사이트 설정의 redirects)
 const REDIRECTS = new Map(Object.values(SITES).flatMap(s => (s.redirects || []).map(d => [d, s.host])));
-export const redirectForHost = host => REDIRECTS.get(String(host || '').toLowerCase()) || null;
+// .co.kr 주소는 무조건 같은 이름의 .kr 로 보낸다 (그 .kr 이 따로 대표 주소로 옮겨 주는 사이트면 거기서 한 번 더 옮겨진다)
+const CO_KR = /^(?:www\.)?([a-z0-9-]+)\.co\.kr$/;
+export const redirectForHost = host => { const h = String(host || '').toLowerCase(), m = CO_KR.exec(h); return m ? `https://${m[1]}.kr` : REDIRECTS.get(h) || null; };
 export const siteForHost = host => BY_HOST.get(String(host || '').toLowerCase()) || null;
