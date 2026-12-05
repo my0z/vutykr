@@ -122,6 +122,13 @@
     car.querySelector('.cb.l').onclick = () => go(cur - 1);
     car.querySelector('.cb.r').onclick = () => go(cur + 1);
     $('dots').onclick = e => { if (e.target.dataset.i) go(Number(e.target.dataset.i)); };
+    // 좌우로 밀어서 넘기기 (터치와 마우스 모두) — 밀고 난 뒤에는 링크가 눌리지 않게 한다
+    let cx = 0, cy = 0, cd = false, cm = false;
+    car.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && e.button) return; cd = true; cm = false; cx = e.clientX; cy = e.clientY; });
+    const cend = e => { if (!cd) return; cd = false; const dx = e.clientX - cx, dy = e.clientY - cy; if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.3) { cm = true; go(cur + (dx < 0 ? 1 : -1)); } };
+    car.addEventListener('pointerup', cend); car.addEventListener('pointercancel', () => { cd = false; });
+    car.addEventListener('click', e => { if (cm) { e.preventDefault(); e.stopPropagation(); cm = false; } }, true);
+    car.addEventListener('dragstart', e => e.preventDefault());
     // 메인 배너는 5초마다 자동으로 넘어간다 (모션 줄이기 설정이어도 멈추지 않는다 — 1번 상품에서 멈춰 보이던 문제 수정) — 작업: 2026-11-17 18:16
     if (sl.length > 1) timer = setInterval(() => go(cur + 1), 5000);
     // 화면 밖 구역은 그리기를 건너뛰지만 화면 가까이(1200px) 오면 미리 그려서 이미지가 늦게 뜨지 않게 한다
