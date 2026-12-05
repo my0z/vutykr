@@ -91,6 +91,11 @@ export default {
       const items = AUTO_PROMOS.map(b => ({ id: b.id, text: b.text, url: b.url, host: SITES[b.site] ? SITES[b.site].host : '' }));
       return secure(new Response(JSON.stringify(items), { headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*', 'cache-control': 'public,max-age=3600' } }));
     }
+    if (url.pathname === '/api/mail-domains') { // 메일 발송 화면(mail.usb.kr)이 가져다 쓰는 도메인 목록 — 사이트를 추가하면 여기에 자동으로 들어온다
+      const set = new Set();
+      for (const s of Object.values(SITES)) for (const d of [new URL(s.host).hostname, ...(s.domains || []), ...(s.redirects || [])]) set.add(String(d).replace(/^(?:www|finds)\./, ''));
+      return secure(new Response(JSON.stringify([...set].sort()), { headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*', 'cache-control': 'public,max-age=600' } }));
+    }
     if (url.pathname === '/05c664617a377916dd44e02024763a73.txt') return new Response('05c664617a377916dd44e02024763a73', { headers: { 'content-type': 'text/plain' } }); // IndexNow 소유 확인 파일
     { const nf = real && real.verify && real.verify.naverFile; if (nf && url.pathname === '/' + nf + '.html') return new Response('naver-site-verification: ' + nf + '.html', { headers: { 'content-type': 'text/html' } }); } // 네이버 소유확인 파일
     if (url.pathname === '/api/bn') return bnBeacon(req, env, ctx); // 배너 노출과 클릭 신호
