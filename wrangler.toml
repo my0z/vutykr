@@ -29,7 +29,9 @@ routes = [
   { pattern = "www.noridong.kr", custom_domain = true },
   { pattern = "noridong.co.kr", custom_domain = true },
   { pattern = "www.noridong.co.kr", custom_domain = true },
-  # bodcar.kr 과 bodcar.co.kr 은 기존 DNS 레코드가 있어 연결이 거절됐다 (레코드를 지운 뒤에 routes 에 넣는다)
+  { pattern = "bodcar.kr", custom_domain = true },
+  { pattern = "www.bodcar.kr", custom_domain = true },
+  # bodcar.co.kr 은 기존 DNS 레코드가 있어 연결이 거절됐다 (레코드를 지운 뒤에 routes 에 넣는다)
   { pattern = "moban.kr", custom_domain = true },
   { pattern = "www.moban.kr", custom_domain = true },
   { pattern = "moban.co.kr", custom_domain = true },
