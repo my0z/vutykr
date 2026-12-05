@@ -56,7 +56,7 @@
 
 7. (완료) 모두의 반찬(moban): 12월 5일 도메인 연결 · 분야 12개 · 갱신은 다른 사이트 평균 상품 수의 80% 까지 우선으로 채운다(src/index.js scheduled). 구매 가이드 12편(sites/guides/moban.js)과 배너용 영어 이름(scripts/product-en.mjs)까지 다른 사이트와 같게 넣음. 남은 일: 쿠팡 베스트 분류 1012 로 상품이 담기는지 확인 · 배너 이미지(PROMOS)는 banners 워크플로를 돌려야 생김 · 생기면 health-check.sh 배너 점검 목록에 moban 추가.
 
-- 규칙: `.co.kr` 주소는 무조건 같은 이름의 `.kr` 로 301 (sites/index.js `redirectForHost`). zakgong.kr 과 noridong.kr 은 다시 .com 으로 가서 두 번 옮겨진다.
+- 규칙: 어느 주소(.com .kr .co.kr 와 www)로 들어와도 대표 주소로 한 번에 301 (sites/index.js `redirectForHost`). .com 이 있는 사이트(bodcar zakgong noridong)는 .com 으로 바로 가고 나머지는 .kr 로 간다. bodcar.kr 과 bodcar.co.kr 은 12월 5일 routes 에 추가.
 
 ## 다음에 할 만한 일
 - 사이트별 수익(subId)이 쌓이면 돈 되는 사이트에 집중
