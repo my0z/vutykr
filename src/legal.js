@@ -6,11 +6,13 @@ const DATE = '2026-11-19';
 
 const sec = list => list.map(([h, p]) => `<section><h2>${esc(h)}</h2>${(Array.isArray(p) ? p : [p]).map(t => `<p>${esc(t)}</p>`).join('')}</section>`).join('');
 
+// 사이트 주소에서 문의 메일을 자동으로 만든다 (도메인을 추가하면 help@도메인 이 따라온다 — 설정에 contact 가 있으면 그것을 쓴다)
+export const siteMail = site => site.contact || 'help@' + new URL(site.host).hostname.replace(/^(?:www|finds)\./, '');
+
 export function legalPage(site, kind) {
   const n = site.name;
-  const contact = site.contact
-    ? `개인정보와 관련한 문의는 ${site.contact}로 보내 주세요.`
-    : '개인정보와 관련한 문의는 수다방 글쓰기로 남겨 주세요. 확인 후 안내해 드립니다.';
+  const mail = siteMail(site);
+  const contact = `개인정보와 관련한 문의는 ${mail}로 보내 주세요. 수다방 글쓰기로도 남길 수 있습니다.`;
   if (kind === 'about') {
     return {
       title: `${n} 소개 | ${n}`, desc: `${n}이 어떤 사이트인지와 상품 정보를 어떻게 가져오는지 안내합니다`,
