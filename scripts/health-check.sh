@@ -19,7 +19,7 @@ s=Image.new('RGB',(720,135*len(ims)));[s.paste(im,(0,135*i)) for i,im in enumera
   exit 0
 fi
 UA="Mozilla/5.0 Chrome/120"; R=my0z/vutykr; BAD=0; flag(){ echo "!! $*"; BAD=$((BAD+1)); }
-SITES="vuty.kr bodcar.com seareal.kr zakgong.com pemily.kr bbping.kr noridong.com"
+SITES="vuty.kr bodcar.com seareal.kr zakgong.com pemily.kr bbping.kr noridong.com moban.kr"
 echo "## 1. 자동 작업 (최근 5건 결론)"
 for w in deploy live-banners maintenance test; do
   v=$(gh api "repos/$R/actions/workflows/$w.yml/runs?per_page=5" --jq '[.workflow_runs[]|.conclusion//"running"]|join(" ")' 2>/dev/null)

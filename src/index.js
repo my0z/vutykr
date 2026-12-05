@@ -39,7 +39,7 @@ function bind(env, site) {
 }
 
 // 메일 구독 띠: usb.kr 의 sub.js 한 줄을 HTML 페이지 끝에 붙인다 (usb.kr 쪽에서 허용한 도메인만 · 관리자와 이동 화면은 제외)
-const SUB_SITES = new Set(['vuty', 'bodcar', 'seareal', 'zakgong', 'pemily', 'noridong', 'bebepong']);
+const SUB_SITES = new Set(['vuty', 'bodcar', 'seareal', 'zakgong', 'pemily', 'noridong', 'bebepong', 'moban']);
 async function withSub(site, url, res) {
   if (!SUB_SITES.has(site.id) || /^\/(0|go|api)(\/|$)/.test(url.pathname) || !res.ok || !(res.headers.get('content-type') || '').includes('text/html')) return res;
   const headers = new Headers(res.headers);
@@ -112,7 +112,7 @@ export default {
     const ids = (env.CRON_SITES || Object.keys(SITES).join(',')).split(',').map(s => s.trim()).filter(id => SITES[id]);
     const hour = new Date().getUTCHours();
     if (ids.length) {
-      const need = [];
+      const need = [], stat = [];
       for (const id of ids) {
         const e = bind(env, SITES[id]);
         if (!e || !providerReady(SITES[id], env)) continue; // 공급처 키가 아직 없는 사이트는 건너뛴다
@@ -130,8 +130,11 @@ export default {
           const ts = Object.entries(pool).filter(([k]) => !k.startsWith('__best')).map(([, v]) => (v && v.t) || 0);
           oldest = ts.length ? Math.min(...ts) : 0;
         } catch (x) {}
-        need.push({ id, lack: empty * 100 + thin * 40 + Math.max(0, 40 - n), oldest: upd || oldest, rot: (ids.indexOf(id) - (hour % ids.length) + ids.length) % ids.length });
+        stat.push({ id, n, empty, thin, oldest: upd || oldest });
       }
+      // 다른 사이트 평균 상품 수의 80% 에 못 미치는 사이트는 그만큼 모자란 것으로 본다 (새 사이트가 평균까지 빨리 차오르게)
+      const avg = stat.length > 1 ? stat.reduce((a, x) => a + x.n, 0) / stat.length : 0, goal = Math.max(40, Math.round(avg * 0.8));
+      for (const x of stat) need.push({ id: x.id, lack: x.empty * 100 + x.thin * 40 + Math.max(0, goal - x.n), oldest: x.oldest, rot: (ids.indexOf(x.id) - (hour % ids.length) + ids.length) % ids.length });
       need.sort((a, b) => (b.lack > 0) - (a.lack > 0) || b.lack - a.lack || a.oldest - b.oldest || a.rot - b.rot);
       const picks = need.slice(0, 2);
       ctx.waitUntil((async () => {

@@ -1,7 +1,7 @@
 // 주간 리포트: 7일 동안의 사람 방문과 클릭과 검색 유입과 상품 수를 모아 마크다운으로 만든다 (GitHub 이슈로 올려 메일로 받는다)
 const { CLOUDFLARE_API_TOKEN: T, CLOUDFLARE_ACCOUNT_ID: A } = process.env;
 const api = (p, o = {}) => fetch(`https://api.cloudflare.com/client/v4/accounts/${A}${p}`, { ...o, headers: { authorization: `Bearer ${T}`, 'content-type': 'application/json' } }).then(r => r.json());
-const SITES = [['쁘띠.끄', 'vuty.kr', 'vutykr-db'], ['bodcar', 'bodcar.com', 'bodcar-db'], ['seareal', 'seareal.kr', 'seareal-db'], ['zakgong', 'zakgong.com', 'vutykr-db-zakgong'], ['pemily', 'pemily.kr', 'vutykr-db-pemily'], ['bbping', 'bbping.kr', 'vutykr-db-bebepong'], ['노리동', 'noridong.com', 'vutykr-db-noridong']];
+const SITES = [['쁘띠.끄', 'vuty.kr', 'vutykr-db'], ['bodcar', 'bodcar.com', 'bodcar-db'], ['seareal', 'seareal.kr', 'seareal-db'], ['zakgong', 'zakgong.com', 'vutykr-db-zakgong'], ['pemily', 'pemily.kr', 'vutykr-db-pemily'], ['bbping', 'bbping.kr', 'vutykr-db-bebepong'], ['노리동', 'noridong.com', 'vutykr-db-noridong'], ['모두의 반찬', 'moban.kr', 'vutykr-db-moban']];
 const now = Date.now(), since = now - 7 * 864e5, since2 = now - 14 * 864e5;
 const dbs = Object.fromEntries(((await api('/d1/database?per_page=50')).result || []).map(d => [d.name, d.uuid]));
 const q = async (name, sql) => { try { const r = await api(`/d1/database/${dbs[name]}/query`, { method: 'POST', body: JSON.stringify({ sql }) }); return (r.result && r.result[0] && r.result[0].results) || []; } catch (e) { return []; } };
