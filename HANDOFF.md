@@ -59,6 +59,9 @@
 - 규칙: 어느 주소(.com .kr .co.kr 와 www)로 들어와도 대표 주소로 한 번에 301 (sites/index.js `redirectForHost`). .com 이 있는 사이트(bodcar zakgong noridong)는 .com 으로 바로 가고 나머지는 .kr 로 간다. bodcar.kr 과 bodcar.co.kr 은 12월 5일 DNS 의 `A @` 레코드를 지운 뒤 routes 에 연결 완료. 연결이 code 100117 로 거절되면 그 이름의 A 나 CNAME 이 남은 것이니 routes 를 되돌린다.
 - 12월 5일: 메인 상단 배너를 터치와 마우스로 밀어서 넘기게 함(public/app.js). 인기 목록은 마우스 끌기 추가. 배포가 Cloudflare 504 로 실패하면 `rerun-failed-jobs` 로 다시 돌린다.
 
+- 12월 5일 가격 소식(`/log`): 사이트마다 KV `logs` 를 읽어 보여 준다(src/seo.js). 글은 VM 발행기 `usb.new/generator/sites-log.js` 가 3시간마다 한 사이트씩 쓴다(오늘 글이 없는 곳부터 · 하루 사이트당 1건). 사실은 코드가 계산하고 모델은 문단만 쓰며 사실에 없는 숫자가 있으면 정해진 문장으로 대신한다. VM 은 4코어 24GB ARM 이고 Ollama 와 Groq 를 쓴다. 쿠팡 API 는 안 쓴다. 다음: 글 품질 보고 모델 올리기 · 검색 순위 추적 · 매일 KV 와 D1 백업 · 가격 내림 이메일 알림.
+- mail.usb.kr 보내는 도메인 목록은 vuty.kr `/api/mail-domains` 에서 자동으로 가져온다. 문의 메일은 사이트 주소에서 `help@도메인` 으로 자동 생성된다(src/legal.js).
+
 ## 다음에 할 만한 일
 - 사이트별 수익(subId)이 쌓이면 돈 되는 사이트에 집중
 - 고가 상품 비교 페이지 확대 (12월 3일 검색어별 `@h` 추가함 · 다음은 고가 브랜드 비교 쌍은 12월 5일 확대함)
