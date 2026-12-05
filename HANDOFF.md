@@ -21,7 +21,7 @@
 
 ## 저장소
 - `my0z/vutykr` (main): 쇼핑 사이트 워커 하나로 여러 도메인을 돌린다.
-  - vuty.kr(쁘띠.끄 id vuty) · bodcar.com · seareal.kr · zakgong.com · pemily.kr · bbping.kr(id bebepong) · noridong.com · finds.zakgong.com(영어 FINDS · eBay 키 대기 중이라 닫혀 있음)
+  - vuty.kr(쁘띠.끄 id vuty) · bodcar.com · seareal.kr · zakgong.com · pemily.kr · bbping.kr(id bebepong) · noridong.com · moban.kr(모두의 반찬 id moban · 도메인 연결 대기) · finds.zakgong.com(영어 FINDS · eBay 키 대기 중이라 닫혀 있음)
   - onsu.zakgong.com 은 테스트였고 삭제함. zakgong.com 으로 301.
 - `my0z/usb.new` (브랜치 `claude/usb-kr-renewal-site-6725i8`): usb.kr 와 ex.scsi.kr. 하루 약 50명 · 네이버 유입이 있는 유일한 사이트.
 - `my0z/scsikr` · `my0z/insta.coupang` 은 별도. insta 는 자기 CLAUDE.md 와 HANDOFF.md 를 따른다.
@@ -53,6 +53,8 @@
 4. (선택) 서치콘솔 자동 수집: 서비스 계정 JSON 을 GitHub 시크릿 `GSC_SA_JSON` 에 넣고 서비스 계정을 각 사이트 서치콘솔 사용자로 추가. 사용자는 폰에서 GitHub 앱이 열려 404 가 났다. PC 웹에서 my0z 로 로그인해야 한다.
 5. (보류) FINDS: eBay 키(`EBAY_CLIENT_ID` `EBAY_CLIENT_SECRET` `EBAY_CAMPAIGN_ID`)를 Cloudflare 시크릿에 넣으면 연다.
 6. (보류) scsi.kr 이전: `usb.new/docs/scsi-cutover.md` 참고. scsi.kr 존 WAF 가 데이터센터를 막아 ex.scsi.kr 내용 확인이 안 된다.
+
+7. 모두의 반찬(moban): moban.kr 과 moban.co.kr 을 Cloudflare 에 사이트로 추가하고 네임서버를 바꾼다(존이 없으면 배포가 깨져서 routes 는 아직 안 넣음). 활성화되면 내가 할 일: `wrangler.toml` routes 에 moban.kr www.moban.kr moban.co.kr www.moban.co.kr 추가 · `scripts/weekly-report.mjs` 와 `scripts/health-check.sh` 와 `uptime.yml` 에 moban 추가 · usb.new `src/lib/subs.js` 허용 목록과 `src/index.js` SUB_SITES 에 moban 추가 · 쿠팡 베스트 분류 1012 로 상품이 담기는지 확인.
 
 ## 다음에 할 만한 일
 - 사이트별 수익(subId)이 쌓이면 돈 되는 사이트에 집중

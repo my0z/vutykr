@@ -3,6 +3,7 @@ import vuty from './vuty.js';
 import bodcar from './bodcar.js';
 import seareal from './seareal.js';
 import noridong from './noridong.js';
+import moban from './moban.js';
 import bebepong from './bebepong.js';
 import pemily from './pemily.js';
 import bright from './bright.js';
@@ -34,10 +35,12 @@ pemily.theme.extra = bright({ a: '#d4f5d9', b: '#fff3c2', c: '#d6efff', base: '#
 bebepong.theme.extra = bright({ a: '#e4dcff', b: '#fff0c2', c: '#d9f3ec', base: '#f8f5ff', line: '#e3dcff', soft: '#efeaff', g1: '#7c5cff', g2: '#b19cff', g3: '#ffb703', glow: '124,92,255' });
 noridong.theme.extra = bright({ a: '#ffe0cc', b: '#fff0c2', c: '#d7f5f0', base: '#fff8ef', line: '#ffe6cc', soft: '#fff0de', g1: '#ff7a45', g2: '#ffb347', g3: '#2ec4b6', glow: '255,122,69' });
 
-export const SITES = { vuty, bodcar, seareal, zakgong, pemily, bebepong, noridong, finds };
+moban.theme.extra = bright({ a: '#ffd9cc', b: '#ffecc2', c: '#d8f1e2', base: '#fff6f1', line: '#ffdfd3', soft: '#ffece4', g1: '#e0482f', g2: '#ff8a5b', g3: '#3f9d6b', glow: '224,72,47' });
+
+export const SITES = { vuty, bodcar, seareal, zakgong, pemily, bebepong, noridong, moban, finds };
 // 광고 (승인받은 뒤 ID만 넣으면 켜진다 · 비어 있으면 아무것도 나오지 않는다)
 // adsense: 'ca-pub-숫자' 한 개로 모든 사이트 · adfit: 사이트마다 광고 단위 'DAN-...' (PC용 728x90 · 모바일용 320x100)
-export const ADS = { adsense: '', adfit: { vuty: {}, bodcar: {}, seareal: {}, zakgong: {}, pemily: {}, bebepong: {}, noridong: {} } };
+export const ADS = { adsense: '', adfit: { vuty: {}, bodcar: {}, seareal: {}, zakgong: {}, pemily: {}, bebepong: {}, noridong: {}, moban: {} } };
 
 export const DEFAULT_SITE = 'vuty'; // 등록되지 않은 주소(workers.dev 등)로 들어오면 보여 줄 사이트
 
