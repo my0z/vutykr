@@ -50,7 +50,6 @@
 2. 카카오 애드핏 가입 → 사이트마다 PC 728x90 와 모바일 320x100 단위 → `DAN-` 코드를 주면 `sites/index.js` 의 `ADS.adfit` 에 넣는다
 3. (선택) 애드센스 `ca-pub-` 번호 → `ADS.adsense` 에 넣으면 광고와 ads.txt 가 켜진다
 4. (선택) 서치콘솔 자동 수집: 서비스 계정 JSON 을 GitHub 시크릿 `GSC_SA_JSON` 에 넣고 서비스 계정을 각 사이트 서치콘솔 사용자로 추가. 사용자는 폰에서 GitHub 앱이 열려 404 가 났다. PC 웹에서 my0z 로 로그인해야 한다.
-5. (보류) FINDS: eBay 키(`EBAY_CLIENT_ID` `EBAY_CLIENT_SECRET` `EBAY_CAMPAIGN_ID`)를 Cloudflare 시크릿에 넣으면 연다.
 6. (보류) scsi.kr 이전: `usb.new/docs/scsi-cutover.md` 참고. scsi.kr 존 WAF 가 데이터센터를 막아 ex.scsi.kr 내용 확인이 안 된다.
 
 7. (완료) 모두의 반찬(moban): 12월 5일 도메인 연결 · 분야 16개(외국 반찬 포함 · 종류에 한계를 두지 않는다) · 갱신은 다른 사이트 평균 상품 수의 80% 까지 우선으로 채운다(src/index.js scheduled). 구매 가이드 16편(sites/guides/moban.js)과 배너용 영어 이름(scripts/product-en.mjs)까지 다른 사이트와 같게 넣음. 남은 일: 쿠팡 베스트 분류 1012 로 상품이 담기는지 확인 · 배너 28장은 stock-banners 로 만들어 넣음(remix 방식은 사진 풀이 없어 새 사이트에 안 됨) · usb.kr/0 통계와 health-check 에도 moban 추가함.
