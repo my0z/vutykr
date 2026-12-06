@@ -100,6 +100,17 @@ export default {
       for (const s of Object.values(SITES)) for (const d of [new URL(s.host).hostname, ...(s.domains || []), ...(s.redirects || [])]) set.add(String(d).replace(/^(?:www|finds)\./, ''));
       return secure(new Response(JSON.stringify([...set].sort()), { headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*', 'cache-control': 'public,max-age=600' } }));
     }
+    if (url.pathname === '/api/today-visitors') { // 도메인 목록 화면(usb.kr/0/domains)이 쓰는 사이트별 오늘 방문자 수 (한국시간 0시부터 24시)
+      const DAY = 86400e3, t0 = Math.floor((Date.now() + 9 * 3600e3) / DAY) * DAY - 9 * 3600e3;
+      const rows = await Promise.all(Object.values(SITES).map(async s => {
+        const e = bind(env, s);
+        let u = null;
+        try { const r = e && e.DB && await e.DB.prepare("SELECT COUNT(DISTINCT CASE WHEN type='view' THEN vid END) u FROM hits WHERE bot=0 AND ts>=? AND ts<?").bind(t0, t0 + DAY).first(); u = r ? r.u || 0 : null; } catch (x) {}
+        const names = [new URL(s.host).hostname, ...(s.domains || []), ...(s.redirects || [])].map(d => String(d).replace(/^(?:www|finds)\./, ''));
+        return { id: s.id, host: new URL(s.host).hostname, domains: [...new Set(names)], u };
+      }));
+      return secure(new Response(JSON.stringify(rows), { headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*', 'cache-control': 'public,max-age=60' } }));
+    }
     if (url.pathname === '/05c664617a377916dd44e02024763a73.txt') return new Response('05c664617a377916dd44e02024763a73', { headers: { 'content-type': 'text/plain' } }); // IndexNow 소유 확인 파일
     { const nf = real && real.verify && real.verify.naverFile; if (nf && url.pathname === '/' + nf + '.html') return new Response('naver-site-verification: ' + nf + '.html', { headers: { 'content-type': 'text/html' } }); } // 네이버 소유확인 파일
     if (url.pathname === '/api/bn') return bnBeacon(req, env, ctx); // 배너 노출과 클릭 신호
