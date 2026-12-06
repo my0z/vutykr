@@ -1,9 +1,9 @@
-// 쿠팡으로 넘어가기 전에 보여 주는 안내 페이지 (소개만 하는 사이트라는 안내와 수수료 문구를 보여 주고 7초 뒤 이동한다)
+// 쿠팡으로 넘어가기 전에 보여 주는 안내 페이지 (소개만 하는 사이트라는 안내와 수수료 문구를 보여 주고 17초 뒤 이동한다)
 import { DISC } from '../sites/index.js';
 import { themeCss, logoSvg } from './shell.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const SECONDS = 7;
+const SECONDS = 17;
 
 export function goPage(site, code, p, recs = []) {
   const go = `/${code}?go=1`;
