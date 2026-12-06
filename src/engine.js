@@ -58,6 +58,8 @@ const norm = (p, category, badge = '') => ({
   badge
 });
 
+// 안내 페이지에 보여 줄 추천 상품 3개: 같은 분야에서 사진 있는 상품을 섞어 고르고 모자라면 전체에서 채운다
+const recsOf = (list, cur) => { const ok = (list || []).filter(x => x.image && x.name && (!cur || x.id !== cur.id)); const same = cur ? ok.filter(x => x.category === cur.category) : []; const pool = (same.length >= 3 ? same : ok).slice(0, 30); return pool.map(x => [x, Math.random()]).sort((a, b) => a[1] - b[1]).slice(0, 3).map(x => x[0]); };
 // 검색창에 친 말을 쿠팡 검색 결과로 바로 보내는 파트너스 링크 (같은 검색어는 30일 동안 다시 만들지 않고 시간당 30번까지만 만든다)
 const searchUrl = q => `https://www.coupang.com/np/search?component=&q=${encodeURIComponent(q)}&channel=user`;
 async function searchLink(env, q) {
@@ -428,7 +430,8 @@ const handler = {
         if (g !== 'a') ctx.waitUntil(track(env, req, { type: 'click', code, pid: 'search', name: q + ' (검색)' }));
         return new Response(null, { status: 302, headers: { Location: await searchLink(env, q), 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' } });
       }
-      return goPage(SITE, code, { name: `"${q}" 쿠팡 검색 결과` });
+      const dd = await getProducts(env).catch(() => null);
+      return goPage(SITE, code, { name: `"${q}" 쿠팡 검색 결과` }, recsOf(dd && dd.products));
     }
     if (/^\/[a-z0-9]{4}$/.test(path)) {
       const link = (await getLinks(env))[path.slice(1)];
@@ -441,7 +444,8 @@ const handler = {
         if (SITE.lang === 'en') { ctx.waitUntil(track(env, req, { type: 'click', code, pid: link.i, name: link.n })); return direct(); } // 영어 사이트는 안내 페이지 없이 바로 보낸다 (무효 클릭 방지)
         if (g) { ctx.waitUntil(track(env, req, { type: 'click', code, pid: link.i, name: link.n })); return direct(); } // 안내 페이지에서 실제로 쿠팡으로 넘어갈 때 한 번 센다
         const d = await getProducts(env).catch(() => null);
-        return goPage(SITE, code, ((d && d.products) || []).find(x => x.id === link.i));
+        const cur = ((d && d.products) || []).find(x => x.id === link.i);
+        return goPage(SITE, code, cur, recsOf(d && d.products, cur));
       }
     }
     if (path === '/' || path === '/index.html') ctx.waitUntil(track(env, req, { type: 'view' }));
