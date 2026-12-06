@@ -22,7 +22,6 @@
 ## 저장소
 - `my0z/vutykr` (main): 쇼핑 사이트 워커 하나로 여러 도메인을 돌린다.
   - vuty.kr(쁘띠.끄 id vuty) · bodcar.com · seareal.kr · zakgong.com · pemily.kr · bbping.kr(id bebepong) · noridong.com · moban.kr(모두의 반찬 id moban) · finds.zakgong.com(영어 FINDS · eBay 키 대기 중이라 닫혀 있음)
-  - onsu.zakgong.com 은 테스트였고 삭제함. zakgong.com 으로 301.
 - `my0z/usb.new` (브랜치 `claude/usb-kr-renewal-site-6725i8`): usb.kr 와 ex.scsi.kr. 하루 약 50명 · 네이버 유입이 있는 유일한 사이트.
 - `my0z/scsikr` · `my0z/insta.coupang` 은 별도. insta 는 자기 CLAUDE.md 와 HANDOFF.md 를 따른다.
 

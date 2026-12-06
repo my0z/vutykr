@@ -10,7 +10,7 @@ export default {
   strict: true, // 분류 규칙이 있는 분야는 상품 이름에 그 단어가 있을 때만 담는다
   domains: ['zakgong.com', 'www.zakgong.com'],
   host: 'https://zakgong.com',
-  redirects: ['onsu.zakgong.com', 'zakgong.co.kr', 'www.zakgong.co.kr', 'zakgong.kr', 'www.zakgong.kr'], // 이 주소로 들어오면 대표 주소로 옮겨 준다
+  redirects: ['zakgong.co.kr', 'www.zakgong.co.kr', 'zakgong.kr', 'www.zakgong.kr'], // 이 주소로 들어오면 대표 주소로 옮겨 준다
   name: 'ZAKGONG',
   mark: '🔧',
   icon: '🔧',
