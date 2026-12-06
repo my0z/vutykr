@@ -6,6 +6,7 @@
 <title>{{TITLE}}</title>
 <meta name="description" content="{{DESC}}">
 <meta name="theme-color" content="{{THEME_COLOR}}">
+<link rel="preload" href="/api/live" as="fetch" crossorigin>
 <link rel="preconnect" href="https://image1.coupangcdn.com">
 <link rel="preconnect" href="https://ads-partners.coupang.com">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -58,7 +59,7 @@ window.__d = window.__p ? Promise.resolve(window.__p) : Promise.all([
       var u2 = o.url + (o.url.indexOf('?') < 0 ? '?' : '&') + 'utm_source={{HOSTNAME}}&utm_medium=banner&utm_campaign=' + o.id;
       var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, vs = window.matchMedia && matchMedia('(min-width:761px)').matches ? 'w' : 'n', tg = '<span class="tags' + (/LP?$/.test(o.id) ? ' r' : '') + '"><small>광고</small></span>';
       el.innerHTML = o.video
-        ? '<a class="pb" href="' + u2 + '" target="_blank" rel="noopener nofollow"><video autoplay muted loop playsinline preload="auto" poster="/live/' + o.id + '-' + vs + '.webp" aria-label="' + o.text + '"><source src="/live/' + o.id + '-' + vs + '.mp4" type="video/mp4"></video></a>' + tg
+        ? '<a class="pb" href="' + u2 + '" target="_blank" rel="noopener nofollow"><video muted loop playsinline preload="none" poster="/live/' + o.id + '-' + vs + '.webp" aria-label="' + o.text + '"><source src="/live/' + o.id + '-' + vs + '.mp4" type="video/mp4"></video></a>' + tg
         : '<a class="pb" href="' + u2 + '" target="_blank" rel="noopener nofollow"><picture><source media="(min-width:761px)" srcset="/live/' + o.id + '-w.webp"><img src="/live/' + o.id + '-n.webp" width="960" height="300" alt="' + o.text + '" decoding="async"></picture></a><span class="tags' + (/LP?$/.test(o.id) ? ' r' : '') + '"><small>광고</small></span>';
       el.dataset.bid = o.id;
       var pn = document.getElementById('pexnote'); if (pn && o.video && o.pex) pn.hidden = false; // Pexels 영상 배너가 뜰 때만 사이트 아래에 출처를 보인다
@@ -66,9 +67,11 @@ window.__d = window.__p ? Promise.resolve(window.__p) : Promise.all([
       var vd = el.querySelector('video'); // 화면에 보이면 재생을 다시 시도한다 (모바일에서 멈춰 있던 문제)
       if (vd) {
         vd.muted = true; var go = function () { var p = vd.play(); if (p && p.catch) p.catch(function () {}); };
-        go();
-        if (window.IntersectionObserver) new IntersectionObserver(function (es) { if (es[0].isIntersecting && vd.paused) go(); }, { threshold: 0.25 }).observe(vd);
-        ['touchstart', 'scroll', 'click'].forEach(function (ev) { window.addEventListener(ev, function f() { if (vd.paused) go(); else window.removeEventListener(ev, f); }, { passive: true }); });
+        var pl = document.createElement('link'); pl.rel = 'preload'; pl.as = 'image'; pl.href = vd.getAttribute('poster'); pl.setAttribute('fetchpriority', 'high'); document.head.appendChild(pl); // 첫 화면 이미지(포스터)를 먼저 받는다
+        var ready = false, start = function () { setTimeout(function () { ready = true; go(); }, 300); }; // 영상은 페이지가 다 뜬 뒤에 받기 시작한다 (첫 화면 속도 우선)
+        if (document.readyState === 'complete') start(); else window.addEventListener('load', start, { once: true });
+        if (window.IntersectionObserver) new IntersectionObserver(function (es) { if (ready && es[0].isIntersecting && vd.paused) go(); }, { threshold: 0.25 }).observe(vd);
+        ['touchstart', 'scroll', 'click'].forEach(function (ev) { window.addEventListener(ev, function f() { if (!ready) return; if (vd.paused) go(); else window.removeEventListener(ev, f); }, { passive: true }); });
       }
     });
   };
