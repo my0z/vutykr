@@ -12,7 +12,7 @@ export function goPage(site, code, p, recs = []) {
   const prod = p
     ? `<div class="pd">${p.image ? `<img src="${esc(p.image)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}<div><b>${esc(p.name)}</b>${price ? `<span>${price}</span>` : ''}</div></div>`
     : '';
-  const rc = recs.length ? `<div class="rc"><p>이런 상품도 있어요</p><div class="rg">${recs.map(r => `<a href="/item/${esc(r.id)}">${r.image ? `<img src="${esc(r.image)}" alt="" referrerpolicy="no-referrer" loading="lazy" onerror="this.remove()">` : ''}<b>${esc(r.name)}</b>${r.price ? `<span>${Number(r.price).toLocaleString('ko-KR')}원</span>` : ''}</a>`).join('')}</div></div>` : '';
+  const rc = recs.length ? `<div class="rc"><p>이런 상품도 있어요</p><div class="rg">${recs.map(r => `<a href="${/^\/[a-z0-9]{4}$/.test(r.url || '') ? esc(r.url) + '?go=1' : '/item/' + esc(r.id)}" rel="sponsored nofollow noopener">${r.image ? `<img src="${esc(r.image)}" alt="" referrerpolicy="no-referrer" loading="lazy" onerror="this.remove()">` : ''}<b>${esc(r.name)}</b>${r.price ? `<span>${Number(r.price).toLocaleString('ko-KR')}원</span>` : ''}</a>`).join('')}</div></div>` : '';
   const html = `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><title>${name} | 쿠팡으로 이동합니다</title>
 <noscript><meta http-equiv="refresh" content="${SECONDS};url=${go}"></noscript>
