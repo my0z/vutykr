@@ -26,7 +26,7 @@ h1{font-size:1.12rem;margin:14px 0 6px;letter-spacing:-.02em}.sub{color:var(--mu
 .rc{margin:0 0 14px}.rc p{margin:0 0 8px;font-size:.82rem;font-weight:800;color:var(--mute)}.rg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.rg a{display:block;text-decoration:none;color:var(--ink);background:var(--soft);border-radius:12px;padding:6px;text-align:center}.rg img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;background:#fff;display:block}.rg b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:.72rem;line-height:1.35;margin-top:5px}.rg span{display:block;font-weight:900;color:var(--p1);font-size:.76rem;margin-top:2px}
 .note{background:var(--soft);border:1.5px solid var(--p1);border-radius:14px;padding:12px 14px;font-size:.84rem;line-height:1.6;text-align:left;margin:0 0 10px}.note b{color:var(--p1)}
 .fee{color:var(--mute);font-size:.78rem;line-height:1.55;margin:0 0 16px}
-.bar{height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin:0 0 8px}.bar i{display:block;height:100%;width:0;background:var(--grad);transition:width 1s linear}
+.bar{position:relative;height:18px;border-radius:99px;background:var(--line);overflow:hidden;margin:0 0 8px;box-shadow:inset 0 1px 3px rgba(0,0,0,.12)}.bar i{display:block;height:100%;width:0;background:var(--grad);border-radius:99px;will-change:width}.bar em{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-size:.72rem;font-weight:900;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.55);letter-spacing:.02em}
 .cd{font-size:.86rem;color:var(--mute);margin:0 0 14px}.cd b{color:var(--p1);font-size:1rem}
 .btn{display:block;padding:14px;border-radius:14px;font-weight:900;text-decoration:none;font-size:1rem}.go{background:var(--grad);color:#fff}.bk{margin-top:8px;color:var(--mute);font-size:.84rem;font-weight:700}
 </style></head><body><main class="card">
@@ -37,14 +37,14 @@ ${prod}
 ${rc}
 <div class="note"><b>안내</b> ${name}은 상품을 소개만 하는 사이트예요. 상품 판매와 배송과 교환과 환불은 쿠팡에서 직접 처리하며 ${name}은 판매 당사자가 아닙니다.</div>
 <p class="fee">${esc(DISC)}</p>
-<div class="bar"><i id="b"></i></div>
-<p class="cd"><b id="n">${SECONDS}</b>초 뒤에 자동으로 이동합니다</p>
+<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i id="b"></i><em id="pc">0%</em></div>
+<p class="cd"><b id="n">${SECONDS.toFixed(1)}</b>초 뒤에 자동으로 이동합니다</p>
 <a class="btn go" id="g" href="${go}" rel="sponsored nofollow noopener">바로 쿠팡으로 가기 →</a>
 <a class="btn bk" href="#" onclick="history.length>1?history.back():location.href='/';return false">돌아가기</a>
 </main>
-<script>(function(){var s=${SECONDS},n=document.getElementById('n'),b=document.getElementById('b'),g=document.getElementById('g').href,t=s,m=0;
-requestAnimationFrame(function(){b.style.width='100%';b.style.transitionDuration=s+'s'});
-var i=setInterval(function(){t--;n.textContent=Math.max(t,0);if(t<=0&&!m){m=1;clearInterval(i);location.replace(g)}},1000)})();</script>
+<script>(function(){var T=${SECONDS}*1000,n=document.getElementById('n'),b=document.getElementById('b'),pc=document.getElementById('pc'),g=document.getElementById('g').href,t0=performance.now(),m=0;
+function f(now){var e=Math.min(now-t0,T),r=e/T;b.style.width=(r*100)+'%';pc.textContent=Math.floor(r*100)+'%';n.textContent=((T-e)/1000).toFixed(1);if(e>=T){if(!m){m=1;location.replace(g)}return}requestAnimationFrame(f)}
+requestAnimationFrame(f)})();</script>
 </body></html>`;
   return new Response(html, { headers: { 'content-type': 'text/html;charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex,nofollow' } });
 }
