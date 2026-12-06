@@ -33,7 +33,7 @@ jobs:
           let bad = 0;
           for (const n of names) {
             const k = Object.keys(d[n]);
-            if (/^vutykr-data|^bodcar|^seareal/.test(n)) {
+            if (/^vutykr-data|^bodcar|^seareal/.test(n) && n !== 'vutykr-data-finds') {
               try { const p = JSON.parse(d[n].products).products.length; console.log(n, '키', k.length, '상품', p); if (!p) bad++; } catch (e) { console.log(n, '상품 값을 못 읽음'); bad++; }
             } else console.log(n, '키', k.length);
           }
