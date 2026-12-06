@@ -29,6 +29,7 @@ export default {
   refresh: '분야를 돌아가며 자동으로 갱신되며 분야마다 갱신 시점이 다를 수 있습니다.',
   topbar: '🍼 아기 용품 인기템을 자동으로 업데이트해요',
   searchPlaceholder: '찾고 싶은 아기 용품을 검색해보세요',
+  hot: ["기저귀", "분유", "유모차"], // 검색창 옆에 보이는 추천 검색어 3개
   heroEmpty: { small: '🍼 BBPING', text: '아기 인기템을 준비하고 있어요' },
   tiles: [
     { cls: 't1', href: '/c/기저귀물티슈', title: '👶 기저귀와 물티슈 모아보기', sub: '매일 쓰는 필수 용품' },

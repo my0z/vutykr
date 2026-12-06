@@ -22,6 +22,7 @@ export default {
   refresh: '분야를 돌아가며 자동으로 갱신되며 분야마다 갱신 시점이 다를 수 있습니다.',
   topbar: '🚗 자동차용품 인기템을 자동으로 업데이트해요',
   searchPlaceholder: '찾고 싶은 자동차용품을 검색해보세요',
+  hot: ["블랙박스", "엔진오일", "차량용 방향제"], // 검색창 옆에 보이는 추천 검색어 3개
   heroEmpty: { small: '🚗 BODCAR', text: '자동차용품 인기템을 준비하고 있어요' },
   tiles: [
     { cls: 't1', href: '/c/차박캠핑', title: '⛺ 차박캠핑 모아보기', sub: '떠나기 전 필수템' },

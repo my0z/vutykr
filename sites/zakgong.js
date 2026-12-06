@@ -24,6 +24,7 @@ export default {
   refresh: '분야를 돌아가며 자동으로 갱신되며 분야마다 갱신 시점이 다를 수 있습니다.',
   topbar: '🔧 작업 공구 인기템을 자동으로 업데이트해요',
   searchPlaceholder: '찾고 싶은 공구를 검색해보세요',
+  hot: ["충전 임팩트 드라이버", "공구함", "안전장갑"], // 검색창 옆에 보이는 추천 검색어 3개
   heroEmpty: { small: '🔧 ZAKGONG', text: '작업 공구를 준비하고 있어요' },
   tiles: [
     { cls: 't1', href: '/c/전동공구', title: '🔧 전동공구 모아보기', sub: '드릴과 그라인더와 임팩트' },
