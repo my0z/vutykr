@@ -3,3 +3,13 @@
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: SAMEORIGIN
   Strict-Transport-Security: max-age=31536000
+
+# 주소 뒤 ?v= 번호로 새 버전을 알리므로 하루 동안은 다시 묻지 않고 그대로 쓴다 (번호가 바뀌면 바로 새로 받는다)
+/app.js
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/style.css
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/promo/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/favicon.svg
+  Cache-Control: public, max-age=604800
