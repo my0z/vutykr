@@ -263,7 +263,7 @@
     else home();
   }
 
-  { const box = document.querySelector(".hot"), as = box ? [...box.querySelectorAll("a")] : []; if (as.length) { as.sort(() => Math.random() - .5); const q = $("q"); const r = as[0].textContent; q.dataset.sug = r; q.placeholder = r + " 검색해보세요"; const n = matchMedia("(max-width:760px)").matches ? 3 : 5; as.slice(n).forEach(a => a.remove()); as.slice(0, n).forEach(a => box.appendChild(a)); } } // 추천어 10개 중 칩 3개와 검색창 문구를 랜덤
+  { const box = document.querySelector(".hot"), as = box ? [...box.querySelectorAll("a")] : []; if (as.length) { as.sort(() => Math.random() - .5); const n = matchMedia("(max-width:760px)").matches ? 3 : 5; const q = $("q"); const r = (as[n] || as[0]).textContent; q.dataset.sug = r; q.placeholder = r + " 검색해보세요"; as.slice(n).forEach(a => a.remove()); as.slice(0, n).forEach(a => box.appendChild(a)); } } // 추천어 10개 중 칩 3개와 검색창 문구를 랜덤
   $('sf').addEventListener('submit', e => { e.preventDefault(); const v = $('q').value.trim() || $('q').dataset.sug || ''; if (v) location.href = '/s/' + encodeURIComponent(v); else location.hash = '/all'; }); // 검색하면 안내 페이지를 거쳐 쿠팡 검색 결과로 바로 간다
   $('allcat').addEventListener('click', () => { const d = $('drop'); const o = d.classList.toggle('open'); $('allcat').setAttribute('aria-expanded', o); });
   document.addEventListener('click', e => { if (!e.target.closest('.cat')) $('drop').classList.remove('open'); });

@@ -30,7 +30,7 @@
 - `sites/<id>.js` 사이트 설정 · `sites/guides/` 가이드 글 · `sites/index.js` 목록과 `ADS`(광고 ID)
 - `src/index.js` 도메인별 분기와 매시 cron(`scheduled`: 사이트 2개씩 상품 갱신 · 쿠팡 수익 수집 · GitHub 작업 깨우기)
 - `src/engine.js` 쿠팡 API(시간당 10회 제한) · 링크에 `subId=사이트id` 를 붙인다
-- `src/seo.js` 서버 렌더링 · 주제 페이지(`/t/분야/키`: 검색어 · 브랜드 · 가격대 p0~p3 · 로켓 r · 10만원 이상 h · `검색어@u30000` 가격 이하 · `검색어@r` · `검색어@h` 검색어별 10만원 이상 · 브랜드 비교 `a:A|B` · 시즌) · 사이트맵(주제 260 · 상품 150) · `/feed.xml` · `/llms.txt` · 캐시 키 `?v=72`(화면 바꾸면 올린다)
+- `src/seo.js` 서버 렌더링 · 주제 페이지(`/t/분야/키`: 검색어 · 브랜드 · 가격대 p0~p3 · 로켓 r · 10만원 이상 h · `검색어@u30000` 가격 이하 · `검색어@r` · `검색어@h` 검색어별 10만원 이상 · 브랜드 비교 `a:A|B` · 시즌) · 사이트맵(주제 260 · 상품 150) · `/feed.xml` · `/llms.txt` · 캐시 키 `?v=73`(화면 바꾸면 올린다)
 - `src/shell.js` 화면 틀 · 모든 사이트 썸네일 움직임(MOTION) · 사이트 옵션 `noBanner` `plain` `types`
 - `src/analytics.js` D1 hits 기록 · 봇 거르기(데이터센터 · 헤더 없음 · 연속 클릭)
 - `src/revenue.js` 쿠팡 파트너스 보고서를 매일 받아 D1 `vutykr-db` 의 `rev` 표에 저장
