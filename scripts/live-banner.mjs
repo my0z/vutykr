@@ -301,6 +301,9 @@ await browser.close();
 if (made || !process.env.DRY) {
   // 그사이 관리자가 지운 배너가 되살아나지 않게 최신 목록을 다시 읽어 새로 만든 것만 더한다
   let merged = [...(await json('live:index', [])).filter(x => !removeIds.has(x.id)), ...fresh].sort((a, b) => a.ts - b.ts);
+  const gone = merged.filter(x => x.site && !siteIds.includes(x.site)); // 배너 대상에서 뺀 사이트(예 bebepong)의 배너는 파일까지 지운다
+  for (const x of gone) { await kvDel(`live:img:${x.id}-w`); await kvDel(`live:img:${x.id}-n`); if (x.video) { await kvDel(`live:vid:${x.id}-w`); await kvDel(`live:vid:${x.id}-n`); } console.log('제외한 사이트 배너 삭제', x.id, x.site); }
+  merged = merged.filter(x => !x.site || siteIds.includes(x.site));
   const cutoff = Date.now() - MAX_AGE_DAYS * 864e5, expired = merged.filter(x => x.ts < cutoff); // 한 달 지난 배너는 바로 지운다
   for (const x of expired) { await kvDel(`live:img:${x.id}-w`); await kvDel(`live:img:${x.id}-n`); if (x.video) { await kvDel(`live:vid:${x.id}-w`); await kvDel(`live:vid:${x.id}-n`); } console.log('한 달 지난 배너 삭제', x.id); }
   merged = merged.filter(x => x.ts >= cutoff);
