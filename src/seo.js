@@ -557,7 +557,7 @@ async function seo(req, env, url, ctx, h = {}) {
       const d = await load(env), list = rfirst((d && d.products) || []);
       const pk = list.filter(x => x.image).slice(0, 3).map(x => ({ name: x.name.slice(0, 40), price: x.price || 0, image: x.image, url: abs('/item/' + x.id) })); // 메일 상단 추천 상품
       const dr = (await getDrops(env, list)).slice(0, 5).map(x => ({ name: x.p.name.slice(0, 60), old: x.old, cur: x.cur, pct: x.pct, rocket: x.p.rocket === 1, url: abs('/item/' + x.p.id) }));
-      return new Response(JSON.stringify({ site: SITE.id, name: SITE.name, host: SITE.host, drops: dr, picks: pk }), { headers: { 'content-type': 'application/json', 'cache-control': 'public,max-age=900', 'access-control-allow-origin': '*' } });
+      return new Response(JSON.stringify({ site: SITE.id, name: SITE.name, host: SITE.host, drops: dr, picks: pk, theme: { p1: SITE.theme.light.p1, p2: SITE.theme.light.p2, soft: SITE.theme.light.soft || SITE.theme.light.bg, ink: SITE.theme.light.ink, bg: SITE.theme.light.line } }), { headers: { 'content-type': 'application/json', 'cache-control': 'public,max-age=900', 'access-control-allow-origin': '*' } });
     }
     if (p === '/sitemap.xml') return await sitemap(env);
     if (p === '/feed.xml') return await feed(env);
@@ -567,7 +567,7 @@ async function seo(req, env, url, ctx, h = {}) {
     const r = route(p);
     if (!r) return null;
     const cache = caches.default;
-    const key = new Request(url.origin + url.pathname + '?v=74&s=' + SITE.id);
+    const key = new Request(url.origin + url.pathname + '?v=75&s=' + SITE.id);
     let miss = false; // 상품 목록은 읽었는데 이 상품만 없을 때
     const gone = () => new Response('<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>상품이 목록에서 빠졌어요</title><body style="font-family:sans-serif;padding:40px;line-height:1.7"><h1>이 상품은 더 이상 목록에 없어요</h1><p>판매가 끝났거나 인기 목록에서 빠진 상품입니다.</p><p><a href="/all">전체 상품 보기</a></p>', { status: 410, headers: { 'content-type': 'text/html;charset=utf-8', 'cache-control': 'public,max-age=3600', 'x-robots-tag': 'noindex' } });
     const gen = async () => {
