@@ -69,6 +69,6 @@ jobs:
           ONLY: ${{ inputs.only }}
           FORCE_OV: ${{ inputs.probe == 'ov' && '1' || '' }}
           DRY: ${{ inputs.probe != '' && '1' || '' }}
-          VIDEOS: ${{ inputs.videos || '3' }}
+          VIDEOS: ${{ inputs.videos || '4' }}
           REBUILD: ${{ inputs.rebuild }}
         run: node scripts/live-banner.mjs

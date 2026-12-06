@@ -27,6 +27,7 @@ const LAYOUTS = ['split', 'full', 'light', 'slant', 'glass', 'circle', 'mirror',
 const GENERIC = new Set(['pack', 'folded', 'small', 'womens', 'women', 'bottle', 'tube', 'jar', 'set', 'box', 'bag', 'white', 'leather', 'gold', 'wool', 'cordless', 'power', 'portable', 'compact', 'with', 'baby', 'stick', 'sticks']);
 const PEOPLE = /\b(girl|boy|woman|women|man|men|child|children|kid|kids|people|person|portrait|face|model|couple|family|mother|father|baby girl|toddler|newborn baby)\b/i;
 const BAD = /\b(pill|pills|tablet|tablets|medicine|medicines|medication|drug|drugs|capsule|capsules|pharmacy|syringe|injection|whey|protein|bodybuilding|fitness|gym|workout|muscle|steroid)\b/i;
+const NOPET = (text, q) => /\b(dogs?|cats?|puppy|puppies|kittens?|pets?|poodle|terrier|retriever|bulldog|chihuahua)\b/i.test(text) && !/\b(dog|cat|puppy|kitten|pet)/i.test(q); // 봉제 인형 검색에 진짜 강아지와 고양이 사진이 섞이지 않게 한다
 const NOBIKE = (text, q) => /\b(motorcycles?|motorbikes?|scooters?|mopeds?|bikes?|bicycles?|cycling)\b/i.test(text) && !/\b(motorcycle|motorbike|scooter|moped|bike|bicycle|cycling)/i.test(q); // 자동차 배터리 검색에 오토바이나 자전거 사진이 섞이지 않게 한다
 const NOCHESS = (text, q) => /\bchess|checkmate/i.test(text) && !/chess/i.test(q); // 보드게임 검색에 체스 사진이 섞이지 않게 한다
 const words = q => q.toLowerCase().replace(/'s\b/g, 's').replace(/[^a-z ]/g, ' ').split(/\s+/).filter(Boolean);
@@ -46,7 +47,7 @@ async function search(q) {
 function relevant(hit, q, headN = 4) {
   const tags = String(hit.tags || '').toLowerCase().split(',').map(t => t.trim()).filter(Boolean);
   const all = tags.join(' ');
-  if (BAD.test(all) || NOCHESS(all, q) || NOBIKE(all, q)) return false; // 알약과 약과 사람용 운동 보충제 사진은 뺀다
+  if (BAD.test(all) || NOCHESS(all, q) || NOBIKE(all, q) || NOPET(all, q)) return false; // 알약과 약과 사람용 운동 보충제 사진은 뺀다
   if (PEOPLE.test(all.replace(new RegExp('\\b(' + words(q).join('|') + ')\\b', 'g'), ''))) return false;
   const head = ', ' + tags.slice(0, headN).join(', ') + ', ';
   const kt = keyTokens(q);
@@ -71,7 +72,7 @@ async function findOV(q) {
   const kt = keyTokens(q);
   const hits = ((await r.json()).results || []).filter(h => !skip('openverse:' + h.id) && Number(h.width) >= 1600 && ['cc0', 'pdm'].includes(String(h.license).toLowerCase()) && (() => {
     const text = (String(h.title || '') + ', ' + (h.tags || []).map(t => t.name).join(', ')).toLowerCase();
-    if (BAD.test(text) || NOCHESS(text, q) || NOBIKE(text, q) || /\b(art|artwork|painting|paintings|drawing|ancient|museum|antique|sculpture|engraving|illustration|print|etching|lithograph)\b/.test(text) || PEOPLE.test(text.replace(new RegExp('\\b(' + words(q).join('|') + ')\\b', 'g'), ''))) return false;
+    if (BAD.test(text) || NOCHESS(text, q) || NOBIKE(text, q) || NOPET(text, q) || /\b(art|artwork|painting|paintings|drawing|ancient|museum|antique|sculpture|engraving|illustration|print|etching|lithograph)\b/.test(text) || PEOPLE.test(text.replace(new RegExp('\\b(' + words(q).join('|') + ')\\b', 'g'), ''))) return false;
     return kt.length > 0 && kt.every(t => new RegExp('\\b' + t + 's?\\b').test(text));
   })());
   return hits;
@@ -81,7 +82,7 @@ async function findOV(q) {
 const pexHeaders = () => ({ authorization: PEXELS, 'user-agent': 'banner-bot/1.0' });
 function pexRelevant(text, q) {
   text = String(text || '').toLowerCase();
-  if (BAD.test(text) || NOCHESS(text, q) || NOBIKE(text, q) || /\b(art|artwork|painting|drawing|illustration|3d|render|cartoon|anime|green screen|greenscreen|candle|birthday|party|halloween|christmas)\b/.test(text)) return false;
+  if (BAD.test(text) || NOCHESS(text, q) || NOBIKE(text, q) || NOPET(text, q) || /\b(art|artwork|painting|drawing|illustration|3d|render|cartoon|anime|green screen|greenscreen|candle|birthday|party|halloween|christmas)\b/.test(text)) return false;
   if (PEOPLE.test(text.replace(new RegExp('\\b(' + words(q).join('|') + ')\\b', 'g'), ''))) return false;
   const kt = keyTokens(q);
   return kt.length > 0 && kt.every(t => new RegExp('\\b' + t + 's?\\b').test(text));
