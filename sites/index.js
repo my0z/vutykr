@@ -21,7 +21,6 @@ import moreBodcar from './guides/bodcar-more.js';
 import moreSeareal from './guides/seareal-more.js';
 import moreZakgong from './guides/zakgong-more.js';
 import zakgong from './zakgong.js';
-import finds from './finds.js';
 
 // 분야별 구매 가이드 글을 각 사이트 설정에 붙인다 (새 사이트는 sites/guides/<이름>.js 를 만들고 여기에 한 줄을 더한다)
 const withMore = (g, more) => { for (const [c, v] of Object.entries(g)) v.sections = [...v.sections, ...(more[c] || [])]; return g; };
@@ -39,7 +38,7 @@ noridong.theme.extra = bright({ a: '#ffe0cc', b: '#fff0c2', c: '#d7f5f0', base: 
 
 moban.theme.extra = bright({ a: '#ffd9cc', b: '#ffecc2', c: '#d8f1e2', base: '#fff6f1', line: '#ffdfd3', soft: '#ffece4', g1: '#e0482f', g2: '#ff8a5b', g3: '#3f9d6b', glow: '224,72,47' });
 
-export const SITES = { vuty, bodcar, seareal, zakgong, pemily, bebepong, noridong, moban, finds };
+export const SITES = { vuty, bodcar, seareal, zakgong, pemily, bebepong, noridong, moban };
 // 광고 (승인받은 뒤 ID만 넣으면 켜진다 · 비어 있으면 아무것도 나오지 않는다)
 // adsense: 'ca-pub-숫자' 한 개로 모든 사이트 · adfit: 사이트마다 광고 단위 'DAN-...' (PC용 728x90 · 모바일용 320x100)
 export const ADS = { adsense: '', adfit: { vuty: {}, bodcar: {}, seareal: {}, zakgong: {}, pemily: {}, bebepong: {}, noridong: {}, moban: {} } };
