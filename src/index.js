@@ -87,6 +87,10 @@ export default {
     if (to) return secure(Response.redirect(to + url.pathname + url.search, 301));
     const real = siteForHost(url.hostname);
     if (real && url.hostname !== new URL(real.host).hostname) return secure(Response.redirect(real.host + url.pathname + url.search, 301)); // www 주소는 대표 주소로 영구 이동
+    if (real && (url.pathname === '/sub/confirm' || url.pathname === '/sub/unsub')) { // 구독 확인과 거부 링크를 각 사이트 주소로 받아 메일 서버(usb.kr)가 처리한다
+      const r = await fetch('https://usb.kr' + url.pathname + url.search);
+      return new Response(r.body, { status: r.status, headers: { 'content-type': r.headers.get('content-type') || 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
+    }
     if (url.pathname === '/api/promos') { // 매일 새로 만드는 배너 목록 (usb.kr이 가져다 쓴다)
       const items = AUTO_PROMOS.map(b => ({ id: b.id, text: b.text, url: b.url, host: SITES[b.site] ? SITES[b.site].host : '' }));
       return secure(new Response(JSON.stringify(items), { headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*', 'cache-control': 'public,max-age=3600' } }));
