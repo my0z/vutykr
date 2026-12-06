@@ -167,7 +167,7 @@ const usedRepo = new Set((existsSync('sites/stock-used.json') ? JSON.parse(readF
 const skipDark = new Set();
 const skip = src => skipDark.has(src) || block.has(src) || usedLive.has(src) || usedRepo.has(src);
 
-const siteIds = Object.keys(SITES).filter(id => !SITES[id].draft); // 도메인 연결 전 사이트는 뺀다
+const siteIds = Object.keys(SITES).filter(id => !SITES[id].draft && !SITES[id].noBanner); // 도메인 연결 전 사이트는 뺀다
 // 배너가 적은 사이트와 분야부터 만든다 (전체 수 기준으로 모자란 곳을 돌아가며 채운다)
 const catOf = x => { try { return decodeURIComponent(String(x.url || '').split('/c/')[1] || '').split('?')[0]; } catch (e) { return ''; } };
 const cnt = { site: {}, cat: {} };

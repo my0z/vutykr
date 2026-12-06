@@ -81,11 +81,12 @@ d=json.load(sys.stdin);d=d if isinstance(d,list) else d.get('items',d)
 v=[x for x in d if x.get('video')];c=collections.Counter(x['site'] for x in d);vc=collections.Counter(x['site'] for x in v)
 new=max((x.get('ts',0) for x in d),default=0);age=(time.time()*1000-new)/60000
 print('배너',len(d),'영상',len(v),'최신 %.0f분 전'%age);print('사이트별',dict(c));print('영상',dict(vc))
+c={k:x for k,x in c.items() if k!='bebepong'}
 mx=max(c.values()) if c else 0;mn=min(c.values()) if c else 0;mean=len(d)/7
 if len(d)<150: print('!! 배너 150개 미만')
 if len(v)<len(d)*0.4: print('!! 영상 비율 40% 미만')
 if age>150: print('!! 새 배너가 2시간 반 넘게 없음')
-if len(c)<8: print('!! 배너 없는 사이트 있음 '+str(set(['vuty','bodcar','seareal','zakgong','pemily','bebepong','noridong','moban'])-set(c)))
+if len(c)<7: print('!! 배너 없는 사이트 있음 '+str(set(['vuty','bodcar','seareal','zakgong','pemily','noridong','moban'])-set(c)))
 if mx>mean*2 or mn<mean*0.4: print('!! 사이트별 배너 쏠림 (평균 %.0f 최대 %d 최소 %d)'%(mean,mx,mn))
 print('최신 6개:',[x['id'] for x in sorted(d,key=lambda x:x.get('ts',0))[-6:]])
 " | tee /tmp/health_b.txt; BAD=$((BAD+$(grep -c "^!!" /tmp/health_b.txt)))
