@@ -148,7 +148,9 @@ const humanOk = (text, q) => {
   return HUMAN.test(text) && !NOSCENE.test(text) && actOk && (!subj || new RegExp('\\b(' + SYN[subj] + ')\\b', 'i').test(text));
 };
 // Coverr 영상: 태그가 영어 배열이다. 세로 영상과 유료와 AI 영상은 뺀다
+let covCalls = 0; // 무료 등급은 시간당 50회라 한 번 돌 때 25회까지만 쓴다
 async function findCoverrVideos(q, people) {
+  if (++covCalls > 25) throw new Error('Coverr 요청 한도 (429) 자체 제한');
   const r = await fetch(`https://api.coverr.co/videos?query=${encodeURIComponent(words(q).filter(t => !['a', 'an', 'the', 'korean', 'asian'].includes(t)).join(' '))}&page_size=40&urls=true`, { headers: { authorization: `Bearer ${COVERR}` } });
   if (r.status === 429) throw new Error('Coverr 요청 한도 (429)');
   if (!r.ok) { const b = (await r.text().catch(() => '')).slice(0, 160).replace(/\s+/g, ' '); throw new Error('Coverr ' + r.status + ' ' + b); }
