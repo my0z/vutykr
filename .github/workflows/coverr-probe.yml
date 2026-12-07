@@ -13,7 +13,7 @@ jobs:
           K: ${{ secrets.COVERR_API_KEY }}
         run: |
           [ -n "$K" ] || { echo "COVERR_API_KEY 없음"; exit 1; }
-          curl -s -D /tmp/h -o /tmp/b "https://api.coverr.co/videos?query=korean+senior+couple&page_size=3&urls=true" -H "Authorization: Bearer $K"
+          curl -s -D /tmp/h -o /tmp/b "https://api.coverr.co/videos?query=woman&page_size=3&urls=true" -H "Authorization: Bearer $K"
           head -1 /tmp/h; grep -i "ratelimit\|x-rate" /tmp/h | head -3
           python3 - <<'P'
           import json
