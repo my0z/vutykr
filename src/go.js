@@ -19,7 +19,7 @@ export function goPage(site, code, p, recs = []) {
 <style>${themeCss(site.theme)}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--ink);font-family:Pretendard Variable,Pretendard,-apple-system,'Noto Sans KR',system-ui,sans-serif;padding:16px}
 .card{width:min(460px,100%);background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px 22px;box-shadow:var(--shadow);text-align:center}
-.lg{font-weight:900;font-size:1.35rem;letter-spacing:-.03em}.lg .mk{width:1.25em;height:1.25em;vertical-align:-.26em;margin-right:.12em}
+.lg{font-weight:900;font-size:2.1rem;line-height:1.15;letter-spacing:-.045em}.lg .mk{width:1.15em;height:1.15em;vertical-align:-.24em;margin-right:.14em}.lg .nm{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}.tg{display:inline-block;margin:10px 0 0;padding:5px 14px;border-radius:99px;background:var(--soft);color:var(--p1);font-weight:900;font-size:.92rem;letter-spacing:-.02em}
 h1{font-size:1.12rem;margin:14px 0 6px;letter-spacing:-.02em}.sub{color:var(--mute);font-size:.86rem;line-height:1.6;margin:0 0 14px}
 .pd{display:flex;gap:12px;align-items:center;text-align:left;background:var(--soft);border-radius:14px;padding:10px;margin:0 0 14px}
 .pd img{width:72px;height:72px;object-fit:cover;border-radius:10px;background:#fff;flex:none}.pd b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:.86rem;line-height:1.4}.pd span{display:block;margin-top:4px;font-weight:900;color:var(--p1)}
@@ -30,7 +30,8 @@ h1{font-size:1.12rem;margin:14px 0 6px;letter-spacing:-.02em}.sub{color:var(--mu
 .cd{font-size:.86rem;color:var(--mute);margin:0 0 14px}.cd b{color:var(--p1);font-size:1rem}
 .btn{display:block;padding:14px;border-radius:14px;font-weight:900;text-decoration:none;font-size:1rem}.go{background:var(--grad);color:#fff}.bk{margin-top:8px;color:var(--mute);font-size:.84rem;font-weight:700}
 </style></head><body><main class="card">
-<div class="lg">${logoSvg(site, 'var(--p1)', 'var(--p2)')}${name}</div>
+<div class="lg">${logoSvg(site, 'var(--p1)', 'var(--p2)')}<span class="nm">${name}</span></div>
+${site.tagline ? `<div class="tg">${esc(site.tagline)}</div>` : ''}
 <h1>쿠팡으로 이동합니다</h1>
 <p class="sub">아래 상품 페이지로 연결해 드려요</p>
 ${prod}
