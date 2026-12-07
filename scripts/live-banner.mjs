@@ -10,6 +10,7 @@ import { SITES } from '../sites/index.js';
 import { EN } from './product-en.mjs';
 import { buildHtml, randomDesign, copyOf } from './banner-design.mjs';
 
+const COVERR = process.env.COVERR_API_KEY || ''; // 있으면 Coverr 영상도 쓴다 (무료 등급은 출처 표시가 필요해 사이트 아래에 적는다)
 const PEXELS = process.env.PEXELS_API_KEY || ''; // 있으면 Pexels 사진과 동영상도 쓴다 (사진 가운데 구석에 출처를 적는다)
 const KEY = process.env.PIXABAY_API_KEY, TOKEN = process.env.CLOUDFLARE_API_TOKEN;
 const ACCT = process.env.CLOUDFLARE_ACCOUNT_ID || '709dcc6af36c8ee7b6d3d99e7a9fe422', NS = process.env.KV_NAMESPACE_ID || '8bdd6ff58a6248e0b310bf0d2e5235c6';
@@ -142,13 +143,23 @@ const humanOk = (text, q) => {
   const subj = words(q).filter(t => !['korean', 'asian', 'a', 'an', 'the', 'and', 'with', 'in', 'at', 'on'].includes(t)).find(t => SYN[t]);
   return HUMAN.test(text) && !NOSCENE.test(text) && (!subj || new RegExp('\\b(' + SYN[subj] + ')\\b', 'i').test(text));
 };
-// 한국인이 나오는 영상이 없으면 같은 장면을 아시아인으로 바꿔 다시 찾는다 (사용자 규칙)
-async function searchPeopleVideos(q, usePex) {
-  const r = await searchPeopleVideos1(q, usePex);
-  if (r.length || !/korean/i.test(q)) return r;
-  return searchPeopleVideos1(q.replace(/korean/gi, 'asian'), usePex);
+// Coverr 영상: 태그가 영어 배열이다. 세로 영상과 유료와 AI 영상은 뺀다
+async function findCoverrVideos(q, people) {
+  const r = await fetch(`https://api.coverr.co/videos?query=${encodeURIComponent(words(q).filter(t => !['a', 'an', 'the', 'korean', 'asian'].includes(t)).join(' '))}&page_size=40&urls=true`, { headers: { authorization: `Bearer ${COVERR}` } });
+  if (r.status === 429) throw new Error('Coverr 요청 한도 (429)');
+  if (!r.ok) throw new Error('Coverr ' + r.status);
+  return ((await r.json()).hits || []).filter(h => !skip('coverrv:' + h.id) && !h.is_vertical && !h.is_premium && !h.is_ai_generated && Number(h.duration) >= 4 && Number(h.duration) <= 60 && Number(h.max_width) >= 1280 && h.urls && h.urls.mp4)
+    .map(h => ({ ...h, tags: (h.tags || []).join(', ') }))
+    .filter(h => people ? (KOR.test(h.tags) && humanOk(h.tags.replace(/,/g, ' ') + ' ' + (h.title || ''), q)) : (relevantVideo(h, q, null) && !/\b(ai generated|animation|animated|cartoon|abstract|3d|green screen|chroma)\b/i.test(h.tags)));
 }
-async function searchPeopleVideos1(q, usePex) {
+// 한국인이 나오는 영상이 없으면 같은 장면을 아시아인으로 바꿔 다시 찾는다 (사용자 규칙)
+async function searchPeopleVideos(q, usePex, useCov) {
+  const r = await searchPeopleVideos1(q, usePex, useCov);
+  if (r.length || !/korean/i.test(q)) return r;
+  return searchPeopleVideos1(q.replace(/korean/gi, 'asian'), usePex, useCov);
+}
+async function searchPeopleVideos1(q, usePex, useCov) {
+  if (useCov) return findCoverrVideos(q, true);
   if (usePex) {
     const r = await fetch(`https://api.pexels.com/videos/search?query=${encodeURIComponent(q)}&per_page=40&orientation=landscape`, { headers: pexHeaders() });
     if (r.status === 429) throw new Error('Pexels 요청 한도 (429)');
@@ -262,7 +273,7 @@ for (let k = 0; k < COUNT; k++) {
   if (!ok) { console.log('관련 사진을 못 찾음', id); failed.img.add(id); if (!process.env.ONLY && ++imgTry < siteIds.length) k--; } // 못 찾으면 다른 사이트로 다시 시도한다
 }
 
-let vidTry = 0, noPex = false;
+let vidTry = 0, noPex = false, noCov = false;
 for (let k = 0; k < VIDEOS; k++) { // 움직이는 배너
   const id = pickSite('vid'); // 한 사이트가 평균보다 많이 쌓이면 건너뛴다 (맞는 영상을 잘 찾는 사이트만 계속 늘어나는 쏠림 방지)
   if (!id) { console.log('영상 배너는 사이트별 수가 고르게 되도록 이번에는 더 만들지 않음'); break; }
@@ -276,14 +287,15 @@ for (let k = 0; k < VIDEOS; k++) { // 움직이는 배너
     if (!kws.length) continue;
     let q = kws[Math.floor(t / cats.length) % kws.length];
     try {
-      const usePex = Boolean(PEXELS) && !noPex && Math.random() < 0.5; // 키가 있으면 절반은 Pexels 에서 찾는다 (한도에 걸리면 이번 실행에서는 더 쓰지 않는다)
+      const useCov = Boolean(COVERR) && !noCov && Math.random() < 0.4; // 키가 있으면 열에 넷은 Coverr 에서 찾는다
+      const usePex = !useCov && Boolean(PEXELS) && !noPex && Math.random() < 0.5; // 키가 있으면 절반은 Pexels 에서 찾는다 (한도에 걸리면 이번 실행에서는 더 쓰지 않는다)
       const peopleMode = PEOPLE_SITES.has(id) && cat !== '속옷' && Math.random() < 0.7; // 모든 사이트가 열에 일곱은 한국인이 나오는 영상으로 찾는다
       if (peopleMode) q = pick(PQE[id]);
-      const hits = peopleMode ? await searchPeopleVideos(q, usePex) : usePex ? (await findPexelsVideos(q)).filter(v => id !== 'bebepong' || /\b(baby|babies|infant|newborn|toddler)\b/.test(String(v.url))) : ((await searchVideos(q)).filter(h => !skip('pixabayv:' + h.id) && videoUrl(h) && relevantVideo(h, q, id) && !/\b(anime|illustration|painting|drawing|green screen|greenscreen|chroma|grinding|grinder|sparks|ai generated|animated|animation|cartoon|candle|candles|birthday|party|halloween|flame|fire|concept|abstract|3d|christmas|jesus|nativity|celebration|holiday)\b/i.test(String(h.tags))));
+      const hits = peopleMode ? await searchPeopleVideos(q, usePex, useCov) : useCov ? await findCoverrVideos(q, false) : usePex ? (await findPexelsVideos(q)).filter(v => id !== 'bebepong' || /\b(baby|babies|infant|newborn|toddler)\b/.test(String(v.url))) : ((await searchVideos(q)).filter(h => !skip('pixabayv:' + h.id) && videoUrl(h) && relevantVideo(h, q, id) && !/\b(anime|illustration|painting|drawing|green screen|greenscreen|chroma|grinding|grinder|sparks|ai generated|animated|animation|cartoon|candle|candles|birthday|party|halloween|flame|fire|concept|abstract|3d|christmas|jesus|nativity|celebration|holiday)\b/i.test(String(h.tags))));
       await sleep(700);
       if (!hits.length) continue;
       const hit = pick(hits.slice(0, 6));
-      const vurl = usePex ? pexVideoUrl(hit) : videoUrl(hit), vkey = (usePex ? 'pexelsv:' : 'pixabayv:') + hit.id;
+      const vurl = useCov ? hit.urls.mp4 : usePex ? pexVideoUrl(hit) : videoUrl(hit), vkey = (useCov ? 'coverrv:' : usePex ? 'pexelsv:' : 'pixabayv:') + hit.id;
       const src = join(dir, 'src.mp4');
       const vr = await fetch(vurl, { signal: AbortSignal.timeout(60000) });
       if (!vr.ok) throw new Error('동영상 내려받기 ' + vr.status);
@@ -298,11 +310,11 @@ for (let k = 0; k < VIDEOS; k++) { // 움직이는 배너
       const N = composeVideo(dir, src, await overlayPng(browser, site, cat, true, design), true, 'n');
       await kvPut(`live:vid:${bid}-w`, W.mp4); await kvPut(`live:vid:${bid}-n`, N.mp4);
       await kvPut(`live:img:${bid}-w`, W.still); await kvPut(`live:img:${bid}-n`, N.still);
-      const item = { id: bid, site: id, text: copyOf(site, cat, design).title, url: `${site.host}/c/${encodeURIComponent(cat)}`, src: vkey, q, ts: Date.now(), video: true, ...(usePex ? { pex: true } : {}), bytes: W.mp4.length + N.mp4.length + W.still.length + N.still.length };
+      const item = { id: bid, site: id, text: copyOf(site, cat, design).title, url: `${site.host}/c/${encodeURIComponent(cat)}`, src: vkey, q, ts: Date.now(), video: true, ...(usePex ? { pex: true } : {}), ...(useCov ? { cov: true } : {}), bytes: W.mp4.length + N.mp4.length + W.still.length + N.still.length };
       if (!dry) { index.push(item); fresh.push(item); usedLive.add(item.src); made++; bump(id, cat); }
       ok = true;
       console.log(dry ? 'DRY 영상' : '만듦 영상', bid, cat, design.layout, '|', q, '|', String(hit.tags).slice(0, 80), '|', Math.round(item.bytes / 1024) + 'KB');
-    } catch (e) { console.log('실패 영상', id, e.message); if (/Pexels.*429/.test(e.message)) { noPex = true; continue; } if (/429/.test(e.message)) break; } // Pexels 한도면 Pixabay 로 계속 찾는다
+    } catch (e) { console.log('실패 영상', id, e.message); if (/Pexels.*429/.test(e.message)) { noPex = true; continue; } if (/Coverr.*429/.test(e.message)) { noCov = true; continue; } if (/429/.test(e.message)) break; } // Pexels 한도면 Pixabay 로 계속 찾는다
   }
   rmSync(dir, { recursive: true, force: true });
   if (!ok) { console.log('관련 동영상을 못 찾음', id); failed.vid.add(id); if (!process.env.ONLY && ++vidTry < siteIds.length * 2) k--; } // 못 찾으면 다른 사이트로 다시 시도한다 (성공할 때까지 사이트 수의 두 배까지)
