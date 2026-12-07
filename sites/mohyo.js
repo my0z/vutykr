@@ -35,10 +35,11 @@ export default {
   ],
   "strict": true,
   "domains": [
-    "mohyo.zakgong.com",
-    
+    "mohh.kr",
+    "www.mohh.kr"
   ],
-  "host": "https://mohyo.zakgong.com",
+  "host": "https://mohh.kr",
+  "redirects": ["mohyo.zakgong.com", "mohh.co.kr", "www.mohh.co.kr"],
   "contact": "help@zakgong.com",
   "name": "모두의 효도",
   "mark": "🧓",
