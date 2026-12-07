@@ -153,15 +153,15 @@ export default {
         } catch (x) {}
         stat.push({ id, n, empty, thin, oldest: upd || oldest });
       }
-      // 다른 사이트 평균 상품 수의 80% 에 못 미치는 사이트는 그만큼 모자란 것으로 본다 (새 사이트가 평균까지 빨리 차오르게)
-      const avg = stat.length > 1 ? stat.reduce((a, x) => a + x.n, 0) / stat.length : 0, goal = Math.max(40, Math.round(avg * 0.8));
+      // 다른 사이트 평균 상품 수에 못 미치는 사이트는 그만큼 모자란 것으로 본다 (새 사이트가 평균까지 빨리 차오르게)
+      const avg = stat.length > 1 ? stat.reduce((a, x) => a + x.n, 0) / stat.length : 0, goal = Math.max(40, Math.round(avg)); // 새 사이트는 평균 100% 까지 우선으로 채운다
       for (const x of stat) need.push({ id: x.id, lack: x.empty * 100 + x.thin * 40 + Math.max(0, goal - x.n), oldest: x.oldest, rot: (ids.indexOf(x.id) - (hour % ids.length) + ids.length) % ids.length });
       need.sort((a, b) => (b.lack > 0) - (a.lack > 0) || b.lack - a.lack || a.oldest - b.oldest || a.rot - b.rot);
       const picks = need.slice(0, 2);
       ctx.waitUntil((async () => {
         for (const p of picks) {
           const site = SITES[p.id], senv = bind(env, site);
-          if (senv) await engineFor(site).refresh(senv, { perRun: picks.length > 1 ? 4 : 7 }).catch(e => console.error('refresh', p.id, e.message));
+          if (senv) await engineFor(site).refresh(senv, { perRun: p.lack > goal / 2 ? 6 : picks.length > 1 ? 4 : 7 }).catch(e => console.error('refresh', p.id, e.message));
         }
       })());
     }
