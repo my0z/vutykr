@@ -25,6 +25,9 @@
       if (t !== f) return `<img${c} src="${esc(t)}" fetchpriority="high" data-u="${esc(t)}" data-o="${u}" data-b="${cls ? 1 : ''}" decoding="async" referrerpolicy="no-referrer" alt="" onerror="__ie(this)">`;
       return `<img${c} src="${u}" fetchpriority="high" ${a}>`;
     }
+    // 목록 카드 이미지도 작은 크기 주소로 받는다 (원본이 화면보다 훨씬 커서 첫 화면 이미지와 대역폭을 다툰다 · 실패하면 원본)
+    const t = f.replace(/^https:\/\/image1\.coupangcdn\.com\/image\//, 'https://thumbnail1.coupangcdn.com/thumbnails/remote/320x320ex/image/');
+    if (t !== f) { const b = `data-u="${esc(t)}" data-o="${u}" data-b="${cls ? 1 : ''}" decoding="async" referrerpolicy="no-referrer" alt="" onerror="__ie(this)"`; return later ? `<img${c} data-later="${esc(t)}" ${b}>` : `<img${c} data-src="${esc(t)}" ${b}>`; }
     return later ? `<img${c} data-later="${u}" ${a}>` : `<img${c} data-src="${u}" ${a}>`;
   };
   // 이미지 로딩에 실패하면 두 번까지 다시 시도하고 그래도 안 되면 대체 표시
