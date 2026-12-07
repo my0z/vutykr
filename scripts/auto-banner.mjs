@@ -17,12 +17,10 @@ const ONLY = process.env.ONLY, SCHNELL = process.env.IMAGE_MODEL === 'schnell'; 
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const yymmdd = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(2, 10).replace(/-/g, '');
 
-// 한 장면을 영어 문장으로 만든다 (사람은 육아와 건강과 효도 사이트에서만 쓰고 속옷은 상품만 보여 준다)
+// 한 장면을 영어 문장으로 만든다 (사람은 육아 사이트에서만 쓰고 속옷은 상품만 보여 준다)
 async function scene(site, cat) {
   const cfg = site.cats[cat];
-  const people = site.id === 'bebepong' ? 'A baby may appear and must be fully clothed and wholesome.'
-    : ['mogun', 'mohyo'].includes(site.id) ? 'Show one or two Korean adults such as a Korean senior couple or a Korean middle aged person naturally using or holding the products in a warm home setting. Everyone is fully clothed and the mood is wholesome. No medical equipment on the body.' // 건강과 효도 사이트는 한국인이 나와야 한다
-    : 'Do not include any people.';
+  const people = site.id === 'bebepong' ? 'A baby may appear and must be fully clothed and wholesome.' : 'Do not include any people.';
   const r = await ai('@cf/meta/llama-3.1-8b-instruct', { json: { max_tokens: 90, messages: [
     { role: 'system', content: 'You write one short English sentence describing a realistic lifestyle photograph for a shopping banner. Output only the sentence. No text or logos in the picture.' },
     { role: 'user', content: `Site: ${site.tagline}. Category: ${cat}. Example items: ${cfg.kw.slice(0, 3).join(' ')}. Translate the Korean words into the matching real products and describe a bright attractive scene showing them. ${people} Never describe underwear being worn.` }
