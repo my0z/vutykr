@@ -134,6 +134,14 @@ const PQE = {
 };
 const PEOPLE_SITES = new Set(Object.keys(PQE));
 const KOR = /\b(korea|korean|asian|asia)\b/i;
+// 사람이 실제로 나오는 영상만 쓴다: 태그에 사람 낱말이 있고 풍경과 AI 영상 낱말은 없어야 하며 검색어의 장면 낱말(예 woman 이나 senior)이 태그나 설명에 있어야 한다
+const HUMAN = /\b(man|men|woman|women|girl|boy|couple|family|people|person|senior|seniors|elderly|grandmother|grandfather|grandparents|mother|father|parents|child|children|kids|kid|worker|mechanic|driver|angler|fisherman|carpenter|girlfriend|boyfriend|lady|gentleman)\b/i;
+const NOSCENE = /\b(aerial|drone|landscape|cityscape|skyline|timelapse|time lapse|village|temple|palace|lighthouse|ai generated|ai|animation|animated|illustration|cartoon|3d|render|background|abstract|nature|mountain|sunset|sunrise)\b/i;
+const SYN = { woman: 'woman|women|girl|lady|female', man: 'man|men|male|gentleman', senior: 'senior|elderly|old|grandmother|grandfather|grandparents|couple', elderly: 'senior|elderly|old|grandmother|grandfather|grandparents|couple', grandmother: 'grandmother|grandma|elderly|senior|old woman', grandfather: 'grandfather|grandpa|elderly|senior|old man', couple: 'couple|man|woman', family: 'family|parents|mother|father|children|kids', parents: 'parents|mother|father|family', children: 'children|kids|child|boy|girl', kids: 'children|kids|child|boy|girl', mother: 'mother|mom|woman', father: 'father|dad|man', worker: 'worker|man|workman|carpenter|mechanic', angler: 'angler|fisherman|man|fishing', fisherman: 'fisherman|angler|man|fishing' };
+const humanOk = (text, q) => {
+  const subj = words(q).filter(t => !['korean', 'asian', 'a', 'an', 'the', 'and', 'with', 'in', 'at', 'on'].includes(t)).find(t => SYN[t]);
+  return HUMAN.test(text) && !NOSCENE.test(text) && (!subj || new RegExp('\\b(' + SYN[subj] + ')\\b', 'i').test(text));
+};
 // 한국인이 나오는 영상이 없으면 같은 장면을 아시아인으로 바꿔 다시 찾는다 (사용자 규칙)
 async function searchPeopleVideos(q, usePex) {
   const r = await searchPeopleVideos1(q, usePex);
@@ -145,9 +153,9 @@ async function searchPeopleVideos1(q, usePex) {
     const r = await fetch(`https://api.pexels.com/videos/search?query=${encodeURIComponent(q)}&per_page=40&orientation=landscape`, { headers: pexHeaders() });
     if (r.status === 429) throw new Error('Pexels 요청 한도 (429)');
     if (!r.ok) throw new Error('Pexels 동영상 ' + r.status);
-    return ((await r.json()).videos || []).filter(v => !skip('pexelsv:' + v.id) && Number(v.duration) >= 4 && Number(v.duration) <= 60 && pexVideoUrl(v) && KOR.test(String(v.url || '').replace(/^.*\/video\//, '').replace(/[-\/\d]+/g, ' ')) && !BAD.test(String(v.url || '')));
+    return ((await r.json()).videos || []).filter(v => !skip('pexelsv:' + v.id) && Number(v.duration) >= 4 && Number(v.duration) <= 60 && pexVideoUrl(v) && KOR.test(String(v.url || '').replace(/^.*\/video\//, '').replace(/[-\/\d]+/g, ' ')) && humanOk(String(v.url || '').replace(/^.*\/video\//, '').replace(/[-\/\d]+/g, ' '), q) && !BAD.test(String(v.url || '')));
   }
-  return (await searchVideos(q)).filter(h => !skip('pixabayv:' + h.id) && videoUrl(h) && KOR.test(String(h.tags || '')) && !BAD.test(String(h.tags || '')));
+  return (await searchVideos(q)).filter(h => !skip('pixabayv:' + h.id) && videoUrl(h) && KOR.test(String(h.tags || '')) && humanOk(String(h.tags || '').replace(/,/g, ' '), q) && !BAD.test(String(h.tags || '')));
 }
 const VLAYOUTS = ['full', 'fullr', 'glass']; // 동영상이 배너 전체 배경이 되는 배치만 쓴다
 // 동영상은 이미지보다 태그가 느슨해서 영어 상품 이름의 낱말을 모두(짧은 낱말 포함) 앞쪽 세 태그 안에서 찾는다

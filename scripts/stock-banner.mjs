@@ -56,7 +56,9 @@ const PEOPLE_SITES = new Set(Object.keys(PQ));
 const KOR = /한국|korea|아시아|asian/i;
 function relevantPeople(hit, q) {
   const tags = String(hit.tags || '').replace(/\s/g, '');
-  return KOR.test(tags) && q.split(/\s+/).filter(t => t.length >= 2 && !/^한국/.test(t)).some(t => tags.includes(t));
+  const HUM = /사람|여성|여자|남성|남자|노인|할머니|할아버지|어르신|부부|가족|어린이|아이|소녀|소년|엄마|아빠|어부|작업자|운전자|woman|women|man|men|girl|boy|senior|elderly|family|child|people|person|couple/i;
+  const NOSC = /항공|드론|풍경|도시 풍경|스카이라인|사원|궁전|등대|마을|일몰|일출|산|aerial|drone|landscape|cityscape|skyline|temple|palace|lighthouse|village|sunset/i;
+  return KOR.test(tags) && HUM.test(tags) && !NOSC.test(tags) && q.split(/\s+/).filter(t => t.length >= 2 && !/^한국|^아시아/.test(t)).some(t => tags.includes(t));
 }
 // 검색어 낱말이 태그에 들어 있고 사람 태그가 없는 사진만 고른다
 function relevant(hit, q) {
