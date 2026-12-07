@@ -15,7 +15,7 @@ on:
         description: 'ov 또는 video 를 적으면 목록에 올리지 않고 시험한다 (ov 는 Openverse 만 사용)'
         default: ''
       videos:
-        description: '움직이는 배너 장수 (비우면 3)'
+        description: '움직이는 배너 장수 (비우면 6)'
         default: ''
       rebuild:
         description: '예전 영상 배너를 새 높이로 다시 만들 개수 (예 25)'
@@ -69,6 +69,6 @@ jobs:
           ONLY: ${{ inputs.only }}
           FORCE_OV: ${{ inputs.probe == 'ov' && '1' || '' }}
           DRY: ${{ inputs.probe != '' && '1' || '' }}
-          VIDEOS: ${{ inputs.videos || '4' }}
+          VIDEOS: ${{ inputs.videos || '6' }}
           REBUILD: ${{ inputs.rebuild }}
         run: node scripts/live-banner.mjs
