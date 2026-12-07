@@ -51,6 +51,8 @@
   const post = (u, b) => api(u, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) });
   const ago = ts => { const s = (Date.now() - ts) / 1000; if (s < 60) return '방금 전'; if (s < 3600) return Math.floor(s / 60) + '분 전'; if (s < 86400) return Math.floor(s / 3600) + '시간 전'; if (s < 604800) return Math.floor(s / 86400) + '일 전'; const d = new Date(ts); return `${d.getMonth() + 1}/${d.getDate()}`; };
   const ls = { get: k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
+  const favs = () => { try { const v = JSON.parse(ls.get('fav') || '[]'); return Array.isArray(v) ? v.map(String) : []; } catch (e) { return []; } };
+  const isFav = id => favs().includes(String(id));
 
 
   const ICONS = SITE.icons;
@@ -65,7 +67,7 @@
   const link = (p, extra) => SITE.plain ? `role="img" style="cursor:default"${extra || ''}` : `href="${esc(p.url)}" target="_blank" rel="sponsored noopener nofollow"${extra || ''}`;
 
   function nav(cur) {
-    const items = [['home', '홈', '/'], ['all', '🛍 전체상품', '/all'], ...CATS.map(c => [c, c, '/c/' + encodeURIComponent(c)]), ['talk', '💬 수다방', '#/talk']];
+    const items = [['home', '홈', '/'], ['all', '🛍 전체상품', '/all'], ...CATS.map(c => [c, c, '/c/' + encodeURIComponent(c)]), ['fav', '♥ 즐겨찾기', '#/fav'], ['talk', '💬 수다방', '#/talk']];
     $('boards').innerHTML = items.map(([k, v, h]) => `<a href="${h}" class="${k === cur ? 'on' : ''}">${v}</a>`).join('');
     $('drop').innerHTML = `<div class="in">${items.slice(1).map(([k, v, h]) => `<a href="${h}">${v}</a>`).join('')}</div>`;
     $('drop').classList.remove('open');
@@ -73,7 +75,7 @@
 
   const ranked = () => products.products.map((p, i) => ({ ...p, rank: i + 1 })).sort((a, b) => (clicks[b.id] || 0) - (clicks[a.id] || 0) || a.rank - b.rank);
   const card = (p, i, o = {}) => `<a class="pc${i < 8 ? ' a' : ''}" ${ilink(p)}${i < 8 ? ` style="animation-delay:${i * 30}ms"` : ''}>
-    <div class="pi">${img(p)}${o.rank ? `<span class="rkb ${i + (o.off || 0) < 3 ? 'top' : ''}">${i + 1 + (o.off || 0)}</span>` : ''}</div>
+    <div class="pi">${img(p)}<button type="button" class="fv${isFav(p.id) ? ' on' : ''}" data-fv="${esc(p.id)}" aria-pressed="${isFav(p.id)}" aria-label="즐겨찾기">${isFav(p.id) ? '♥' : '♡'}</button>${o.rank ? `<span class="rkb ${i + (o.off || 0) < 3 ? 'top' : ''}">${i + 1 + (o.off || 0)}</span>` : ''}</div>
     <div class="cn">${esc(p.category)}</div><h3>${esc(p.name)}</h3><div class="pp">${won(p.price)}</div><div class="bt"><span>상품보기</span></div></a>`;
 
   const PROMO2 = SITE.noBanner ? '' : '<div class="promo2" id="promo2" role="complementary" aria-label="제휴 사이트 소개"></div>';
@@ -255,6 +257,26 @@
     };
   }
 
+  function favView() {
+    narrow(false);
+    nav('fav');
+    setTitle('즐겨찾기 | ' + SN);
+    const ids = favs(), byId = new Map(products.products.map((p, i) => [String(p.id), { ...p, rank: i + 1 }]));
+    const l = ids.map(id => byId.get(id)).filter(Boolean);
+    view.innerHTML = `<div class="ph"><h1>♥ 즐겨찾기</h1><span class="hint">${l.length}개 상품 · 이 기기에만 저장돼요</span></div><div class="pg" id="pg">${l.map((p, i) => card(p, i)).join('') || '<p class="empty">상품 사진의 ♡ 를 누르면 여기에 모여요</p>'}</div>`;
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('[data-fv]');
+    if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    const id = String(b.dataset.fv), l = favs(), k = l.indexOf(id);
+    if (k >= 0) l.splice(k, 1); else l.unshift(id);
+    ls.set('fav', JSON.stringify(l.slice(0, 300)));
+    const on = k < 0;
+    document.querySelectorAll('[data-fv]').forEach(x => { if (x.dataset.fv === id) { x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); x.textContent = on ? '♥' : '♡'; } });
+    if (location.hash === '#/fav' && !on) favView();
+  }, true);
+
   function route() {
     clearInterval(timer);
     let h = location.hash.replace(/^#/, '');
@@ -270,6 +292,7 @@
     if ((m = h.match(/^\/p\/(\d+)/))) { narrow(true); show(m[1]); }
     else if ((m = h.match(/^\/b\/(\w+)/))) { narrow(true); feed(m[1]); }
     else if (h === '/write') { narrow(true); write(); }
+    else if (h === '/fav') favView();
     else if (h === '/talk') { narrow(true); feed(''); }
     else if ((m = h.match(/^\/c\/(.+)/))) catalog(decodeURIComponent(m[1]));
     else if ((m = h.match(/^\/s\/(.+)/))) catalog('', decodeURIComponent(m[1]));
