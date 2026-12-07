@@ -17,7 +17,7 @@
 - 거짓 급박함 후기 사칭 건강 효능 표현 금지. 배너는 지우지 않는다(사이트별로 끄는 건 가능).
 - `wrangler deploy` 를 직접 하지 않는다. main 에 푸시하면 GitHub Actions 가 배포한다.
 - Firecrawl 은 크레딧이 적어 되도록 안 쓴다. SNS 계정은 쓰지 않는다.
-- 사람이 나오는 사진을 만들거나 찾을 때는 한국인을 중점으로 한다(scripts/korean.mjs 의 korean 과 koreanQ 를 쓴다). 지금 스톡 배너는 사람 사진을 아예 뺀다.
+- 사람이 나오는 사진과 영상을 찾을 때는 한국인을 중점으로 한다(배너는 AI 생성이 아니라 Pixabay 와 Pexels 에서 가져온다). 모든 사이트가 열에 일곱은 한국인 검색어로 찾는다(scripts/stock-banner.mjs 의 PQ 와 scripts/live-banner.mjs 의 PQE). scripts/korean.mjs 는 AI 프롬프트용이다.
 - 쿠팡 링크가 있는 페이지에는 파트너스 광고 문구가 반드시 있어야 한다.
 
 ## 저장소
