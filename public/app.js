@@ -110,14 +110,14 @@
     const slides = top3.map((p, i) => `<a class="slide s${i % 4}" ${ilink(p)}><div class="bg">${img(p, i === 0, 'main', i > 0)}</div><div class="tx"><small>${SITE.empty} 오늘의 추천</small><h2>${esc(p.name)}</h2><div class="pr">${won(p.price)}</div><span class="go">상품보기 →</span></div></a>`).join('');
     const cats = CATS.map(c => ({ c, l: take(r.filter(p => p.category === c), 5) })).filter(x => x.l.length);
     view.innerHTML = `
-      <section class="hero"><div class="car" id="car">${slides || `<div class="slide s0 on"><div class="tx"><small>${esc(SITE.heroEmpty.small)}</small><h2>${esc(SITE.heroEmpty.text)}</h2></div></div>`}<button class="cb l" aria-label="이전">‹</button><button class="cb r" aria-label="다음">›</button><div class="dots" id="dots"></div></div><div class="tiles">${SITE.tiles.map(t => `<a class="tile ${t.cls}" href="${esc(encodeURI(t.href))}"><b>${esc(t.title)}</b><span>${esc(t.sub)}</span></a>`).join('')}</div></section>
+      <section class="hero"><div class="car" id="car">${slides || `<div class="slide s0 on"><div class="tx"><small>${esc(SITE.heroEmpty.small)}</small><h2>${esc(SITE.heroEmpty.text)}</h2></div></div>`}<button class="cb l" aria-label="이전">‹</button><button class="cb r" aria-label="다음">›</button><div class="dots" id="dots"></div></div><div class="tiles">${SITE.tiles.map(t => `<a class="tile ${t.cls}" href="${esc(encodeURI(t.href))}"><b>${esc(t.title)}</b><span>${esc(t.sub)}</span></a>`).join('')}</div></section>`;
+    const restHtml = `
       <section class="icons">${[['전체', '🛍', '/all'], ...CATS.map(c => [c, ICONS[c], '/c/' + encodeURIComponent(c)]), ['수다방', '💬', '#/talk']].map(([n, e, h]) => `<a href="${h}"><i>${e}</i>${n}</a>`).join('')}</section>
       ${(SITE.types || []).length ? `<section class="sec"><div class="sh"><h2>♨️ 온수기 <em>종류</em></h2></div><div class="types">${SITE.types.map(t => `<a href="${t.href}"><img src="${t.img}" alt="${esc(t.name)} 온수기 그림" loading="lazy" width="320" height="220"><b>${esc(t.name)}</b><small>${esc(t.text)}</small></a>`).join('')}</div><p class="hint">직접 그린 그림입니다</p></section>` : ''}
       <section class="sec"><div class="sh"><h2>🔥 실시간 <em>BEST 랭킹</em></h2><a href="/all">전체보기 ›</a></div><div class="railw"><button class="rb l" aria-label="이전">‹</button><div class="rail" id="rail">${railP.map((p, i) => card(p, i, { rank: 1 })).join('') || '<p class="empty">상품을 준비 중이에요</p>'}</div><button class="rb r" aria-label="다음">›</button></div></section>
       ${(() => { const h = r.filter(p => p.price >= 100000).slice(0, 8); return h.length >= 4 ? `<section class="sec"><div class="sh"><h2>💎 10만원 이상 <em>프리미엄 인기템</em></h2><a href="/all">전체보기 ›</a></div><div class="pg">${h.map((p, i) => card(p, i)).join('')}</div></section>` : ''; })()}
       ${cats.map((x, ci) => `${ci === Math.ceil(cats.length / 2) ? PROMO2 : ''}<section class="sec"><div class="sh"><h2>${ICONS[x.c]} ${esc(x.c)} <em>BEST</em></h2><a href="/c/${encodeURIComponent(x.c)}">더보기 ›</a></div><div class="pg">${x.l.map((p, i) => card(p, i)).join('')}</div></section>`).join('')}${cats.length < 2 ? PROMO2 : ''}
       <section class="band"><div class="sh"><h2>💬 수다방 <em>새 글</em></h2><a href="#/talk">더보기 ›</a></div><div class="posts" id="posts"><p class="hint">불러오는 중</p></div><a class="btn main" style="margin-top:14px" href="#/write">✏️ 글쓰기</a></section>${faqHtml()}`;
-    if (window.promoShow) window.promoShow($('promo2')); // 페이지 중앙 배너
     // 캐러셀
     const car = $('car'), sl = [...car.querySelectorAll('.slide')];
     let cur = 0;
@@ -138,6 +138,11 @@
     car.addEventListener('dragstart', e => e.preventDefault());
     // 메인 배너는 5초마다 자동으로 넘어간다 (모션 줄이기 설정이어도 멈추지 않는다 — 1번 상품에서 멈춰 보이던 문제 수정) — 작업: 2026-11-17 18:16
     if (sl.length > 1) timer = setInterval(() => go(cur + 1), 5000);
+    // 히어로를 먼저 그린 뒤 나머지 구역을 다음 틱에 붙인다 (LCP 렌더 지연 단축)
+    const rest = () => {
+    if (!car.isConnected) return;
+    view.insertAdjacentHTML('beforeend', restHtml);
+    if (window.promoShow) window.promoShow($('promo2')); // 페이지 중앙 배너
     // 화면 밖 구역은 그리기를 건너뛰지만 화면 가까이(1200px) 오면 미리 그려서 이미지가 늦게 뜨지 않게 한다
     if (io) {
       const so = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.style.contentVisibility = 'visible'; so.unobserve(e.target); } }), { rootMargin: '1200px 0px' });
@@ -155,6 +160,8 @@
     rail.addEventListener('dragstart', e => e.preventDefault());
     const loadPosts = () => api('/api/posts?sort=new').then(d => { $('posts').innerHTML = d.posts.slice(0, 3).map(p => `<a class="pt" href="#/p/${p.id}"><span class="bd ${p.board}">${NAME[p.board] || ''}</span><h4>${esc(p.title)}</h4><p>${esc(p.ex)}</p></a>`).join('') || '<p class="hint">아직 글이 없어요</p>'; }).catch(() => {});
     if (io) { const po = new IntersectionObserver(es => { if (es[0].isIntersecting) { po.disconnect(); loadPosts(); } }, { rootMargin: '300px' }); po.observe($('posts')); } else loadPosts();
+    };
+    setTimeout(rest, 0);
   }
 
   // 카테고리 / 전체 / 검색 결과 목록 (클릭 수는 실제 집계)
