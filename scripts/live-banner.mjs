@@ -119,12 +119,20 @@ async function download(url) {
 }
 
 // ---------- 움직이는 배너: Pixabay 동영상 (표기 의무 없음) 위에 글자 덮개를 얹어 짧은 mp4 로 만든다 ----------
-// 건강과 효도 사이트는 사람이 나와야 한다 — 사용자 규칙: 사람은 한국인 중심으로 찾는다 (설명이나 태그에 korean 또는 asian 이 있는 영상만 쓴다)
-const PEOPLE_SITES = new Set(['mogun', 'mohyo']);
+// 모든 사이트는 한국인이 나오는 영상도 섞는다 — 사용자 규칙: 사람은 한국인 중심으로 찾는다 (설명이나 태그에 korean 또는 asian 이 있는 영상만 쓴다)
 const PQE = {
   mogun: ['korean woman exercising', 'korean senior couple walking', 'korean family healthy meal', 'korean woman yoga', 'korean elderly man park walk', 'asian woman healthy food', 'korean man jogging'],
   mohyo: ['korean senior couple', 'korean grandmother smiling', 'korean elderly man', 'korean parents and daughter', 'korean grandfather and grandson', 'asian senior couple home', 'korean elderly woman massage'],
+  vuty: ['korean woman skincare', 'korean woman makeup', 'korean woman fashion walking', 'korean woman applying sunscreen', 'asian woman hair care'],
+  bodcar: ['korean man driving car', 'korean woman driving', 'korean man car wash', 'korean couple road trip', 'asian man car maintenance'],
+  seareal: ['korean man fishing', 'korean family beach', 'korean couple fishing sea', 'asian fisherman boat', 'korean woman seafood market'],
+  zakgong: ['korean man power tools', 'korean worker workshop', 'korean man woodworking', 'korean man repairing', 'asian carpenter workshop'],
+  pemily: ['korean woman walking dog', 'korean girl with cat', 'korean family with puppy', 'asian woman feeding cat', 'korean man dog park'],
+  bebepong: ['korean mother baby', 'korean father baby', 'asian baby playing', 'korean family newborn'],
+  noridong: ['korean children playing blocks', 'korean kids board game', 'korean boy toy car', 'asian girl playing toys', 'korean family play together'],
+  moban: ['korean family dinner', 'korean woman cooking', 'korean woman kimchi', 'korean mother side dishes', 'asian family meal table'],
 };
+const PEOPLE_SITES = new Set(Object.keys(PQE));
 const KOR = /\b(korea|korean|asian|asia)\b/i;
 async function searchPeopleVideos(q, usePex) {
   if (usePex) {
@@ -255,7 +263,7 @@ for (let k = 0; k < VIDEOS; k++) { // 움직이는 배너
     let q = kws[Math.floor(t / cats.length) % kws.length];
     try {
       const usePex = Boolean(PEXELS) && Math.random() < 0.5; // 키가 있으면 절반은 Pexels 에서 찾는다
-      const peopleMode = PEOPLE_SITES.has(id) && Math.random() < 0.7; // 건강과 효도는 열에 일곱은 한국인이 나오는 영상으로 찾는다
+      const peopleMode = PEOPLE_SITES.has(id) && cat !== '속옷' && Math.random() < 0.7; // 모든 사이트가 열에 일곱은 한국인이 나오는 영상으로 찾는다
       if (peopleMode) q = pick(PQE[id]);
       const hits = peopleMode ? await searchPeopleVideos(q, usePex) : usePex ? (await findPexelsVideos(q)).filter(v => id !== 'bebepong' || /\b(baby|babies|infant|newborn|toddler)\b/.test(String(v.url))) : ((await searchVideos(q)).filter(h => !skip('pixabayv:' + h.id) && videoUrl(h) && relevantVideo(h, q, id) && !/\b(anime|illustration|painting|drawing|green screen|greenscreen|chroma|grinding|grinder|sparks|ai generated|animated|animation|cartoon|candle|candles|birthday|party|halloween|flame|fire|concept|abstract|3d|christmas|jesus|nativity|celebration|holiday)\b/i.test(String(h.tags))));
       await sleep(700);

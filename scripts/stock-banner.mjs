@@ -44,9 +44,15 @@ async function search(q) {
   return (await r.json()).hits || [];
 }
 
-// 건강과 효도 사이트는 사람이 나와야 한다 — 사용자 규칙: 사람은 한국인 중심으로 찾는다 (태그에 한국이나 아시아가 있는 사진만 쓴다)
-const PEOPLE_SITES = new Set(['mogun', 'mohyo']);
-const PQ = { mogun: ['한국 운동', '한국 요리', '한국 건강', '한국 중년', '한국 식사'], mohyo: ['한국 노인', '한국 할머니', '한국 할아버지', '한국 노부부', '한국 시니어'] };
+// 모든 사이트는 한국인이 나오는 사진도 섞는다 — 사용자 규칙: 사람은 한국인 중심으로 찾는다 (태그에 한국이나 아시아가 있는 사진만 쓴다)
+const PQ = {
+  mogun: ['한국 운동', '한국 요리', '한국 건강', '한국 중년', '한국 식사'], mohyo: ['한국 노인', '한국 할머니', '한국 할아버지', '한국 노부부', '한국 시니어'],
+  vuty: ['한국 여성', '한국 여자 얼굴', '한국 패션', '한국 화장'], bodcar: ['한국 운전', '한국 남자 자동차', '한국 세차', '한국 드라이브'],
+  seareal: ['한국 낚시', '한국 바다', '한국 해변', '한국 어부'], zakgong: ['한국 작업', '한국 목공', '한국 공구', '한국 수리'],
+  pemily: ['한국 강아지', '한국 고양이', '한국 반려견', '한국 산책'], noridong: ['한국 어린이', '한국 놀이', '한국 장난감', '한국 가족'],
+  moban: ['한국 요리', '한국 음식', '한국 식사', '한국 김치'],
+};
+const PEOPLE_SITES = new Set(Object.keys(PQ));
 const KOR = /한국|korea|아시아|asian/i;
 function relevantPeople(hit, q) {
   const tags = String(hit.tags || '').replace(/\s/g, '');
@@ -97,7 +103,7 @@ for (const id of siteIds) {
     const cat = cats[tries % cats.length];
     const kws = (QMAP[cat] || site.cats[cat].kw).filter(k => !AMBIG.has(k));
     let q = kws[Math.floor(tries / cats.length) % kws.length]; // 같은 카테고리를 다시 만나면 다른 대표 낱말로 찾는다
-    const peopleMode = PEOPLE_SITES.has(id) && Math.random() < 0.7; // 건강과 효도는 열에 일곱은 한국인이 나오는 사진으로 찾는다
+    const peopleMode = PEOPLE_SITES.has(id) && cat !== '속옷' && Math.random() < 0.7; // 모든 사이트가 열에 일곱은 한국인이 나오는 사진으로 찾는다
     if (peopleMode) q = pick(PQ[id]);
     tries++;
     try {
