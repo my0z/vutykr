@@ -1,6 +1,7 @@
 // 매일 사이트마다 새 배너를 한두 개씩 만든다 (Cloudflare Workers AI 무료 한도 안에서)
 // 필요: 환경변수 CLOUDFLARE_API_TOKEN 과 CLOUDFLARE_ACCOUNT_ID, 그리고 playwright (npm i --no-save playwright)
 import { readFileSync, writeFileSync, rmSync, existsSync } from 'node:fs';
+import { korean } from './korean.mjs';
 import { chromium } from 'playwright';
 import { SITES } from '../sites/index.js';
 import { EN } from './product-en.mjs';
@@ -51,7 +52,7 @@ async function schnellImage(en) {
 
 async function image(text, subj = 'right') {
   const place = { right: 'with the subject on the right side and empty space on the left', left: 'with the subject on the far left side and empty space on the right', center: 'with the subject centered and empty space on both the left and right sides' }[subj];
-  const f = new FormData(); f.append('prompt', `Photorealistic candid photo. ${text} Natural soft light shallow depth of field wide composition ${place}.`); f.append('width', '1344'); f.append('height', '768');
+  const f = new FormData(); f.append('prompt', `Photorealistic candid photo. ${korean(text)} Natural soft light shallow depth of field wide composition ${place}.`); f.append('width', '1344'); f.append('height', '768');
   const r = await ai('@cf/black-forest-labs/flux-2-klein-9b', { form: f });
   if ((r.headers.get('content-type') || '').startsWith('image/')) return Buffer.from(await r.arrayBuffer());
   const j = await r.json();
