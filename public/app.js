@@ -21,7 +21,7 @@
     const c = cls ? ` class="${cls}"` : '';
     const a = `data-u="${u}"${f !== o ? ` data-o="${esc(o)}"` : ''} data-b="${cls ? 1 : ''}" decoding="async" referrerpolicy="no-referrer" alt="" onerror="__ie(this)"`;
     if (eager) { // 첫 화면 큰 이미지만 쿠팡이 쓰는 작은 크기 주소로 받는다 (실패하면 원본으로 바로 바꾼다)
-      const t = f.replace(/^https:\/\/image1\.coupangcdn\.com\/image\//, 'https://thumbnail1.coupangcdn.com/thumbnails/remote/600x600ex/image/');
+      const t = f.replace(/^https:\/\/image1\.coupangcdn\.com\/image\//, 'https://thumbnail1.coupangcdn.com/thumbnails/remote/500x500ex/image/');
       if (t !== f) return `<img${c} src="${esc(t)}" fetchpriority="high" data-u="${esc(t)}" data-o="${u}" data-b="${cls ? 1 : ''}" decoding="async" referrerpolicy="no-referrer" alt="" onerror="__ie(this)">`;
       return `<img${c} src="${u}" fetchpriority="high" ${a}>`;
     }
