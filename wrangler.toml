@@ -37,10 +37,6 @@ routes = [
   { pattern = "www.moban.kr", custom_domain = true },
   { pattern = "moban.co.kr", custom_domain = true },
   { pattern = "www.moban.co.kr", custom_domain = true },
-  { pattern = "mogun.kr", custom_domain = true },
-  { pattern = "www.mogun.kr", custom_domain = true },
-  { pattern = "mohh.kr", custom_domain = true },
-  { pattern = "www.mohh.kr", custom_domain = true },
   { pattern = "mogun.zakgong.com", custom_domain = true },
   { pattern = "mohyo.zakgong.com", custom_domain = true },
 ]

@@ -11,7 +11,7 @@ jobs:
       - name: 사이트 8곳 응답 확인 (하나라도 200 이 아니면 실패해 메일이 간다)
         run: |
           bad=0
-          for u in vuty.kr bodcar.com seareal.kr zakgong.com pemily.kr bbping.kr noridong.com moban.kr mogun.kr mohh.kr usb.kr; do
+          for u in vuty.kr bodcar.com seareal.kr zakgong.com pemily.kr bbping.kr noridong.com moban.kr mogun.zakgong.com mohyo.zakgong.com usb.kr; do
             c=$(curl -s -m 20 -o /dev/null -w "%{http_code}" -A "Mozilla/5.0 Chrome/120" "https://$u/")
             [ "$c" = 200 ] || { c=$(curl -s -m 20 -o /dev/null -w "%{http_code}" -A "Mozilla/5.0 Chrome/120" "https://$u/"); }
             echo "$u $c"; [ "$c" = 200 ] || { echo "::error::$u 응답 $c"; bad=1; }

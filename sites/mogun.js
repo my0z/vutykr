@@ -35,11 +35,10 @@ export default {
   ],
   "strict": true,
   "domains": [
-    "mogun.kr",
-    "www.mogun.kr"
+    "mogun.zakgong.com",
+    
   ],
-  "host": "https://mogun.kr",
-  "redirects": ["mogun.zakgong.com"],
+  "host": "https://mogun.zakgong.com",
   "contact": "help@zakgong.com",
   "name": "모두의 건강",
   "mark": "💪",
