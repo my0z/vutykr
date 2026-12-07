@@ -20,7 +20,7 @@ const day = new Date(Date.now() + 9 * 3600e3).toISOString().slice(2, 10).replace
 const LAYOUTS = ['split', 'full', 'light', 'slant', 'glass', 'circle'];
 // 뜻이 여러 가지라 엉뚱한 사진이 나오는 낱말은 쓰지 않고 이 검색어로 바꾼다 (카테고리 이름 기준)
 const QMAP = {
-  // 건강식품과 시니어 사이트: 제품 이름은 사진이 적으니 가까운 사물 낱말로 찾는다
+  // 건강식품과 시니어 사이트(제품 사진용): 제품 이름은 사진이 적으니 가까운 사물 낱말로 찾는다
   종합비타민: ['비타민', '영양제', '오렌지'], 유산균: ['요거트', '프로바이오틱스', '유산균'], 오메가3: ['오메가3', '연어', '피쉬오일'], 루테인눈건강: ['눈', '안경', '블루베리'],
   홍삼인삼: ['홍삼', '인삼', '인삼차'], 콜라겐: ['콜라겐', '화장품', '스킨케어'], 관절뼈: ['칼슘', '우유', '영양제'], 다이어트보조: ['샐러드', '단백질', '체중계'],
   안마기: ['마사지', '안마', '마사지기'], 보행안전: ['지팡이', '보행기', '휠체어'], 혈압혈당: ['혈압계', '체온계', '청진기'], 돋보기시력: ['돋보기', '안경', '독서'],
@@ -44,6 +44,14 @@ async function search(q) {
   return (await r.json()).hits || [];
 }
 
+// 건강과 효도 사이트는 사람이 나와야 한다 — 사용자 규칙: 사람은 한국인 중심으로 찾는다 (태그에 한국이나 아시아가 있는 사진만 쓴다)
+const PEOPLE_SITES = new Set(['mogun', 'mohyo']);
+const PQ = { mogun: ['한국 운동', '한국 요리', '한국 건강', '한국 중년', '한국 식사'], mohyo: ['한국 노인', '한국 할머니', '한국 할아버지', '한국 노부부', '한국 시니어'] };
+const KOR = /한국|korea|아시아|asian/i;
+function relevantPeople(hit, q) {
+  const tags = String(hit.tags || '').replace(/\s/g, '');
+  return KOR.test(tags) && q.split(/\s+/).filter(t => t.length >= 2 && !/^한국/.test(t)).some(t => tags.includes(t));
+}
 // 검색어 낱말이 태그에 들어 있고 사람 태그가 없는 사진만 고른다
 function relevant(hit, q) {
   const tags = String(hit.tags || '').replace(/\s/g, '');
@@ -88,10 +96,12 @@ for (const id of siteIds) {
   while (got < per && tries < cats.length * 5 && !stop) {
     const cat = cats[tries % cats.length];
     const kws = (QMAP[cat] || site.cats[cat].kw).filter(k => !AMBIG.has(k));
-    const q = kws[Math.floor(tries / cats.length) % kws.length]; // 같은 카테고리를 다시 만나면 다른 대표 낱말로 찾는다
+    let q = kws[Math.floor(tries / cats.length) % kws.length]; // 같은 카테고리를 다시 만나면 다른 대표 낱말로 찾는다
+    const peopleMode = PEOPLE_SITES.has(id) && Math.random() < 0.7; // 건강과 효도는 열에 일곱은 한국인이 나오는 사진으로 찾는다
+    if (peopleMode) q = pick(PQ[id]);
     tries++;
     try {
-      const hits = (await search(q)).filter(h => !usedPhotos.has(h.id) && relevant(h, q));
+      const hits = (await search(q)).filter(h => !usedPhotos.has(h.id) && (peopleMode ? relevantPeople(h, q) : relevant(h, q)));
       await sleep(700);
       if (!hits.length) { console.log('관련 사진 없음', id, cat, q); continue; }
       const hit = pick(hits.slice(0, 8));
