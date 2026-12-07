@@ -124,7 +124,7 @@ const PQE = {
   mogun: ['korean woman exercising', 'korean senior couple walking', 'korean family healthy meal', 'korean woman yoga', 'korean elderly man park walk', 'asian woman healthy food', 'korean man jogging'],
   mohyo: ['korean senior couple', 'korean grandmother smiling', 'korean elderly man', 'korean parents and daughter', 'korean grandfather and grandson', 'asian senior couple home', 'korean elderly woman massage'],
   vuty: ['korean woman skincare', 'korean woman makeup', 'korean woman fashion walking', 'korean woman applying sunscreen', 'asian woman hair care'],
-  bodcar: ['korean man driving car', 'korean woman driving', 'korean man car wash', 'korean couple road trip', 'asian man car maintenance'],
+  bodcar: ['korean mechanic changing engine oil', 'korean man changing tire', 'korean man jump starting car battery', 'korean woman installing dashcam', 'korean man using car navigation', 'korean family car camping', 'korean man charging electric car', 'korean woman cleaning car interior', 'korean man washing car', 'korean driver fastening seat belt', 'korean man repairing car engine', 'korean woman installing car floor mat', 'asian man car accessories', 'korean couple road trip'],
   seareal: ['korean man fishing', 'korean family beach', 'korean couple fishing sea', 'asian fisherman boat', 'korean woman seafood market'],
   zakgong: ['korean man power tools', 'korean worker workshop', 'korean man woodworking', 'korean man repairing', 'asian carpenter workshop'],
   pemily: ['korean woman walking dog', 'korean girl with cat', 'korean family with puppy', 'asian woman feeding cat', 'korean man dog park'],
