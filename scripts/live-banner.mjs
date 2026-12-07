@@ -141,7 +141,11 @@ const NOSCENE = /\b(aerial|drone|landscape|cityscape|skyline|timelapse|time laps
 const SYN = { woman: 'woman|women|girl|lady|female', man: 'man|men|male|gentleman', senior: 'senior|elderly|old|grandmother|grandfather|grandparents|couple', elderly: 'senior|elderly|old|grandmother|grandfather|grandparents|couple', grandmother: 'grandmother|grandma|elderly|senior|old woman', grandfather: 'grandfather|grandpa|elderly|senior|old man', couple: 'couple|man|woman', family: 'family|parents|mother|father|children|kids', parents: 'parents|mother|father|family', children: 'children|kids|child|boy|girl', kids: 'children|kids|child|boy|girl', mother: 'mother|mom|woman', father: 'father|dad|man', worker: 'worker|man|workman|carpenter|mechanic', angler: 'angler|fisherman|man|fishing', fisherman: 'fisherman|angler|man|fishing' };
 const humanOk = (text, q) => {
   const subj = words(q).filter(t => !['korean', 'asian', 'a', 'an', 'the', 'and', 'with', 'in', 'at', 'on'].includes(t)).find(t => SYN[t]);
-  return HUMAN.test(text) && !NOSCENE.test(text) && (!subj || new RegExp('\\b(' + SYN[subj] + ')\\b', 'i').test(text));
+  const stop2 = new Set(['korean', 'asian', 'a', 'an', 'the', 'and', 'with', 'in', 'at', 'on', 'routine', 'smiling', 'home', 'using', 'applying', 'holding', 'together', 'playing']);
+  const acts = words(q).filter(t => t.length >= 4 && !stop2.has(t) && !SYN[t] && !HUMAN.test(t)); // 검색어의 동작과 사물 낱말(yoga 와 jogging 과 massage 등)도 태그에 있어야 장면이 맞는다
+  const low = String(text).toLowerCase();
+  const actOk = !acts.length || acts.some(t => new RegExp('\\b' + t.slice(0, 4)).test(low));
+  return HUMAN.test(text) && !NOSCENE.test(text) && actOk && (!subj || new RegExp('\\b(' + SYN[subj] + ')\\b', 'i').test(text));
 };
 // Coverr 영상: 태그가 영어 배열이다. 세로 영상과 유료와 AI 영상은 뺀다
 async function findCoverrVideos(q, people) {
