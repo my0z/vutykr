@@ -98,6 +98,7 @@ export default {
     if (url.pathname === '/api/mail-domains') { // 메일 발송 화면(mail.usb.kr)이 가져다 쓰는 도메인 목록 — 사이트를 추가하면 여기에 자동으로 들어온다
       const set = new Set();
       for (const s of Object.values(SITES)) for (const d of [new URL(s.host).hostname, ...(s.domains || []), ...(s.redirects || [])]) set.add(String(d).replace(/^(?:www|finds)\./, ''));
+      for (const d of [...set]) if (d.endsWith('.zakgong.com')) set.delete(d); // 임시 하위 주소는 메일 발송 도메인이 아니다
       return secure(new Response(JSON.stringify([...set].sort()), { headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*', 'cache-control': 'public,max-age=600' } }));
     }
     if (url.pathname === '/api/today-visitors') { // 도메인 목록 화면(usb.kr/0/domains)이 쓰는 사이트별 오늘 방문자 수 (한국시간 0시부터 24시)

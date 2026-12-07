@@ -53,7 +53,7 @@
 6. (보류) scsi.kr 이전: `usb.new/docs/scsi-cutover.md` 참고. scsi.kr 존 WAF 가 데이터센터를 막아 ex.scsi.kr 내용 확인이 안 된다.
 
 7. (완료) 모두의 반찬(moban): 12월 5일 도메인 연결 · 분야 16개(외국 반찬 포함 · 종류에 한계를 두지 않는다) · 갱신은 다른 사이트 평균 상품 수의 80% 까지 우선으로 채운다(src/index.js scheduled). 구매 가이드 16편(sites/guides/moban.js)과 배너용 영어 이름(scripts/product-en.mjs)까지 다른 사이트와 같게 넣음. 남은 일: 쿠팡 베스트 분류 1012 로 상품이 담기는지 확인 · 배너 28장은 stock-banners 로 만들어 넣음(remix 방식은 사진 풀이 없어 새 사이트에 안 됨) · usb.kr/0 통계와 health-check 에도 moban 추가함.
-8. (진행) 모두의 건강(mogun · 건강식품 · 쿠팡 베스트 1024)과 모두의 효도(mohyo · 시니어 용품 · 검색어 기반) 12월 7일 추가: sites/mogun.js mohyo.js 와 guides 각 8편 · 저장소 바인딩 · CRON_SITES 등록. 도메인은 임시(mogun.kr mohyo.kr)라 아직 routes 에 없다. 남은 일: 도메인 확정과 Cloudflare 존 추가 뒤 sites 파일의 domains 와 host 와 routes 수정 · 배너(stock-banners)와 product-en.mjs 영어 이름 · usb.kr/0 통계와 health-check 와 weekly-report 와 uptime 에 추가 · 상품이 담기는지 확인(효도는 베스트 분류가 없어 검색어만 쓴다).
+8. (진행) 모두의 건강(mogun · 건강식품 · 쿠팡 베스트 1024)과 모두의 효도(mohyo · 시니어 용품 · 검색어 기반) 12월 7일 추가: sites/mogun.js mohyo.js 와 guides 각 8편 · 저장소 바인딩 · CRON_SITES 등록. 주소는 임시로 mogun.zakgong.com 과 mohyo.zakgong.com (routes 연결 · 문의 메일 help@zakgong.com · 메일 도메인 목록에서는 제외). 남은 일: 정식 도메인이 정해지면 sites 파일의 domains 와 host 와 routes 수정 · 배너(stock-banners)와 product-en.mjs 영어 이름 · usb.kr/0 통계와 health-check 와 weekly-report 와 uptime 에 추가 · 상품이 담기는지 확인(효도는 베스트 분류가 없어 검색어만 쓴다).
 
 - 규칙: 어느 주소(.com .kr .co.kr 와 www)로 들어와도 대표 주소로 한 번에 301 (sites/index.js `redirectForHost`). .com 이 있는 사이트(bodcar zakgong noridong)는 .com 으로 바로 가고 나머지는 .kr 로 간다. bodcar.kr 과 bodcar.co.kr 은 12월 5일 DNS 의 `A @` 레코드를 지운 뒤 routes 에 연결 완료. 연결이 code 100117 로 거절되면 그 이름의 A 나 CNAME 이 남은 것이니 routes 를 되돌린다.
 - 12월 5일: 메인 상단 배너를 터치와 마우스로 밀어서 넘기게 함(public/app.js). 인기 목록은 마우스 끌기 추가. 배포가 Cloudflare 504 로 실패하면 `rerun-failed-jobs` 로 다시 돌린다.

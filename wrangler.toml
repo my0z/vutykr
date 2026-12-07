@@ -37,13 +37,15 @@ routes = [
   { pattern = "www.moban.kr", custom_domain = true },
   { pattern = "moban.co.kr", custom_domain = true },
   { pattern = "www.moban.co.kr", custom_domain = true },
+  { pattern = "mogun.zakgong.com", custom_domain = true },
+  { pattern = "mohyo.zakgong.com", custom_domain = true },
 ]
 
 # 작공은 아직 운영 전환 전이라 도메인 연결 없음 (전환할 때 routes에 추가)
 
 # PEMILY은 아직 운영 전환 전이라 도메인 연결 없음 (전환할 때 routes에 추가)
 
-# 모두의 건강(mogun)과 모두의 효도(mohyo)는 도메인이 정해지면 Cloudflare 존을 추가한 뒤 routes 에 넣는다 (그전에는 workers.dev 주소에 ?site=mogun 으로 미리 본다)
+# 모두의 건강과 모두의 효도는 임시로 zakgong.com 하위 주소를 쓴다 (정식 도메인이 정해지면 바꾼다)
 # BEBEPONG은 아직 운영 전환 전이라 도메인 연결 없음 (전환할 때 routes에 추가)
 
 # 노리동은 아직 운영 전환 전이라 도메인 연결 없음 (전환할 때 routes에 추가)
