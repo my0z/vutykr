@@ -134,7 +134,13 @@ const PQE = {
 };
 const PEOPLE_SITES = new Set(Object.keys(PQE));
 const KOR = /\b(korea|korean|asian|asia)\b/i;
+// 한국인이 나오는 영상이 없으면 같은 장면을 아시아인으로 바꿔 다시 찾는다 (사용자 규칙)
 async function searchPeopleVideos(q, usePex) {
+  const r = await searchPeopleVideos1(q, usePex);
+  if (r.length || !/korean/i.test(q)) return r;
+  return searchPeopleVideos1(q.replace(/korean/gi, 'asian'), usePex);
+}
+async function searchPeopleVideos1(q, usePex) {
   if (usePex) {
     const r = await fetch(`https://api.pexels.com/videos/search?query=${encodeURIComponent(q)}&per_page=40&orientation=landscape`, { headers: pexHeaders() });
     if (r.status === 429) throw new Error('Pexels 요청 한도 (429)');

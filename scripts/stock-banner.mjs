@@ -107,7 +107,11 @@ for (const id of siteIds) {
     if (peopleMode) q = pick(PQ[id]);
     tries++;
     try {
-      const hits = (await search(q)).filter(h => !usedPhotos.has(h.id) && (peopleMode ? relevantPeople(h, q) : relevant(h, q)));
+      let hits = (await search(q)).filter(h => !usedPhotos.has(h.id) && (peopleMode ? relevantPeople(h, q) : relevant(h, q)));
+      if (peopleMode && !hits.length) { // 한국인 사진이 없으면 같은 낱말을 아시아인으로 바꿔 다시 찾는다 (사용자 규칙)
+        await sleep(700); q = q.replace(/한국/g, '아시아');
+        hits = (await search(q)).filter(h => !usedPhotos.has(h.id) && relevantPeople(h, q));
+      }
       await sleep(700);
       if (!hits.length) { console.log('관련 사진 없음', id, cat, q); continue; }
       const hit = pick(hits.slice(0, 8));
