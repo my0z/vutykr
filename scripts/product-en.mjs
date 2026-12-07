@@ -50,6 +50,18 @@ export const EN = {
     일본반찬: ['pickled plum umeboshi in a dish', 'japanese natto in small cups', 'japanese rolled omelette tamagoyaki'], 중식반찬: ['chinese mapo tofu in a bowl', 'steamed dim sum in a bamboo steamer', 'sweet and sour pork on a plate'], 양식반찬: ['a fresh green salad bowl', 'coleslaw in a bowl', 'a plate of smoked salmon and olives'], 세계반찬: ['vietnamese fresh spring rolls', 'hummus with pita bread', 'thai papaya salad'],
     김자반류: ['roasted seasoned laver snack packs', 'seaweed flakes in a bowl', 'crispy seaweed chips'], 두부계란반찬: ['braised tofu in sauce', 'korean rolled omelette slices', 'steamed egg in a bowl'], 찜요리: ['korean braised chicken in a pot', 'braised short ribs', 'spicy steamed seafood in a dish'],
   },
+  mogun: {
+    종합비타민: ['a bottle of multivitamin tablets', 'vitamin C tablets in a jar', 'a vitamin D supplement bottle'], 유산균: ['a probiotic capsule bottle', 'probiotic powder sticks', 'a gut health supplement jar'],
+    오메가3: ['an omega 3 fish oil bottle', 'omega 3 softgel capsules', 'a krill oil supplement jar'], 루테인눈건강: ['a lutein eye supplement bottle', 'eye health capsules', 'a bilberry supplement jar'],
+    홍삼인삼: ['red ginseng extract sticks', 'a red ginseng gift box', 'a jar of red ginseng extract'], 콜라겐: ['collagen powder sticks', 'a collagen supplement jar', 'collagen jelly sticks'],
+    관절뼈: ['a glucosamine supplement bottle', 'calcium and magnesium tablets', 'a joint health supplement jar'], 다이어트보조: ['a protein shake powder container', 'a dietary fiber supplement jar', 'a protein bar box'],
+  },
+  mohyo: {
+    안마기: ['a handheld massage gun', 'a neck and shoulder massager', 'a foot massager machine'], 보행안전: ['a folding walking cane', 'a rollator walker', 'a bathroom safety grab bar'],
+    혈압혈당: ['an arm blood pressure monitor', 'a blood glucose meter', 'a digital thermometer'], 돋보기시력: ['a handheld magnifying glass', 'a reading magnifier with LED light', 'a pair of reading glasses'],
+    온열보온: ['an electric heating pad', 'an electric blanket', 'a hot pack heating pad'], 보청청각: ['a sound amplifier device', 'wireless TV headphones', 'a large button phone'],
+    효도선물: ['a gift box with ribbon', 'a wrapped present set', 'a gift basket'], 생활편의: ['a weekly pill organizer box', 'a large number wall clock', 'a large print calendar'],
+  },
   noridong: {
     블록레고: ['colorful building blocks', 'a toy brick set', 'magnetic building tiles'], 인형캐릭터: ['a teddy bear plush', 'a stuffed animal toy', 'a toy doll'], 보드게임퍼즐: ['a board game box with cards', 'a jigsaw puzzle', 'a deck of playing cards', 'a board game with dice'],
     역할소꿉놀이: ['a toy kitchen play set', 'a toy doctor kit', 'pretend play food toys'], 로봇RC카: ['a remote control car toy', 'a toy robot', 'a toy race car'], 야외물놀이: ['a water gun toy', 'a bubble wand', 'a kids scooter', 'a sandbox toy set'],
