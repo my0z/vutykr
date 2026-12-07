@@ -4,6 +4,8 @@ import bodcar from './bodcar.js';
 import seareal from './seareal.js';
 import noridong from './noridong.js';
 import moban from './moban.js';
+import mogun from './mogun.js';
+import mohyo from './mohyo.js';
 import bebepong from './bebepong.js';
 import pemily from './pemily.js';
 import bright from './bright.js';
@@ -16,6 +18,8 @@ import guidePemily from './guides/pemily.js';
 import guideBebepong from './guides/bebepong.js';
 import guideNoridong from './guides/noridong.js';
 import guideMoban from './guides/moban.js';
+import guideMogun from './guides/mogun.js';
+import guideMohyo from './guides/mohyo.js';
 import moreVuty from './guides/vuty-more.js';
 import moreBodcar from './guides/bodcar-more.js';
 import moreSeareal from './guides/seareal-more.js';
@@ -25,7 +29,7 @@ import zakgong from './zakgong.js';
 // 분야별 구매 가이드 글을 각 사이트 설정에 붙인다 (새 사이트는 sites/guides/<이름>.js 를 만들고 여기에 한 줄을 더한다)
 const withMore = (g, more) => { for (const [c, v] of Object.entries(g)) v.sections = [...v.sections, ...(more[c] || [])]; return g; };
 vuty.guides = withMore(guideVuty, moreVuty); bodcar.guides = withMore(guideBodcar, moreBodcar); seareal.guides = withMore(guideSeareal, moreSeareal); zakgong.guides = withMore(guideZakgong, moreZakgong); pemily.guides = guidePemily; bebepong.guides = guideBebepong; noridong.guides = guideNoridong;
-moban.guides = guideMoban;
+moban.guides = guideMoban; mogun.guides = guideMogun; mohyo.guides = guideMohyo;
 
 // 사이트마다 화사한 꾸밈 (쁘띠.끄는 자기 설정 파일에 있다)
 bodcar.theme.extra = bright({ a: '#cfe3ff', b: '#d0f1ff', c: '#e1dcff', base: '#f3f8ff', line: '#d3e3ff', soft: '#e8f1ff', g1: '#0b5fff', g2: '#2f9bff', g3: '#7c5cff', glow: '11,95,255' });
@@ -38,10 +42,13 @@ noridong.theme.extra = bright({ a: '#ffe0cc', b: '#fff0c2', c: '#d7f5f0', base: 
 
 moban.theme.extra = bright({ a: '#ffd9cc', b: '#ffecc2', c: '#d8f1e2', base: '#fff6f1', line: '#ffdfd3', soft: '#ffece4', g1: '#e0482f', g2: '#ff8a5b', g3: '#3f9d6b', glow: '224,72,47' });
 
-export const SITES = { vuty, bodcar, seareal, zakgong, pemily, bebepong, noridong, moban };
+mogun.theme.extra = bright({ a: '#c8f1ea', b: '#d6f5e0', c: '#dcecff', base: '#f1fbf9', line: '#cfeee8', soft: '#e0f7f3', g1: '#0d9488', g2: '#2dd4bf', g3: '#f59e0b', glow: '13,148,136' });
+mohyo.theme.extra = bright({ a: '#ffd6e6', b: '#ffecc2', c: '#e6dcff', base: '#fff5f9', line: '#fbd5e3', soft: '#ffe6f0', g1: '#db2777', g2: '#f472b6', g3: '#f59e0b', glow: '219,39,119' });
+
+export const SITES = { vuty, bodcar, seareal, zakgong, pemily, bebepong, noridong, moban, mogun, mohyo };
 // 광고 (승인받은 뒤 ID만 넣으면 켜진다 · 비어 있으면 아무것도 나오지 않는다)
 // adsense: 'ca-pub-숫자' 한 개로 모든 사이트 · adfit: 사이트마다 광고 단위 'DAN-...' (PC용 728x90 · 모바일용 320x100)
-export const ADS = { adsense: '', adfit: { vuty: {}, bodcar: {}, seareal: {}, zakgong: {}, pemily: {}, bebepong: {}, noridong: {}, moban: {} } };
+export const ADS = { adsense: '', adfit: { vuty: {}, bodcar: {}, seareal: {}, zakgong: {}, pemily: {}, bebepong: {}, noridong: {}, moban: {}, mogun: {}, mohyo: {} } };
 
 export const DEFAULT_SITE = 'vuty'; // 등록되지 않은 주소(workers.dev 등)로 들어오면 보여 줄 사이트
 

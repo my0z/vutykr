@@ -43,6 +43,7 @@ routes = [
 
 # PEMILY은 아직 운영 전환 전이라 도메인 연결 없음 (전환할 때 routes에 추가)
 
+# 모두의 건강(mogun)과 모두의 효도(mohyo)는 도메인이 정해지면 Cloudflare 존을 추가한 뒤 routes 에 넣는다 (그전에는 workers.dev 주소에 ?site=mogun 으로 미리 본다)
 # BEBEPONG은 아직 운영 전환 전이라 도메인 연결 없음 (전환할 때 routes에 추가)
 
 # 노리동은 아직 운영 전환 전이라 도메인 연결 없음 (전환할 때 routes에 추가)
@@ -100,6 +101,15 @@ binding = "DB_NORIDONG"
 binding = "DATA_MOBAN"
 [[d1_databases]]
 binding = "DB_MOBAN"
+# 모두의 건강과 모두의 효도 저장소 (id를 비우면 배포할 때 wrangler가 자동으로 만든다)
+[[kv_namespaces]]
+binding = "DATA_MOGUN"
+[[d1_databases]]
+binding = "DB_MOGUN"
+[[kv_namespaces]]
+binding = "DATA_MOHYO"
+[[d1_databases]]
+binding = "DB_MOHYO"
 # 쁘띠.끄 외 두 사이트의 기존 저장소 (데이터 이전 없이 그대로 연결)
 [[kv_namespaces]]
 binding = "DATA_BODCAR"
@@ -121,7 +131,7 @@ database_id = "692419d4-f1d8-4a1f-98f9-0f9e1326b738"
 
 # 갱신 담당 사이트 (전환 전에는 vuty만 / 전환 후 "vuty,bodcar,seareal")
 [vars]
-CRON_SITES = "vuty,bodcar,seareal,zakgong,pemily,bebepong,noridong,moban"
+CRON_SITES = "vuty,bodcar,seareal,zakgong,pemily,bebepong,noridong,moban,mogun,mohyo"
 
 [version_metadata]
 binding = "CF_VERSION_METADATA"

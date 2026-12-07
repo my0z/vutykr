@@ -39,7 +39,7 @@ function bind(env, site) {
 }
 
 // 메일 구독 띠: usb.kr 의 sub.js 한 줄을 HTML 페이지 끝에 붙인다 (usb.kr 쪽에서 허용한 도메인만 · 관리자와 이동 화면은 제외)
-const SUB_SITES = new Set(['vuty', 'bodcar', 'seareal', 'zakgong', 'pemily', 'noridong', 'bebepong', 'moban']);
+const SUB_SITES = new Set(['vuty', 'bodcar', 'seareal', 'zakgong', 'pemily', 'noridong', 'bebepong', 'moban', 'mogun', 'mohyo']);
 async function withSub(site, url, res) {
   if (!SUB_SITES.has(site.id) || /^\/(0|go|api)(\/|$)/.test(url.pathname) || !res.ok || !(res.headers.get('content-type') || '').includes('text/html')) return res;
   const headers = new Headers(res.headers);
