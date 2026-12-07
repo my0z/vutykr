@@ -151,7 +151,7 @@ const humanOk = (text, q) => {
 async function findCoverrVideos(q, people) {
   const r = await fetch(`https://api.coverr.co/videos?query=${encodeURIComponent(words(q).filter(t => !['a', 'an', 'the', 'korean', 'asian'].includes(t)).join(' '))}&page_size=40&urls=true`, { headers: { authorization: `Bearer ${COVERR}` } });
   if (r.status === 429) throw new Error('Coverr 요청 한도 (429)');
-  if (!r.ok) throw new Error('Coverr ' + r.status);
+  if (!r.ok) { const b = (await r.text().catch(() => '')).slice(0, 160).replace(/\s+/g, ' '); throw new Error('Coverr ' + r.status + ' ' + b); }
   return ((await r.json()).hits || []).filter(h => !skip('coverrv:' + h.id) && !h.is_vertical && !h.is_premium && !h.is_ai_generated && Number(h.duration) >= 4 && Number(h.duration) <= 60 && Number(h.max_width) >= 1280 && h.urls && h.urls.mp4)
     .map(h => ({ ...h, tags: (h.tags || []).join(', ') }))
     .filter(h => people ? (KOR.test(h.tags) && humanOk(h.tags.replace(/,/g, ' ') + ' ' + (h.title || ''), q)) : (relevantVideo(h, q, null) && !/\b(ai generated|animation|animated|cartoon|abstract|3d|green screen|chroma)\b/i.test(h.tags)));
@@ -318,7 +318,7 @@ for (let k = 0; k < VIDEOS; k++) { // 움직이는 배너
       if (!dry) { index.push(item); fresh.push(item); usedLive.add(item.src); made++; bump(id, cat); }
       ok = true;
       console.log(dry ? 'DRY 영상' : '만듦 영상', bid, cat, design.layout, '|', q, '|', String(hit.tags).slice(0, 80), '|', Math.round(item.bytes / 1024) + 'KB');
-    } catch (e) { console.log('실패 영상', id, e.message); if (/Pexels.*429/.test(e.message)) { noPex = true; continue; } if (/Coverr.*429/.test(e.message)) { noCov = true; continue; } if (/429/.test(e.message)) break; } // Pexels 한도면 Pixabay 로 계속 찾는다
+    } catch (e) { console.log('실패 영상', id, e.message); if (/Pexels.*429/.test(e.message)) { noPex = true; continue; } if (/Coverr.*(429|403|401)/.test(e.message)) { noCov = true; continue; } if (/429/.test(e.message)) break; } // Pexels 한도면 Pixabay 로 계속 찾는다
   }
   rmSync(dir, { recursive: true, force: true });
   if (!ok) { console.log('관련 동영상을 못 찾음', id); failed.vid.add(id); if (!process.env.ONLY && ++vidTry < siteIds.length * 2) k--; } // 못 찾으면 다른 사이트로 다시 시도한다 (성공할 때까지 사이트 수의 두 배까지)
