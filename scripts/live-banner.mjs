@@ -262,7 +262,7 @@ for (let k = 0; k < COUNT; k++) {
   if (!ok) { console.log('관련 사진을 못 찾음', id); failed.img.add(id); if (!process.env.ONLY && ++imgTry < siteIds.length) k--; } // 못 찾으면 다른 사이트로 다시 시도한다
 }
 
-let vidTry = 0;
+let vidTry = 0, noPex = false;
 for (let k = 0; k < VIDEOS; k++) { // 움직이는 배너
   const id = pickSite('vid'); // 한 사이트가 평균보다 많이 쌓이면 건너뛴다 (맞는 영상을 잘 찾는 사이트만 계속 늘어나는 쏠림 방지)
   if (!id) { console.log('영상 배너는 사이트별 수가 고르게 되도록 이번에는 더 만들지 않음'); break; }
@@ -276,7 +276,7 @@ for (let k = 0; k < VIDEOS; k++) { // 움직이는 배너
     if (!kws.length) continue;
     let q = kws[Math.floor(t / cats.length) % kws.length];
     try {
-      const usePex = Boolean(PEXELS) && Math.random() < 0.5; // 키가 있으면 절반은 Pexels 에서 찾는다
+      const usePex = Boolean(PEXELS) && !noPex && Math.random() < 0.5; // 키가 있으면 절반은 Pexels 에서 찾는다 (한도에 걸리면 이번 실행에서는 더 쓰지 않는다)
       const peopleMode = PEOPLE_SITES.has(id) && cat !== '속옷' && Math.random() < 0.7; // 모든 사이트가 열에 일곱은 한국인이 나오는 영상으로 찾는다
       if (peopleMode) q = pick(PQE[id]);
       const hits = peopleMode ? await searchPeopleVideos(q, usePex) : usePex ? (await findPexelsVideos(q)).filter(v => id !== 'bebepong' || /\b(baby|babies|infant|newborn|toddler)\b/.test(String(v.url))) : ((await searchVideos(q)).filter(h => !skip('pixabayv:' + h.id) && videoUrl(h) && relevantVideo(h, q, id) && !/\b(anime|illustration|painting|drawing|green screen|greenscreen|chroma|grinding|grinder|sparks|ai generated|animated|animation|cartoon|candle|candles|birthday|party|halloween|flame|fire|concept|abstract|3d|christmas|jesus|nativity|celebration|holiday)\b/i.test(String(h.tags))));
@@ -302,7 +302,7 @@ for (let k = 0; k < VIDEOS; k++) { // 움직이는 배너
       if (!dry) { index.push(item); fresh.push(item); usedLive.add(item.src); made++; bump(id, cat); }
       ok = true;
       console.log(dry ? 'DRY 영상' : '만듦 영상', bid, cat, design.layout, '|', q, '|', String(hit.tags).slice(0, 80), '|', Math.round(item.bytes / 1024) + 'KB');
-    } catch (e) { console.log('실패 영상', id, e.message); if (/429/.test(e.message)) break; }
+    } catch (e) { console.log('실패 영상', id, e.message); if (/Pexels.*429/.test(e.message)) { noPex = true; continue; } if (/429/.test(e.message)) break; } // Pexels 한도면 Pixabay 로 계속 찾는다
   }
   rmSync(dir, { recursive: true, force: true });
   if (!ok) { console.log('관련 동영상을 못 찾음', id); failed.vid.add(id); if (!process.env.ONLY && ++vidTry < siteIds.length * 2) k--; } // 못 찾으면 다른 사이트로 다시 시도한다 (성공할 때까지 사이트 수의 두 배까지)
