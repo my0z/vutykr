@@ -441,7 +441,7 @@ const handler = {
         const direct = () => new Response(null, { status: 302, headers: { Location: link.u, 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' } });
         const g = url.searchParams.get('go');
         if (g === 'a') return direct(); // 관리자가 통계에서 누른 링크는 세지 않고 바로 보낸다
-        if (isAuto(req)) return noGo(); // 로봇과 데이터센터 접속은 쿠팡으로 보내지 않는다
+        if (isAuto(req) && !shr) return noGo(); // 로봇과 데이터센터 접속은 쿠팡으로 보내지 않는다 (공유 주소는 쿠팡으로 보내지 않는 안내 페이지라 미리보기를 만드는 로봇에게도 보여 준다)
         if (SITE.lang === 'en') { ctx.waitUntil(track(env, req, { type: 'click', code, pid: link.i, name: link.n })); return direct(); } // 영어 사이트는 안내 페이지 없이 바로 보낸다 (무효 클릭 방지)
         if (bkm || url.searchParams.get('bk') === '1') { ctx.waitUntil(track(env, req, { type: 'click', code, pid: link.i, name: link.n })); return direct(); } // 북마크로 저장한 주소는 안내 페이지 없이 바로 보낸다 (북마크를 저장하는 화면에서 안내 문구를 이미 보여 줌)
         if (g && !shr) { ctx.waitUntil(track(env, req, { type: 'click', code, pid: link.i, name: link.n })); return direct(); } // 안내 페이지에서 실제로 쿠팡으로 넘어갈 때 한 번 센다

@@ -274,7 +274,7 @@ function spark(h) {
 // 스레드 공유 창 주소: 상품명과 가격과 이 페이지 주소와 대가성 문구를 글 내용으로 채워 준다 (500자 제한 안쪽)
 const shareLink = p => /^\/[a-z0-9]{4}$/.test(p.url || '') ? abs(p.url + 's') : abs('/item/' + p.id); // 공유 주소는 단축 주소 (끝에 s: 안내 페이지만 보이고 자동 이동은 없다)
 const bandUrl = p => 'https://band.us/plugin/share?body=' + encodeURIComponent(`${String(p.name).slice(0, 80)}${p.price ? ' ' + p.price + '원' : ''}\n${shareLink(p)}`) + '&route=' + encodeURIComponent(shareLink(p));
-const shareUrl = p => 'https://www.threads.net/intent/post?text=' + encodeURIComponent(`${String(p.name).slice(0, 100)}${p.price ? ' ' + p.price + '원' : ''}\n${abs('/item/' + p.id)}\n\n${DISC}`);
+const shareUrl = p => 'https://www.threads.net/intent/post?text=' + encodeURIComponent(`${String(p.name).slice(0, 100)}${p.price ? ' ' + p.price + '원' : ''}\n${shareLink(p)}\n\n${DISC}`);
 
 function buildItem(p, list, hist) {
   const cat = p.category;
@@ -570,7 +570,7 @@ async function seo(req, env, url, ctx, h = {}) {
     const r = route(p);
     if (!r) return null;
     const cache = caches.default;
-    const key = new Request(url.origin + url.pathname + '?v=95&s=' + SITE.id);
+    const key = new Request(url.origin + url.pathname + '?v=96&s=' + SITE.id);
     let miss = false; // 상품 목록은 읽었는데 이 상품만 없을 때
     const gone = () => new Response('<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>상품이 목록에서 빠졌어요</title><body style="font-family:sans-serif;padding:40px;line-height:1.7"><h1>이 상품은 더 이상 목록에 없어요</h1><p>판매가 끝났거나 인기 목록에서 빠진 상품입니다.</p><p><a href="/all">전체 상품 보기</a></p>', { status: 410, headers: { 'content-type': 'text/html;charset=utf-8', 'cache-control': 'public,max-age=3600', 'x-robots-tag': 'noindex' } });
     const gen = async () => {
