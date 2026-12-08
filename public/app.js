@@ -303,7 +303,7 @@
     const draw = () => {
       const l = items.map(x => ({ p: byId.get(String(x.id)), x })).filter(o => o.p);
       const left = x => Math.max(1, Math.ceil((FTTL - (Date.now() - x.at)) / FDAY)) + '일 남음';
-      const su = id ? location.origin + '/#/fav/' + encodeURIComponent(id) : '';
+      const su = id ? location.origin + '/f/' + encodeURIComponent(id) : '';
       const head = mine
         ? `<div class="ph"><h1>♥ 내 즐겨찾기</h1><span class="hint">${id ? '아이디 <b>' + esc(id) + '</b> · ' : ''}${l.length}/${FMAX}개 · 6일 지나면 오래된 것부터 지워져요</span></div>${id ? `<p class="fnote">아래 버튼으로 이 목록을 공유할 수 있어요</p>${shareRow(su, id + '님의 즐겨찾기 ' + l.length + '개')}` : '<p class="fnote">상품의 ♡ 를 처음 누를 때 아이디를 정해요</p>' + (l.length ? '<button type="button" class="btn main" data-fid="1" style="margin-top:8px">아이디 정하고 저장하기</button>' : '')}`
         : `<div class="ph"><h1>♥ ${esc(other)}님의 즐겨찾기</h1><span class="hint">${l.length}개 상품</span></div><a class="btn" href="#/fav" style="margin-top:8px;display:inline-block">내 즐겨찾기 보기</a>`;

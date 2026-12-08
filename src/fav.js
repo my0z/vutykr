@@ -28,3 +28,21 @@ export async function favApi(req, env, url) {
   await env.DATA.put(key, JSON.stringify({ token, items }), { expirationTtl: Math.ceil(TTL / 1000) });
   return json({ id, items });
 }
+
+// 공유 주소 /f/<아이디>: 카카오톡 같은 미리보기 로봇에게 제목과 썸네일을 보여 주고 사람은 즐겨찾기 화면으로 보낸다
+export async function favShare(env, SITE, id, products) {
+  let n = 0, img = '', rec = null;
+  id = String(id || '').trim().toLowerCase();
+  const ok = ID_RE.test(id);
+  if (ok && env.DATA) { try { rec = JSON.parse((await env.DATA.get('fav:' + id)) || 'null'); } catch (e) {} }
+  const items = rec ? clean(rec.items) : [];
+  const byId = new Map((products || []).map(p => [String(p.id), p]));
+  const list = items.map(x => byId.get(x.id)).filter(Boolean);
+  n = list.length; img = (list.find(p => p.image) || {}).image || '';
+  const esc = v => String(v ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const title = ok && n ? `${id}님의 즐겨찾기 ${n}개 | ${SITE.name}` : `${SITE.name} 즐겨찾기`;
+  const desc = n ? list.slice(0, 3).map(p => p.name).join(' · ').slice(0, 110) : (SITE.title || SITE.name);
+  const dest = ok ? '/#/fav/' + encodeURIComponent(id) : '/';
+  const html = `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>${esc(title)}</title><meta property="og:type" content="website"><meta property="og:site_name" content="${esc(SITE.name)}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">${img ? `<meta property="og:image" content="${esc(img)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${esc(img)}">` : ''}<meta http-equiv="refresh" content="0;url=${esc(dest)}"></head><body><p><a href="${esc(dest)}">즐겨찾기 보러 가기</a></p><script>location.replace(${JSON.stringify(dest)})</script></body></html>`;
+  return new Response(html, { headers: { 'content-type': 'text/html;charset=utf-8', 'cache-control': 'public,max-age=60', 'x-robots-tag': 'noindex' } });
+}
