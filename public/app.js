@@ -51,8 +51,22 @@
   const post = (u, b) => api(u, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) });
   const ago = ts => { const s = (Date.now() - ts) / 1000; if (s < 60) return '방금 전'; if (s < 3600) return Math.floor(s / 60) + '분 전'; if (s < 86400) return Math.floor(s / 3600) + '시간 전'; if (s < 604800) return Math.floor(s / 86400) + '일 전'; const d = new Date(ts); return `${d.getMonth() + 1}/${d.getDate()}`; };
   const ls = { get: k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
-  const favs = () => { try { const v = JSON.parse(ls.get('fav') || '[]'); return Array.isArray(v) ? v.map(String) : []; } catch (e) { return []; } };
+  // 즐겨찾기: 아이디를 정하면 서버에 최대 10개를 6일 동안 저장하고 오래된 것부터 지운다 (아이디로 링크를 공유할 수 있다)
+  const FDAY = 864e5, FTTL = 6 * FDAY, FMAX = 10;
+  const favPrune = items => items.filter(x => x && Date.now() - x.at < FTTL).sort((a, b) => b.at - a.at).slice(0, FMAX);
+  const favState = () => {
+    try { const v = JSON.parse(ls.get('fav2') || 'null'); if (v && Array.isArray(v.items)) return { id: v.id || '', token: v.token || '', items: favPrune(v.items) }; } catch (e) {}
+    let old = []; try { old = JSON.parse(ls.get('fav') || '[]'); } catch (e) {}
+    return { id: '', token: '', items: (Array.isArray(old) ? old : []).slice(0, FMAX).map(i => ({ id: String(i), at: Date.now() })) };
+  };
+  const favSave = st => ls.set('fav2', JSON.stringify(st));
+  const favs = () => favState().items.map(x => String(x.id));
   const isFav = id => favs().includes(String(id));
+  const favApi = (id, st) => fetch('/api/fav/' + encodeURIComponent(id), st ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ token: st.token, items: st.items }) } : {}).then(async r => ({ ok: r.ok, status: r.status, ...(await r.json().catch(() => ({}))) })).catch(() => ({ ok: false, status: 0 }));
+  const favPull = async () => { const st = favState(); if (!st.id) return; const r = await favApi(st.id); if (r.ok && Array.isArray(r.items)) { st.items = r.items; favSave(st); } };
+  const askId = () => { let v = prompt('즐겨찾기 아이디를 정해 주세요\n(한글 영문 숫자 2~16자 · 최대 10개 · 6일 동안 저장돼요)', ls.get('favid') || ''); if (v === null) return ''; v = v.trim().toLowerCase(); if (!/^[a-z0-9가-힣_-]{2,16}$/.test(v)) { alert('아이디는 한글 영문 숫자 - _ 만 2~16자로 써 주세요'); return ''; } return v; };
+  const toast = m => { let t = document.getElementById('favtoast'); if (!t) { t = document.createElement('div'); t.id = 'favtoast'; t.setAttribute('role', 'status'); document.body.appendChild(t); } t.textContent = m; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), 3200); };
+  const shareRow = (u, t) => `<div class="ip-sh" role="group" aria-label="공유하기"><button type="button" class="kk" data-sh="kakao" data-u="${esc(u)}" data-t="${esc(t)}">💬 카카오톡 공유</button><button type="button" data-sh="copy" data-u="${esc(u)}">🔗 링크 복사</button><a class="bd2" href="https://band.us/plugin/share?body=${encodeURIComponent(t + '\n' + u)}&route=${encodeURIComponent(u)}" target="_blank" rel="noopener nofollow">밴드 공유</a></div>`;
 
 
   const ICONS = SITE.icons;
@@ -75,7 +89,7 @@
 
   const ranked = () => products.products.map((p, i) => ({ ...p, rank: i + 1 })).sort((a, b) => (clicks[b.id] || 0) - (clicks[a.id] || 0) || a.rank - b.rank);
   const card = (p, i, o = {}) => `<a class="pc${i < 8 ? ' a' : ''}" ${ilink(p)}${i < 8 ? ` style="animation-delay:${i * 30}ms"` : ''}>
-    <div class="pi">${img(p)}<button type="button" class="fv${isFav(p.id) ? ' on' : ''}" data-fv="${esc(p.id)}" aria-pressed="${isFav(p.id)}" aria-label="즐겨찾기">${isFav(p.id) ? '♥' : '♡'}</button>${o.rank ? `<span class="rkb ${i + (o.off || 0) < 3 ? 'top' : ''}">${i + 1 + (o.off || 0)}</span>` : ''}</div>
+    <div class="pi">${img(p)}${o.left ? `<span class="fd">${o.left}</span>` : ''}<button type="button" class="fv${isFav(p.id) ? ' on' : ''}" data-fv="${esc(p.id)}" aria-pressed="${isFav(p.id)}" aria-label="즐겨찾기">${isFav(p.id) ? '♥' : '♡'}</button>${o.rank ? `<span class="rkb ${i + (o.off || 0) < 3 ? 'top' : ''}">${i + 1 + (o.off || 0)}</span>` : ''}</div>
     <div class="cn">${esc(p.category)}</div><h3>${esc(p.name)}</h3><div class="pp">${won(p.price)}</div><div class="bt"><span>상품보기</span></div></a>`;
 
   const PROMO2 = SITE.noBanner ? '' : '<div class="promo2" id="promo2" role="complementary" aria-label="제휴 사이트 소개"></div>';
@@ -261,7 +275,7 @@
     const n = favs().length;
     let f = document.getElementById('favfab');
     if (!f) { f = document.createElement('a'); f.id = 'favfab'; f.href = '#/fav'; document.body.appendChild(f); }
-    f.hidden = !n || location.hash === '#/fav';
+    f.hidden = !n || location.hash.startsWith('#/fav');
     f.innerHTML = `♥ 즐겨찾기 <b>${n}</b>`;
     const lift = () => { const sb = document.getElementById('subbar'); f.style.bottom = ((sb && sb.offsetHeight ? sb.offsetHeight : 0) + 16) + 'px'; }; // 하단 메일 구독 띠 위로 올린다
     lift(); if (!f.dataset.lift) { f.dataset.lift = 1; let c = 0; const t = setInterval(() => { lift(); if (++c > 20) clearInterval(t); }, 500); addEventListener('resize', lift); }
@@ -278,25 +292,52 @@
     if (b.dataset.sh === 'kakao' && navigator.share) { try { await navigator.share({ title: tx, text: tx, url: u }); } catch (er) {} return; } // 폰에서는 공유창에 카카오톡이 뜬다
     done((await copy()) ? (b.dataset.sh === 'kakao' ? '복사됨 카카오톡에 붙여넣기' : '✓ 복사했어요') : '길게 눌러 복사하세요');
   });
-  function favView() {
+  async function favView(other) {
     narrow(false);
     nav('fav');
-    setTitle('즐겨찾기 | ' + SN);
-    const ids = favs(), byId = new Map(products.products.map((p, i) => [String(p.id), { ...p, rank: i + 1 }]));
-    const l = ids.map(id => byId.get(id)).filter(Boolean);
-    view.innerHTML = `<div class="ph"><h1>♥ 즐겨찾기</h1><span class="hint">${l.length}개 상품 · 이 기기에만 저장돼요</span></div><div class="pg" id="pg">${l.map((p, i) => card(p, i)).join('') || '<p class="empty">상품 사진의 ♡ 를 누르면 여기에 모여요</p>'}</div>`;
+    const st = favState(), mine = !other || other === st.id;
+    setTitle((mine ? '내 즐겨찾기' : other + '님의 즐겨찾기') + ' | ' + SN);
+    let items = st.items, id = st.id;
+    const byId = new Map(products.products.map((p, i) => [String(p.id), { ...p, rank: i + 1 }]));
+    const draw = () => {
+      const l = items.map(x => ({ p: byId.get(String(x.id)), x })).filter(o => o.p);
+      const left = x => Math.max(1, Math.ceil((FTTL - (Date.now() - x.at)) / FDAY)) + '일 남음';
+      const su = id ? location.origin + '/#/fav/' + encodeURIComponent(id) : '';
+      const head = mine
+        ? `<div class="ph"><h1>♥ 내 즐겨찾기</h1><span class="hint">${id ? '아이디 <b>' + esc(id) + '</b> · ' : ''}${l.length}/${FMAX}개 · 6일 지나면 오래된 것부터 지워져요</span></div>${id ? `<p class="fnote">아래 버튼으로 이 목록을 공유할 수 있어요</p>${shareRow(su, id + '님의 즐겨찾기 ' + l.length + '개')}` : '<p class="fnote">상품의 ♡ 를 처음 누를 때 아이디를 정해요</p>' + (l.length ? '<button type="button" class="btn main" data-fid="1" style="margin-top:8px">아이디 정하고 저장하기</button>' : '')}`
+        : `<div class="ph"><h1>♥ ${esc(other)}님의 즐겨찾기</h1><span class="hint">${l.length}개 상품</span></div><a class="btn" href="#/fav" style="margin-top:8px;display:inline-block">내 즐겨찾기 보기</a>`;
+      view.innerHTML = `${head}<div class="pg" id="pg" style="margin-top:14px">${l.map((o, i) => card(o.p, i, { left: left(o.x) })).join('') || '<p class="empty">저장된 상품이 없어요</p>'}</div>`;
+    };
+    if (!mine) { view.innerHTML = '<p class="hint">불러오는 중</p>'; const r = await favApi(other); items = r.ok ? favPrune(r.items || []) : []; id = other; }
+    draw();
   }
-  document.addEventListener('click', e => {
+  document.addEventListener('click', async e => {
+    const fid = e.target.closest && e.target.closest('[data-fid]');
+    if (fid) { // 아이디 없이 담아 둔 목록에 아이디를 붙여 저장한다
+      e.preventDefault();
+      const st = favState(), nid = askId(); if (!nid) return;
+      st.id = nid; st.token = Math.random().toString(36).slice(2) + Date.now().toString(36);
+      const r = await favApi(nid, st);
+      if (!r.ok) { toast(r.error || '저장하지 못했어요'); return; }
+      ls.set('favid', nid); favSave(st); toast('아이디 ' + nid + ' 로 저장했어요'); route(); return;
+    }
     const b = e.target.closest && e.target.closest('[data-fv]');
     if (!b) return;
     e.preventDefault(); e.stopPropagation();
-    const id = String(b.dataset.fv), l = favs(), k = l.indexOf(id);
-    if (k >= 0) l.splice(k, 1); else l.unshift(id);
-    ls.set('fav', JSON.stringify(l.slice(0, 300)));
-    const on = k < 0;
-    if (on) { const a = b.closest('a'), h = a && a.getAttribute('href'); if (h && /^\/[a-z0-9]{4}$/.test(h)) window.open(h + '?bm=1', '_blank'); } // 쿠팡 이동 안내 페이지를 북마크용으로 새 창에 띄운다 (Ctrl+D 안내)
+    const id = String(b.dataset.fv), st = favState(), k = st.items.findIndex(x => String(x.id) === id), on = k < 0;
+    let w = null;
+    if (on) {
+      if (!st.id) { const nid = askId(); if (!nid) return; st.id = nid; st.token = Math.random().toString(36).slice(2) + Date.now().toString(36); st.fresh = 1; }
+      const a = b.closest('a'), h = a && a.getAttribute('href');
+      if (h && /^\/[a-z0-9]{4}$/.test(h)) { try { w = window.open('', '_blank'); if (w) w.location = h + '?bm=1'; } catch (er) {} } // 쿠팡 이동 안내 페이지를 북마크용으로 새 창에 띄운다
+      st.items.unshift({ id, at: Date.now() });
+      if (st.items.length > FMAX) { st.items = st.items.slice(0, FMAX); toast('최대 ' + FMAX + '개예요 가장 오래된 상품이 빠졌어요'); }
+    } else st.items.splice(k, 1);
+    const r = st.id ? await favApi(st.id, st) : { ok: true };
+    if (!r.ok) { if (w) w.close(); toast(r.status === 403 ? (st.fresh ? '이미 쓰는 아이디예요 다른 아이디로 해 주세요' : '이 아이디는 다른 기기에서 정한 거예요') : (r.error || '저장하지 못했어요 잠시 뒤 다시 눌러 주세요')); return; }
+    delete st.fresh; ls.set('favid', st.id); favSave(st);
     document.querySelectorAll('[data-fv]').forEach(x => { if (x.dataset.fv === id) { x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); x.textContent = on ? '♥' : '♡'; } });
-    if (location.hash === '#/fav' && !on) favView();
+    if (location.hash.startsWith('#/fav')) route();
     favFab();
   }, true);
 
@@ -316,6 +357,7 @@
     if ((m = h.match(/^\/p\/(\d+)/))) { narrow(true); show(m[1]); }
     else if ((m = h.match(/^\/b\/(\w+)/))) { narrow(true); feed(m[1]); }
     else if (h === '/write') { narrow(true); write(); }
+    else if ((m = h.match(/^\/fav\/(.+)/))) favView(decodeURIComponent(m[1]).trim().toLowerCase());
     else if (h === '/fav') favView();
     else if (h === '/talk') { narrow(true); feed(''); }
     else if ((m = h.match(/^\/c\/(.+)/))) catalog(decodeURIComponent(m[1]));
@@ -350,5 +392,6 @@
       if (c) clicks = c;
     } catch (e) {}
     route();
+    favPull().then(() => { favFab(); document.querySelectorAll('[data-fv]').forEach(x => { const on = isFav(x.dataset.fv); x.classList.toggle('on', on); x.textContent = on ? '♥' : '♡'; }); if (location.hash === '#/fav') route(); }).catch(() => {});
   })();
 })();
