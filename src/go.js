@@ -5,7 +5,7 @@ import { themeCss, logoSvg } from './shell.js';
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const SECONDS = 17;
 
-export function goPage(site, code, p, recs = []) {
+export function goPage(site, code, p, recs = [], bm = false) {
   const go = `/${code}?go=1`;
   const name = esc(site.name);
   const price = p && p.price ? `${Number(p.price).toLocaleString('ko-KR')}원` : '';
@@ -15,7 +15,7 @@ export function goPage(site, code, p, recs = []) {
   const rc = recs.length ? `<div class="rc"><p>이런 상품도 있어요</p><div class="rg">${recs.map(r => `<a href="${/^\/[a-z0-9]{4}$/.test(r.url || '') ? esc(r.url) + '?go=1' : '/item/' + esc(r.id)}" rel="sponsored nofollow noopener">${r.image ? `<img src="${esc(r.image)}" alt="" referrerpolicy="no-referrer" loading="lazy" onerror="this.remove()">` : ''}<b>${esc(r.name)}</b>${r.price ? `<span>${Number(r.price).toLocaleString('ko-KR')}원</span>` : ''}</a>`).join('')}</div></div>` : '';
   const html = `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><title>${name} | 쿠팡으로 이동합니다</title>
-<noscript><meta http-equiv="refresh" content="${SECONDS};url=${go}"></noscript>
+${bm ? '' : `<noscript><meta http-equiv="refresh" content="${SECONDS};url=${go}"></noscript>`}
 <style>${themeCss(site.theme)}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--ink);font-family:Pretendard Variable,Pretendard,-apple-system,'Noto Sans KR',system-ui,sans-serif;padding:16px}
 .card{width:min(460px,100%);background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px 22px;box-shadow:var(--shadow);text-align:center}
@@ -32,20 +32,19 @@ h1{font-size:1.12rem;margin:14px 0 6px;letter-spacing:-.02em}.sub{color:var(--mu
 </style></head><body><main class="card">
 <div class="lg">${logoSvg(site, 'var(--p1)', 'var(--p2)')}${name}</div>
 <div class="ti">${esc(site.title || site.name)}</div>
-<h1>쿠팡으로 이동합니다</h1>
-<p class="sub">아래 상품 페이지로 연결해 드려요</p>
+${bm ? '<h1>이 상품을 북마크에 추가하세요</h1>\n<p class="sub">아래 상품을 나중에 북마크에서 열면 바로 쿠팡 상품 페이지로 연결돼요</p>' : '<h1>쿠팡으로 이동합니다</h1>\n<p class="sub">아래 상품 페이지로 연결해 드려요</p>'}
 ${prod}
 ${rc}
 <div class="note"><b>안내</b> ${name}은 상품을 소개만 하는 사이트예요. 상품 판매와 배송과 교환과 환불은 쿠팡에서 직접 처리하며 ${name}은 판매 당사자가 아닙니다.</div>
 <p class="fee">${esc(DISC)}</p>
-<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i id="b"></i><em id="pc">0%</em></div>
-<p class="cd"><b id="n">${SECONDS.toFixed(1)}</b>초 뒤에 자동으로 이동합니다</p>
+${bm ? '<div class="note"><b>북마크 방법</b><br>키보드 <b>Ctrl + D</b> (맥은 <b>⌘ + D</b>)를 누르세요<br>폰은 브라우저 메뉴에서 북마크(즐겨찾기) 추가를 누르세요</div>' : `<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i id="b"></i><em id="pc">0%</em></div>
+<p class="cd"><b id="n">${SECONDS.toFixed(1)}</b>초 뒤에 자동으로 이동합니다</p>`}
 <a class="btn go" id="g" href="${go}" rel="sponsored nofollow noopener">바로 쿠팡으로 가기 →</a>
-<a class="btn bk" href="#" onclick="history.length>1?history.back():location.href='/';return false">돌아가기</a>
+<a class="btn bk" href="#" onclick="${bm ? "window.close();location.href='/';return false" : "history.length>1?history.back():location.href='/';return false"}">${bm ? '닫기' : '돌아가기'}</a>
 </main>
-<script>(function(){var T=${SECONDS}*1000,n=document.getElementById('n'),b=document.getElementById('b'),pc=document.getElementById('pc'),g=document.getElementById('g').href,t0=performance.now(),m=0;
+${bm ? `<script>try{history.replaceState(null,'','/${code}')}catch(e){}</script>` : `<script>(function(){var T=${SECONDS}*1000,n=document.getElementById('n'),b=document.getElementById('b'),pc=document.getElementById('pc'),g=document.getElementById('g').href,t0=performance.now(),m=0;
 function f(now){var e=Math.min(now-t0,T),r=e/T;b.style.width=(r*100)+'%';pc.textContent=Math.floor(r*100)+'%';n.textContent=((T-e)/1000).toFixed(1);if(e>=T){if(!m){m=1;location.replace(g)}return}requestAnimationFrame(f)}
-requestAnimationFrame(f)})();</script>
+requestAnimationFrame(f)})();</script>`}
 </body></html>`;
   return new Response(html, { headers: { 'content-type': 'text/html;charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex,nofollow' } });
 }

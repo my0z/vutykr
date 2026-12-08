@@ -445,7 +445,7 @@ const handler = {
         if (g) { ctx.waitUntil(track(env, req, { type: 'click', code, pid: link.i, name: link.n })); return direct(); } // 안내 페이지에서 실제로 쿠팡으로 넘어갈 때 한 번 센다
         const d = await getProducts(env).catch(() => null);
         const cur = ((d && d.products) || []).find(x => x.id === link.i);
-        return goPage(SITE, code, cur, recsOf(d && d.products, cur));
+        return goPage(SITE, code, cur, recsOf(d && d.products, cur), url.searchParams.get('bm') === '1');
       }
     }
     if (path === '/' || path === '/index.html') ctx.waitUntil(track(env, req, { type: 'view' }));

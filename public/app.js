@@ -273,6 +273,7 @@
     if (k >= 0) l.splice(k, 1); else l.unshift(id);
     ls.set('fav', JSON.stringify(l.slice(0, 300)));
     const on = k < 0;
+    if (on) { const a = b.closest('a'), h = a && a.getAttribute('href'); if (h && /^\/[a-z0-9]{4}$/.test(h)) window.open(h + '?bm=1', '_blank'); } // 쿠팡 이동 안내 페이지를 북마크용으로 새 창에 띄운다 (Ctrl+D 안내)
     document.querySelectorAll('[data-fv]').forEach(x => { if (x.dataset.fv === id) { x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); x.textContent = on ? '♥' : '♡'; } });
     if (location.hash === '#/fav' && !on) favView();
   }, true);
