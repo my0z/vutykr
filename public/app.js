@@ -263,6 +263,8 @@
     if (!f) { f = document.createElement('a'); f.id = 'favfab'; f.href = '#/fav'; document.body.appendChild(f); }
     f.hidden = !n || location.hash === '#/fav';
     f.innerHTML = `♥ 즐겨찾기 <b>${n}</b>`;
+    const lift = () => { const sb = document.getElementById('subbar'); f.style.bottom = ((sb && sb.offsetHeight ? sb.offsetHeight : 0) + 16) + 'px'; }; // 하단 메일 구독 띠 위로 올린다
+    lift(); if (!f.dataset.lift) { f.dataset.lift = 1; let c = 0; const t = setInterval(() => { lift(); if (++c > 20) clearInterval(t); }, 500); addEventListener('resize', lift); }
     const a = document.querySelector('#boards a[href="#/fav"]');
     if (a) a.innerHTML = '♥ 즐겨찾기' + (n ? ` <b class="fn">${n}</b>` : '');
   }
