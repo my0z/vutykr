@@ -90,7 +90,7 @@
 
   const ranked = () => products.products.map((p, i) => ({ ...p, rank: i + 1 })).sort((a, b) => (clicks[b.id] || 0) - (clicks[a.id] || 0) || a.rank - b.rank);
   const card = (p, i, o = {}) => `<a class="pc${i < 8 ? ' a' : ''}" ${ilink(p)}${i < 8 ? ` style="animation-delay:${i * 30}ms"` : ''}>
-    <div class="pi">${img(p)}${o.left ? `<span class="fd">${o.left}</span>` : ''}<button type="button" class="fv${isFav(p.id) ? ' on' : ''}" data-fv="${esc(p.id)}" aria-pressed="${isFav(p.id)}" aria-label="즐겨찾기">${isFav(p.id) ? '♥' : '♡'}</button>${o.rank ? `<span class="rkb ${i + (o.off || 0) < 3 ? 'top' : ''}">${i + 1 + (o.off || 0)}</span>` : ''}</div>
+    <div class="pi">${img(p)}${o.left ? `<span class="fd">${o.left}</span>` : ''}${SITE.plain ? '' : '<button type="button" class="sv" data-sv="1" aria-label="공유">↗</button>'}<button type="button" class="fv${isFav(p.id) ? ' on' : ''}" data-fv="${esc(p.id)}" aria-pressed="${isFav(p.id)}" aria-label="즐겨찾기">${isFav(p.id) ? '♥' : '♡'}</button>${o.rank ? `<span class="rkb ${i + (o.off || 0) < 3 ? 'top' : ''}">${i + 1 + (o.off || 0)}</span>` : ''}</div>
     <div class="cn">${esc(p.category)}</div><h3>${esc(p.name)}</h3><div class="pp">${won(p.price)}</div><div class="bt"><span>상품보기</span></div></a>`;
 
   const PROMO2 = SITE.noBanner ? '' : '<div class="promo2" id="promo2" role="complementary" aria-label="제휴 사이트 소개"></div>';
@@ -312,6 +312,18 @@
     if (!mine) { view.innerHTML = '<p class="hint">불러오는 중</p>'; const r = await favApi(other); items = r.ok ? favPrune(r.items || []) : []; id = other; }
     draw();
   }
+  document.addEventListener('click', e => { // 상품 카드의 공유 버튼: 단축 주소(끝에 s)로 공유창을 연다
+    const sv = e.target.closest && e.target.closest('[data-sv]');
+    if (!sv) return;
+    e.preventDefault(); e.stopPropagation();
+    const a = sv.closest('a'), h = a && a.getAttribute('href');
+    if (!h || !/^\/[a-z0-9]{4}$/.test(h)) return;
+    const u = location.origin + h + 's', n = a.querySelector('h3'), pr = a.querySelector('.pp'), t = ((n ? n.textContent : '') + (pr ? ' ' + pr.textContent : '')).trim().slice(0, 100);
+    let sh = document.getElementById('shsheet');
+    if (!sh) { sh = document.createElement('div'); sh.id = 'shsheet'; document.body.appendChild(sh); sh.addEventListener('click', ev => { if (ev.target === sh || ev.target.closest('[data-x]')) sh.hidden = true; }); }
+    sh.innerHTML = `<div class="shc" role="dialog" aria-label="공유하기"><b>${esc(t)}</b>${shareRow(u, t)}<button type="button" class="shx" data-x="1">닫기</button></div>`;
+    sh.hidden = false;
+  }, true);
   document.addEventListener('click', async e => {
     const fid = e.target.closest && e.target.closest('[data-fid]');
     if (fid) { // 아이디 없이 담아 둔 목록에 아이디를 붙여 저장한다
