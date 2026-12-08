@@ -42,7 +42,7 @@ ${bm ? '<div class="note"><b>북마크 방법</b><br>키보드 <b>Ctrl + D</b> (
 <a class="btn go" id="g" href="${go}" rel="sponsored nofollow noopener">바로 쿠팡으로 가기 →</a>
 <a class="btn bk" href="#" onclick="${bm ? "window.close();location.href='/';return false" : "history.length>1?history.back():location.href='/';return false"}">${bm ? '닫기' : '돌아가기'}</a>
 </main>
-${bm ? `<script>try{history.replaceState(null,'','/${code}?bk=1')}catch(e){}</script>` : `<script>(function(){var T=${SECONDS}*1000,n=document.getElementById('n'),b=document.getElementById('b'),pc=document.getElementById('pc'),g=document.getElementById('g').href,t0=performance.now(),m=0;
+${bm ? `<script>try{history.replaceState(null,'','/${code}b')}catch(e){}</script>` : `<script>(function(){var T=${SECONDS}*1000,n=document.getElementById('n'),b=document.getElementById('b'),pc=document.getElementById('pc'),g=document.getElementById('g').href,t0=performance.now(),m=0;
 function f(now){var e=Math.min(now-t0,T),r=e/T;b.style.width=(r*100)+'%';pc.textContent=Math.floor(r*100)+'%';n.textContent=((T-e)/1000).toFixed(1);if(e>=T){if(!m){m=1;location.replace(g)}return}requestAnimationFrame(f)}
 requestAnimationFrame(f)})();</script>`}
 </body></html>`;
