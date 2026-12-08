@@ -67,7 +67,7 @@
   const link = (p, extra) => SITE.plain ? `role="img" style="cursor:default"${extra || ''}` : `href="${esc(p.url)}" target="_blank" rel="sponsored noopener nofollow"${extra || ''}`;
 
   function nav(cur) {
-    const items = [['home', '홈', '/'], ['all', '🛍 전체상품', '/all'], ...CATS.map(c => [c, c, '/c/' + encodeURIComponent(c)]), ['fav', '♥ 즐겨찾기', '#/fav'], ['talk', '💬 수다방', '#/talk']];
+    const items = [['home', '홈', '/'], ['all', '🛍 전체상품', '/all'], ...CATS.map(c => [c, c, '/c/' + encodeURIComponent(c)]), ['fav', '♥ 즐겨찾기' + (favs().length ? ` <b class="fn">${favs().length}</b>` : ''), '#/fav'], ['talk', '💬 수다방', '#/talk']];
     $('boards').innerHTML = items.map(([k, v, h]) => `<a href="${h}" class="${k === cur ? 'on' : ''}">${v}</a>`).join('');
     $('drop').innerHTML = `<div class="in">${items.slice(1).map(([k, v, h]) => `<a href="${h}">${v}</a>`).join('')}</div>`;
     $('drop').classList.remove('open');
@@ -257,6 +257,15 @@
     };
   }
 
+  function favFab() {
+    const n = favs().length;
+    let f = document.getElementById('favfab');
+    if (!f) { f = document.createElement('a'); f.id = 'favfab'; f.href = '#/fav'; document.body.appendChild(f); }
+    f.hidden = !n || location.hash === '#/fav';
+    f.innerHTML = `♥ 즐겨찾기 <b>${n}</b>`;
+    const a = document.querySelector('#boards a[href="#/fav"]');
+    if (a) a.innerHTML = '♥ 즐겨찾기' + (n ? ` <b class="fn">${n}</b>` : '');
+  }
   function favView() {
     narrow(false);
     nav('fav');
@@ -276,6 +285,7 @@
     if (on) { const a = b.closest('a'), h = a && a.getAttribute('href'); if (h && /^\/[a-z0-9]{4}$/.test(h)) window.open(h + '?bm=1', '_blank'); } // 쿠팡 이동 안내 페이지를 북마크용으로 새 창에 띄운다 (Ctrl+D 안내)
     document.querySelectorAll('[data-fv]').forEach(x => { if (x.dataset.fv === id) { x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); x.textContent = on ? '♥' : '♡'; } });
     if (location.hash === '#/fav' && !on) favView();
+    favFab();
   }, true);
 
   function route() {
@@ -285,6 +295,7 @@
       narrow(false);
       const el = document.querySelector('[data-cat]');
       nav(el ? el.dataset.cat : '');
+      favFab();
       return;
     }
     if (!h) { const pp = decodeURIComponent(location.pathname); h = /^\/(c\/.+|all)$/.test(pp) ? pp : '/'; }
@@ -299,6 +310,7 @@
     else if ((m = h.match(/^\/s\/(.+)/))) catalog('', decodeURIComponent(m[1]));
     else if (h === '/all') catalog('');
     else home();
+    favFab();
   }
 
   { const box = document.querySelector(".hot"), as = box ? [...box.querySelectorAll("a")] : []; if (as.length) { as.sort(() => Math.random() - .5); const n = matchMedia("(max-width:760px)").matches ? 3 : 5; const q = $("q"); const r = (as[n] || as[0]).textContent; q.dataset.sug = r; q.placeholder = r + " 검색해보세요"; as.slice(n).forEach(a => a.remove()); as.slice(0, n).forEach(a => box.appendChild(a)); } } // 추천어 10개 중 칩 3개와 검색창 문구를 랜덤
