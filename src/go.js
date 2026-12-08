@@ -32,7 +32,7 @@ h1{font-size:1.12rem;margin:14px 0 6px;letter-spacing:-.02em}.sub{color:var(--mu
 </style></head><body><main class="card">
 <div class="lg">${logoSvg(site, 'var(--p1)', 'var(--p2)')}${name}</div>
 <div class="ti">${esc(site.title || site.name)}</div>
-${bm ? '<h1>이 상품을 북마크에 추가하세요</h1>\n<p class="sub">아래 상품을 나중에 북마크에서 열면 바로 쿠팡 상품 페이지로 연결돼요</p>' : '<h1>쿠팡으로 이동합니다</h1>\n<p class="sub">아래 상품 페이지로 연결해 드려요</p>'}
+${bm ? '<h1>이 상품을 북마크에 추가하세요</h1>\n<p class="sub">아래 상품을 나중에 북마크에서 열면 기다리지 않고 바로 쿠팡 상품 페이지로 연결돼요</p>' : '<h1>쿠팡으로 이동합니다</h1>\n<p class="sub">아래 상품 페이지로 연결해 드려요</p>'}
 ${prod}
 ${rc}
 <div class="note"><b>안내</b> ${name}은 상품을 소개만 하는 사이트예요. 상품 판매와 배송과 교환과 환불은 쿠팡에서 직접 처리하며 ${name}은 판매 당사자가 아닙니다.</div>
@@ -42,7 +42,7 @@ ${bm ? '<div class="note"><b>북마크 방법</b><br>키보드 <b>Ctrl + D</b> (
 <a class="btn go" id="g" href="${go}" rel="sponsored nofollow noopener">바로 쿠팡으로 가기 →</a>
 <a class="btn bk" href="#" onclick="${bm ? "window.close();location.href='/';return false" : "history.length>1?history.back():location.href='/';return false"}">${bm ? '닫기' : '돌아가기'}</a>
 </main>
-${bm ? `<script>try{history.replaceState(null,'','/${code}')}catch(e){}</script>` : `<script>(function(){var T=${SECONDS}*1000,n=document.getElementById('n'),b=document.getElementById('b'),pc=document.getElementById('pc'),g=document.getElementById('g').href,t0=performance.now(),m=0;
+${bm ? `<script>try{history.replaceState(null,'','/${code}?bk=1')}catch(e){}</script>` : `<script>(function(){var T=${SECONDS}*1000,n=document.getElementById('n'),b=document.getElementById('b'),pc=document.getElementById('pc'),g=document.getElementById('g').href,t0=performance.now(),m=0;
 function f(now){var e=Math.min(now-t0,T),r=e/T;b.style.width=(r*100)+'%';pc.textContent=Math.floor(r*100)+'%';n.textContent=((T-e)/1000).toFixed(1);if(e>=T){if(!m){m=1;location.replace(g)}return}requestAnimationFrame(f)}
 requestAnimationFrame(f)})();</script>`}
 </body></html>`;
