@@ -272,6 +272,7 @@ function spark(h) {
 }
 
 // 스레드 공유 창 주소: 상품명과 가격과 이 페이지 주소와 대가성 문구를 글 내용으로 채워 준다 (500자 제한 안쪽)
+const bandUrl = p => 'https://band.us/plugin/share?body=' + encodeURIComponent(`${String(p.name).slice(0, 80)}${p.price ? ' ' + p.price + '원' : ''}\n${abs('/item/' + p.id)}`) + '&route=' + encodeURIComponent(abs('/item/' + p.id));
 const shareUrl = p => 'https://www.threads.net/intent/post?text=' + encodeURIComponent(`${String(p.name).slice(0, 100)}${p.price ? ' ' + p.price + '원' : ''}\n${abs('/item/' + p.id)}\n\n${DISC}`);
 
 function buildItem(p, list, hist) {
@@ -320,6 +321,7 @@ function buildItem(p, list, hist) {
 <div class="ip-price">${p.price ? `${fmt(p.price)}<small>원</small>` : '가격 확인'}</div>
 <p class="ip-note">쿠팡 파트너스 데이터 기준이며 실제 가격과 재고는 쿠팡에서 바뀔 수 있습니다.</p>
 <a class="ip-cta" href="${esc(p.url)}" target="_blank" rel="sponsored nofollow noopener">쿠팡에서 최신 가격 확인하기</a>
+<div class="ip-sh" role="group" aria-label="공유하기"><button type="button" class="kk" data-sh="kakao" data-u="${esc(abs('/item/' + p.id))}" data-t="${esc(String(p.name).slice(0, 80) + (p.price ? ' ' + fmt(p.price) + '원' : ''))}">💬 카카오톡 공유</button><button type="button" data-sh="copy" data-u="${esc(abs('/item/' + p.id))}">🔗 링크 복사</button><a class="bd2" href="${esc(bandUrl(p))}" target="_blank" rel="noopener nofollow">밴드 공유</a></div>
 <a class="ip-share" href="${esc(shareUrl(p))}" target="_blank" rel="noopener nofollow">스레드에 올리기</a>
 </div></div>
 <section><h2>상품 한눈에 보기</h2><table class="ip-table"><tbody>${facts.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table></section>
@@ -567,7 +569,7 @@ async function seo(req, env, url, ctx, h = {}) {
     const r = route(p);
     if (!r) return null;
     const cache = caches.default;
-    const key = new Request(url.origin + url.pathname + '?v=93&s=' + SITE.id);
+    const key = new Request(url.origin + url.pathname + '?v=94&s=' + SITE.id);
     let miss = false; // 상품 목록은 읽었는데 이 상품만 없을 때
     const gone = () => new Response('<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>상품이 목록에서 빠졌어요</title><body style="font-family:sans-serif;padding:40px;line-height:1.7"><h1>이 상품은 더 이상 목록에 없어요</h1><p>판매가 끝났거나 인기 목록에서 빠진 상품입니다.</p><p><a href="/all">전체 상품 보기</a></p>', { status: 410, headers: { 'content-type': 'text/html;charset=utf-8', 'cache-control': 'public,max-age=3600', 'x-robots-tag': 'noindex' } });
     const gen = async () => {

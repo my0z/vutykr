@@ -268,6 +268,16 @@
     const a = document.querySelector('#boards a[href="#/fav"]');
     if (a) a.innerHTML = '♥ 즐겨찾기' + (n ? ` <b class="fn">${n}</b>` : '');
   }
+  document.addEventListener('click', async e => {
+    const b = e.target.closest && e.target.closest('[data-sh]');
+    if (!b) return;
+    e.preventDefault();
+    const u = b.dataset.u, tx = b.dataset.t || document.title, old = b.textContent;
+    const done = m => { b.textContent = m; setTimeout(() => { b.textContent = old; }, 2200); };
+    const copy = async () => { try { await navigator.clipboard.writeText(u); return true; } catch (er) { const i = document.createElement('input'); i.value = u; document.body.appendChild(i); i.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (x) {} i.remove(); return ok; } };
+    if (b.dataset.sh === 'kakao' && navigator.share) { try { await navigator.share({ title: tx, text: tx, url: u }); } catch (er) {} return; } // 폰에서는 공유창에 카카오톡이 뜬다
+    done((await copy()) ? (b.dataset.sh === 'kakao' ? '복사됨 카카오톡에 붙여넣기' : '✓ 복사했어요') : '길게 눌러 복사하세요');
+  });
   function favView() {
     narrow(false);
     nav('fav');
