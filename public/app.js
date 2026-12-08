@@ -66,6 +66,7 @@
   const favPull = async () => { const st = favState(); if (!st.id) return; const r = await favApi(st.id); if (r.ok && Array.isArray(r.items)) { st.items = r.items; favSave(st); } };
   const askId = () => { let v = prompt('즐겨찾기 아이디를 정해 주세요\n(한글 영문 숫자 2~16자 · 최대 10개 · 6일 동안 저장돼요)', ls.get('favid') || ''); if (v === null) return ''; v = v.trim().toLowerCase(); if (!/^[a-z0-9가-힣_-]{2,16}$/.test(v)) { alert('아이디는 한글 영문 숫자 - _ 만 2~16자로 써 주세요'); return ''; } return v; };
   const toast = m => { let t = document.getElementById('favtoast'); if (!t) { t = document.createElement('div'); t.id = 'favtoast'; t.setAttribute('role', 'status'); document.body.appendChild(t); } t.textContent = m; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), 3200); };
+  let favLock = false;
   const shareRow = (u, t) => `<div class="ip-sh" role="group" aria-label="공유하기"><button type="button" class="kk" data-sh="kakao" data-u="${esc(u)}" data-t="${esc(t)}">💬 카카오톡 공유</button><button type="button" data-sh="copy" data-u="${esc(u)}">🔗 링크 복사</button><a class="bd2" href="https://band.us/plugin/share?body=${encodeURIComponent(t + '\n' + u)}&route=${encodeURIComponent(u)}" target="_blank" rel="noopener nofollow">밴드 공유</a></div>`;
 
 
@@ -324,6 +325,7 @@
     const b = e.target.closest && e.target.closest('[data-fv]');
     if (!b) return;
     e.preventDefault(); e.stopPropagation();
+    if (favLock) return; // 저장하는 중에 연달아 눌러도 섞이지 않게 한다
     const id = String(b.dataset.fv), st = favState(), k = st.items.findIndex(x => String(x.id) === id), on = k < 0;
     let w = null;
     if (on) {
@@ -333,7 +335,9 @@
       st.items.unshift({ id, at: Date.now() });
       if (st.items.length > FMAX) { st.items = st.items.slice(0, FMAX); toast('최대 ' + FMAX + '개예요 가장 오래된 상품이 빠졌어요'); }
     } else st.items.splice(k, 1);
+    favLock = true;
     const r = st.id ? await favApi(st.id, st) : { ok: true };
+    favLock = false;
     if (!r.ok) { if (w) w.close(); toast(r.status === 403 ? (st.fresh ? '이미 쓰는 아이디예요 다른 아이디로 해 주세요' : '이 아이디는 다른 기기에서 정한 거예요') : (r.error || '저장하지 못했어요 잠시 뒤 다시 눌러 주세요')); return; }
     delete st.fresh; ls.set('favid', st.id); favSave(st);
     document.querySelectorAll('[data-fv]').forEach(x => { if (x.dataset.fv === id) { x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); x.textContent = on ? '♥' : '♡'; } });
