@@ -101,3 +101,6 @@ export const skins = {
     + '.head{border-bottom:0}.head .in{min-height:92px}.icons{border:0;background:transparent;padding:0}.icons i{border-radius:3px}.wrap{padding-top:30px}'
     + '.hero{grid-template-columns:1fr}.tiles{grid-template-columns:1fr 1fr 1fr}.tile{min-height:84px;padding:16px}.car{min-height:360px}#boards a{border-radius:0;font-weight:600}#boards a.on{background:transparent;border-bottom:2px solid var(--p1)}.logo{font-weight:800;letter-spacing:.02em}.ip-cta{border-radius:3px}'
 };
+
+// 좁은 화면에서는 모든 사이트가 메인 배너를 한 줄로 쌓는다 (위의 배치 변경이 모바일을 깨지 않게)
+for (const k of Object.keys(skins)) skins[k] += '@media(max-width:1000px){.hero{grid-template-columns:1fr!important}.tiles{order:0!important;grid-template-columns:1fr 1fr!important}.tile{min-height:96px!important}}';
