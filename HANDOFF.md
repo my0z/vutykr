@@ -89,3 +89,4 @@
 - 애드센스 게시자 ID ca-pub-2288471568694039 모든 사이트 적용 (sites/index.js ADS.adsense). 심사 요청 완료. 결과 대기.
 - 카카오 애드핏은 인증코드가 있어야 가입 가능해 제휴 문의 필요.
 - 가이드 보강: noridong moban mogun mohyo 분야마다 3단락씩 추가 (sites/guides/*-more.js).
+- 최근 본 상품(홈 섹션 localStorage rv)과 즐겨찾기 가격 변동 배지(담을 때 가격 pr 저장) 및 가격 내림 알림 토스트 추가.
