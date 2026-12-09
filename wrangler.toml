@@ -48,6 +48,8 @@ routes = [
   { pattern = "mohon.zakgong.com", custom_domain = true },
   { pattern = "zonsal.com", custom_domain = true },
   { pattern = "www.zonsal.com", custom_domain = true },
+  { pattern = "zonsal.kr", custom_domain = true },
+  { pattern = "www.zonsal.kr", custom_domain = true },
   { pattern = "zonsal.co.kr", custom_domain = true },
   { pattern = "www.zonsal.co.kr", custom_domain = true },
 ]

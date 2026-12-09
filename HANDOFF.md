@@ -94,4 +94,4 @@
 - mohon 사이트 이름을 존살로 바꿈 (제목: 존이 추천하는 살림템 리스트). 도메인 zonsal.kr 과 zonsal.co.kr 은 Cloudflare 존 추가 후 domains host redirects 와 wrangler routes 교체 예정.
 
 ## 12월 9일 존살 도메인 전환
-- 대표 zonsal.com (활성). zonsal.kr 과 zonsal.co.kr 은 Cloudflare 대기중 (co.kr 네임서버는 chin 과 rodney). 활성되면 wrangler.toml 에 zonsal.kr www.zonsal.kr zonsal.co.kr www.zonsal.co.kr 라우트 추가 필요 (sites/mohon.js redirects 에는 이미 있음). mohon.zakgong.com 라우트는 301용으로 유지.
+- 대표 zonsal.com (활성). zonsal.kr 과 zonsal.co.kr 도 활성 및 라우트 추가 완료.
