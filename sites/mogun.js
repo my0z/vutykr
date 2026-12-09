@@ -1,6 +1,7 @@
 // 모두의 건강 사이트 설정 — 이 파일 하나만 고치면 이 사이트의 이름과 분야와 검색어와 색상이 바뀝니다
 export default {
   "id": "mogun",
+  "verify": { "naver": "e84b6c11ec3980b1007509dbe840a8e28063c3d5" },
   "seasons": [
     {
       "k": "새해 건강 챙기기",
