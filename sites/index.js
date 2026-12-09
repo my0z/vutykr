@@ -10,6 +10,7 @@ import mohon from './mohon.js';
 import bebepong from './bebepong.js';
 import pemily from './pemily.js';
 import bright from './bright.js';
+import { skins } from './skins.js';
 import AUTO from './auto-promos.json' with { type: 'json' };
 import guideVuty from './guides/vuty.js';
 import guideBodcar from './guides/bodcar.js';
@@ -52,6 +53,7 @@ mogun.theme.extra = bright({ a: '#c8f1ea', b: '#d6f5e0', c: '#dcecff', base: '#f
 mohyo.theme.extra = bright({ a: '#ffd6e6', b: '#ffecc2', c: '#e6dcff', base: '#fff5f9', line: '#fbd5e3', soft: '#ffe6f0', g1: '#db2777', g2: '#f472b6', g3: '#f59e0b', glow: '219,39,119' });
 mohon.theme.extra = bright({ a: '#dcdcff', b: '#ffe9c7', c: '#d9f3ec', base: '#f6f6ff', line: '#dcdcfb', soft: '#ebebff', g1: '#4f46e5', g2: '#818cf8', g3: '#f59e0b', glow: '79,70,229' });
 
+for (const [k, v] of Object.entries({ vuty, bodcar, seareal, zakgong, pemily, bebepong, noridong, moban, mogun, mohyo, mohon })) v.theme.skin = skins[k];
 export const SITES = { vuty, bodcar, seareal, zakgong, pemily, bebepong, noridong, moban, mogun, mohyo, mohon };
 // 광고 (승인받은 뒤 ID만 넣으면 켜진다 · 비어 있으면 아무것도 나오지 않는다)
 // adsense: 'ca-pub-숫자' 한 개로 모든 사이트 · adfit: 사이트마다 광고 단위 'DAN-...' (PC용 728x90 · 모바일용 320x100)
