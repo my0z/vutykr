@@ -67,6 +67,11 @@
   const askId = () => { let v = prompt('즐겨찾기 아이디를 정해 주세요\n(한글 영문 숫자 2~16자 · 최대 10개 · 6일 동안 저장돼요)', ls.get('favid') || ''); if (v === null) return ''; v = v.trim().toLowerCase(); if (!/^[a-z0-9가-힣_-]{2,16}$/.test(v)) { alert('아이디는 한글 영문 숫자 - _ 만 2~16자로 써 주세요'); return ''; } return v; };
   const toast = m => { let t = document.getElementById('favtoast'); if (!t) { t = document.createElement('div'); t.id = 'favtoast'; t.setAttribute('role', 'status'); document.body.appendChild(t); } t.textContent = m; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), 3200); };
   let favLock = false;
+  const pOf = id => products.products.find(p => String(p.id) === String(id));
+  const nfm = n => Number(n || 0).toLocaleString('ko-KR');
+  const rvGet = () => { try { const v = JSON.parse(ls.get('rv') || '[]'); return Array.isArray(v) ? v.map(String) : []; } catch (e) { return []; } };
+  const rvAdd = id => { id = String(id || ''); if (!/^\d+$/.test(id)) return; ls.set('rv', JSON.stringify([id, ...rvGet().filter(x => x !== id)].slice(0, 12))); }; // 최근 본 상품 12개
+  const favChg = x => { const p = pOf(x.id); if (!p || !x.pr || !p.price || p.price === x.pr) return null; const d = x.pr - p.price; return d > 0 ? { c: 'dn', t: '담은 뒤 ' + nfm(d) + '원 ↓' } : { c: 'up', t: '담은 뒤 ' + nfm(-d) + '원 ↑' }; };
   const feedLog = (ty, p, u) => { try { fetch('/api/feed', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ t: ty, p: p ? String(p) : '', u: u || favState().id || '' }), keepalive: true }).catch(() => {}); } catch (er) {} };
   const shareRow = (u, t) => `<div class="ip-sh" role="group" aria-label="공유하기"><button type="button" class="kk" data-sh="kakao" data-u="${esc(u)}" data-t="${esc(t)}">💬 카카오톡 공유</button><button type="button" data-sh="copy" data-u="${esc(u)}">🔗 링크 복사</button><a class="bd2" data-sh="band" href="https://band.us/plugin/share?body=${encodeURIComponent(t + '\n' + u)}&route=${encodeURIComponent(u)}" target="_blank" rel="noopener nofollow">밴드 공유</a></div>`;
 
@@ -91,7 +96,7 @@
 
   const ranked = () => products.products.map((p, i) => ({ ...p, rank: i + 1 })).sort((a, b) => (clicks[b.id] || 0) - (clicks[a.id] || 0) || a.rank - b.rank);
   const card = (p, i, o = {}) => `<a class="pc${i < 8 ? ' a' : ''}" ${ilink(p)}${i < 8 ? ` style="animation-delay:${i * 30}ms"` : ''}>
-    <div class="pi">${img(p)}${o.left ? `<span class="fd">${o.left}</span>` : ''}${o.rank ? `<span class="rkb ${i + (o.off || 0) < 3 ? 'top' : ''}">${i + 1 + (o.off || 0)}</span>` : ''}</div>
+    <div class="pi">${img(p)}${o.left ? `<span class="fd">${o.left}</span>` : ''}${o.chg ? `<span class="pchg ${o.chg.c}">${o.chg.t}</span>` : ''}${o.rank ? `<span class="rkb ${i + (o.off || 0) < 3 ? 'top' : ''}">${i + 1 + (o.off || 0)}</span>` : ''}</div>
     <div class="cn">${esc(p.category)}</div><h3>${esc(p.name)}</h3><div class="sr"><button type="button" class="fv${isFav(p.id) ? ' on' : ''}" data-fv="${esc(p.id)}" aria-pressed="${isFav(p.id)}" aria-label="즐겨찾기">${isFav(p.id) ? '♥' : '♡'}</button>${SITE.plain ? '' : '<button type="button" class="sv" data-sv="1" aria-label="공유"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg><span>공유</span></button>'}</div><div class="pp">${won(p.price)}</div><div class="bt"><span>상품보기</span></div></a>`;
 
   const PROMO2 = SITE.noBanner ? '' : '<div class="promo2" id="promo2" role="complementary" aria-label="제휴 사이트 소개"></div>';
@@ -140,6 +145,7 @@
       <section class="hero"><div class="car" id="car">${slides || `<div class="slide s0 on"><div class="tx"><small>${esc(SITE.heroEmpty.small)}</small><h2>${esc(SITE.heroEmpty.text)}</h2></div></div>`}<button class="cb l" aria-label="이전">‹</button><button class="cb r" aria-label="다음">›</button><div class="dots" id="dots"></div></div><div class="tiles">${SITE.tiles.map(t => `<a class="tile ${t.cls}" href="${esc(encodeURI(t.href))}"><b>${esc(t.title)}</b><span>${esc(t.sub)}</span></a>`).join('')}</div></section>`;
     const restHtml = `
       <section class="icons">${[['전체', '🛍', '/all'], ...CATS.map(c => [c, ICONS[c], '/c/' + encodeURIComponent(c)]), ['수다방', '💬', '#/talk']].map(([n, e, h]) => `<a href="${h}"><i>${e}</i>${n}</a>`).join('')}</section>
+      ${(() => { const l = rvGet().map(pOf).filter(Boolean).slice(0, 6); return l.length >= 2 ? `<section class="sec rvs"><div class="sh"><h2>👀 최근 본 <em>상품</em></h2><button type="button" class="rvx" data-rvx="1">지우기</button></div><div class="pg">${l.map((p, i) => card(p, i)).join('')}</div></section>` : ''; })()}
       ${(SITE.types || []).length ? `<section class="sec"><div class="sh"><h2>♨️ 온수기 <em>종류</em></h2></div><div class="types">${SITE.types.map(t => `<a href="${t.href}"><img src="${t.img}" alt="${esc(t.name)} 온수기 그림" loading="lazy" width="320" height="220"><b>${esc(t.name)}</b><small>${esc(t.text)}</small></a>`).join('')}</div><p class="hint">직접 그린 그림입니다</p></section>` : ''}
       <section class="sec"><div class="sh"><h2>🔥 실시간 <em>BEST 랭킹</em></h2><a href="/all">전체보기 ›</a></div><div class="railw"><button class="rb l" aria-label="이전">‹</button><div class="rail" id="rail">${railP.map((p, i) => card(p, i, { rank: 1 })).join('') || '<p class="empty">상품을 준비 중이에요</p>'}</div><button class="rb r" aria-label="다음">›</button></div></section>
       ${(() => { const h = r.filter(p => p.price >= 100000).slice(0, 8); return h.length >= 4 ? `<section class="sec"><div class="sh"><h2>💎 10만원 이상 <em>프리미엄 인기템</em></h2><a href="/all">전체보기 ›</a></div><div class="pg">${h.map((p, i) => card(p, i)).join('')}</div></section>` : ''; })()}
@@ -321,11 +327,17 @@
       const head = mine
         ? `<div class="ph"><h1>♥ 내 즐겨찾기</h1><span class="hint">${id ? '아이디 <b>' + esc(id) + '</b> · ' : ''}${l.length}/${FMAX}개 · 6일 지나면 오래된 것부터 지워져요</span></div>${id ? `<p class="fnote">아래 버튼으로 이 목록을 공유할 수 있어요</p>${shareRow(su, id + '님의 즐겨찾기 ' + l.length + '개').replace(/data-sh="(kakao|copy|band)"/g, 'data-sh="$1" data-l="' + esc(id) + '"')}` : '<p class="fnote">상품의 ♡ 를 처음 누를 때 아이디를 정해요</p>' + (l.length ? '<button type="button" class="btn main" data-fid="1" style="margin-top:8px">아이디 정하고 저장하기</button>' : '')}`
         : `<div class="ph"><h1>♥ ${esc(other)}님의 즐겨찾기</h1><span class="hint">${l.length}개 상품</span></div><a class="btn" href="#/fav" style="margin-top:8px;display:inline-block">내 즐겨찾기 보기</a>`;
-      view.innerHTML = `${head}<div class="pg" id="pg" style="margin-top:14px">${l.map((o, i) => card(o.p, i, { left: left(o.x) })).join('') || '<p class="empty">저장된 상품이 없어요</p>'}</div>`;
+      view.innerHTML = `${head}<div class="pg" id="pg" style="margin-top:14px">${l.map((o, i) => card(o.p, i, { left: left(o.x), chg: favChg(o.x) })).join('') || '<p class="empty">저장된 상품이 없어요</p>'}</div>`;
     };
     if (!mine) { view.innerHTML = '<p class="hint">불러오는 중</p>'; const r = await favApi(other); items = r.ok ? favPrune(r.items || []) : []; id = other; }
     draw();
   }
+  document.addEventListener('click', e => { // 상품 카드를 누르면 최근 본 상품에 넣는다 · 지우기 버튼
+    if (e.target.closest && e.target.closest('[data-rvx]')) { e.preventDefault(); ls.set('rv', '[]'); const s = e.target.closest('.rvs'); if (s) s.remove(); return; }
+    const a = e.target.closest && e.target.closest('a.pc');
+    if (!a || e.target.closest('[data-fv],[data-sv]')) return;
+    const f = a.querySelector('[data-fv]'); if (f) rvAdd(f.dataset.fv);
+  }, true);
   document.addEventListener('click', e => { // 상품 카드의 공유 버튼: 단축 주소(끝에 s)로 공유창을 연다
     const sv = e.target.closest && e.target.closest('[data-sv]');
     if (!sv) return;
@@ -358,7 +370,7 @@
       if (!st.id) { const nid = askId(); if (!nid) return; st.id = nid; st.token = Math.random().toString(36).slice(2) + Date.now().toString(36); st.fresh = 1; }
       const a = b.closest('a'), h = a && a.getAttribute('href');
       if (h && /^\/[a-z0-9]{4}$/.test(h)) { try { w = window.open('', '_blank'); if (w) w.location = h + '?bm=1'; } catch (er) {} } // 쿠팡 이동 안내 페이지를 북마크용으로 새 창에 띄운다
-      st.items.unshift({ id, at: Date.now() });
+      st.items.unshift({ id, at: Date.now(), pr: (pOf(id) || {}).price || 0 });
       if (st.items.length > FMAX) { st.items = st.items.slice(0, FMAX); toast('최대 ' + FMAX + '개예요 가장 오래된 상품이 빠졌어요'); }
     } else st.items.splice(k, 1);
     favLock = true;
@@ -423,6 +435,9 @@
       if (c) clicks = c;
     } catch (e) {}
     route();
-    favPull().then(() => { favFab(); document.querySelectorAll('[data-fv]').forEach(x => { const on = isFav(x.dataset.fv); x.classList.toggle('on', on); x.textContent = on ? '♥' : '♡'; }); if (location.hash === '#/fav') route(); }).catch(() => {});
+    { const m = location.pathname.match(/^\/item\/(\d+)/); if (m) rvAdd(m[1]); }
+    favPull().then(() => {
+      try { const st = favState(), dn = st.items.filter(x => { const c = favChg(x); return c && c.c === 'dn'; }), dk = new Date().toISOString().slice(0, 10); if (dn.length && ls.get('fdrop') !== dk) { ls.set('fdrop', dk); setTimeout(() => toast('♥ 즐겨찾기한 상품 ' + dn.length + '개 가격이 내렸어요 · 즐겨찾기에서 확인하세요'), 2500); } } catch (er) {}
+ favFab(); document.querySelectorAll('[data-fv]').forEach(x => { const on = isFav(x.dataset.fv); x.classList.toggle('on', on); x.textContent = on ? '♥' : '♡'; }); if (location.hash === '#/fav') route(); }).catch(() => {});
   })();
 })();

@@ -192,3 +192,7 @@ footer .disc{color:var(--ink);max-width:720px;margin:12px auto}
 #feedbar.on{transform:translate(-50%,0);opacity:1}
 #feedbar span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #feedbar em{font-style:normal;font-weight:700;color:#ffd666}
+
+.pchg{position:absolute;left:6px;top:6px;z-index:1;padding:3px 7px;border-radius:999px;font-size:11px;font-weight:700;color:#fff;background:#e5484d}
+.pchg.dn{background:#12a150}
+.rvx{margin-left:auto;border:0;background:none;color:#888;font-size:12px;cursor:pointer;padding:4px 6px}

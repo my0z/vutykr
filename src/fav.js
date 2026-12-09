@@ -3,7 +3,7 @@ const DAY = 864e5, TTL = 6 * DAY, MAX = 10;
 const ID_RE = /^[a-z0-9가-힣_-]{2,16}$/;
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 const clean = items => (Array.isArray(items) ? items : [])
-  .map(x => ({ id: String((x && x.id) ?? ''), at: Math.min(Number(x && x.at) || 0, Date.now()) }))
+  .map(x => ({ id: String((x && x.id) ?? ''), at: Math.min(Number(x && x.at) || 0, Date.now()), pr: Math.max(0, Math.min(Math.round(Number(x && x.pr) || 0), 1e9)) })) // pr: 담을 때 가격 (가격 변동 표시용)
   .filter(x => /^\d{1,20}$/.test(x.id) && Date.now() - x.at < TTL)
   .filter((x, i, a) => a.findIndex(y => y.id === x.id) === i)
   .sort((a, b) => b.at - a.at).slice(0, MAX);
