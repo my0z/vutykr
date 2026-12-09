@@ -90,4 +90,5 @@
 - 카카오 애드핏은 인증코드가 있어야 가입 가능해 제휴 문의 필요.
 - 가이드 보강: noridong moban mogun mohyo 분야마다 3단락씩 추가 (sites/guides/*-more.js).
 - 최근 본 상품(홈 섹션 localStorage rv)과 즐겨찾기 가격 변동 배지(담을 때 가격 pr 저장) 및 가격 내림 알림 토스트 추가.
-- 새 사이트 모두의 혼살(mohon) 추가: 1인가구 살림 중심에 주방 분야를 섞은 10개 분야. 임시 주소 mohon.zakgong.com (정식 도메인 정하면 domains host redirects 와 wrangler routes 교체).
+- 새 사이트 존살(mohon) 추가: 1인가구 살림 중심에 주방 분야를 섞은 10개 분야. 임시 주소 mohon.zakgong.com (정식 도메인 정하면 domains host redirects 와 wrangler routes 교체).
+- mohon 사이트 이름을 존살로 바꿈 (제목: 존이 추천하는 살림템 리스트). 도메인 zonsal.kr 과 zonsal.co.kr 은 Cloudflare 존 추가 후 domains host redirects 와 wrangler routes 교체 예정.
