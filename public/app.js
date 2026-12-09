@@ -98,11 +98,11 @@
   async function feedTicker() { // 메인 맨 위 한 줄 알림: 최근 즐겨찾기와 공유를 돌아가며 보여준다
     let r; try { r = await (await fetch('/api/feed')).json(); } catch (er) { return; }
     const L = (r && r.items || []).map(x => { const w = x.u ? '<b>' + esc(x.u) + '</b>님이' : '누군가'; const n = esc(x.name || ''); return x.t === 'f' ? `♥ ${w} <em>${n}</em> 즐겨찾기에 담았어요` : x.t === 's' ? `🔗 ${w} <em>${n}</em> 공유했어요` : `🔗 ${w} 즐겨찾기 목록을 공유했어요`; });
-    const h = document.getElementById('car'); if (!L.length || !h || document.getElementById('feedbar')) return;
-    const d = document.createElement('div'); d.id = 'feedbar'; d.setAttribute('role', 'status'); d.innerHTML = '<span></span>';
-    h.closest('section').before(d);
-    let i = 0; const s = d.firstChild, show = () => { s.classList.remove('in'); void s.offsetWidth; s.innerHTML = L[i++ % L.length]; s.classList.add('in'); };
-    show(); if (L.length > 1) setInterval(() => { if (d.isConnected) show(); }, 4500);
+    if (!L.length || document.getElementById('feedbar')) return;
+    const d = document.createElement('div'); d.id = 'feedbar'; d.setAttribute('role', 'status'); document.body.appendChild(d);
+    let i = 0; const N = Math.min(L.length, 3); // 최근 3건을 차례로 띄우고 사라진다
+    const next = () => { if (i >= N || !location.hash.match(/^(#\/?)?$/)) { d.remove(); return; } d.innerHTML = '<span>' + L[i++] + '</span>'; d.classList.add('on'); setTimeout(() => { d.classList.remove('on'); setTimeout(next, 700); }, 4200); };
+    setTimeout(next, 1200);
   }
   function home() {
     setTitle(HT);

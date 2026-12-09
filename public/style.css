@@ -188,8 +188,7 @@ footer .disc{color:var(--ink);max-width:720px;margin:12px auto}
 .sr{display:flex;justify-content:flex-end;margin:6px 0 0}.sr .sv{position:static;top:auto;right:auto;box-shadow:none;background:var(--soft);border:1px solid var(--line);color:var(--ink)}
 .sr{gap:6px;align-items:center}.sr .fv{position:static;top:auto;right:auto;box-shadow:none;background:var(--soft);border:1px solid var(--line);color:var(--ink);flex:none}.sr .fv.on{color:#be123c;border-color:#be123c}
 
-#feedbar{margin:0 0 10px;padding:9px 14px;border-radius:10px;background:#fff7e6;border:1px solid #ffe2a8;color:#5a4300;font-size:13px;line-height:1.4;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#feedbar{position:fixed;top:12px;left:50%;transform:translate(-50%,-140%);z-index:2147483600;max-width:calc(100vw - 24px);padding:10px 16px;border-radius:999px;background:#2b2b2b;color:#fff;font-size:13px;line-height:1.4;box-shadow:0 6px 20px rgba(0,0,0,.25);opacity:0;transition:transform .45s ease,opacity .45s ease;pointer-events:none}
+#feedbar.on{transform:translate(-50%,0);opacity:1}
 #feedbar span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#feedbar span.in{animation:fdin .5s ease}
-#feedbar em{font-style:normal;font-weight:700}
-@keyframes fdin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#feedbar em{font-style:normal;font-weight:700;color:#ffd666}
