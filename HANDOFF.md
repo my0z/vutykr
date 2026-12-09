@@ -82,3 +82,10 @@
 ## 환경 메모
 - 이 클라우드 세션의 프록시 허용 목록에 사이트 도메인과 api.cloudflare.com 이 있다. 환경 변수 `CLOUDFLARE_API_TOKEN` 으로 D1 조회가 된다(존 DNS 와 라우트 권한은 없음).
 - GitHub GraphQL 은 막혀 있어 `gh api` REST 를 쓴다. 워크플로 실행은 `gh api repos/my0z/vutykr/actions/workflows/<파일>/dispatches -f ref=main`.
+
+## 12월 9일 작업 기록
+- 메인 한 줄 알림(상단 팝업) 추가: src/feed.js D1 feed 표 (30일 보관). 관리자 페이지(/0)에 즐겨찾기와 공유 내역 표 추가.
+- 네이버 소유확인 태그 mogun mohyo 적용. 서치콘솔과 서치어드바이저 사이트맵 제출 완료.
+- 애드센스 게시자 ID ca-pub-2288471568694039 모든 사이트 적용 (sites/index.js ADS.adsense). 심사 요청 완료. 결과 대기.
+- 카카오 애드핏은 인증코드가 있어야 가입 가능해 제휴 문의 필요.
+- 가이드 보강: noridong moban mogun mohyo 분야마다 3단락씩 추가 (sites/guides/*-more.js).

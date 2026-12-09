@@ -30,6 +30,6 @@ async function run(req, env, getProducts) {
   const same = await env.DB.prepare('SELECT 1 x FROM feed WHERE t = ? AND u = ? AND p = ? AND ts > ? LIMIT 1').bind(t, u, p, now - 600000).first();
   if (recent || same) return json({ ok: true, skip: 1 });
   await env.DB.prepare('INSERT INTO feed (ts, t, u, p, ih) VALUES (?, ?, ?, ?, ?)').bind(now, t, u, p, ih).run();
-  if (Math.random() < 0.02) await env.DB.prepare('DELETE FROM feed WHERE ts < ?').bind(now - 3 * 864e5).run().catch(() => {});
+  if (Math.random() < 0.02) await env.DB.prepare('DELETE FROM feed WHERE ts < ?').bind(now - 30 * 864e5).run().catch(() => {});
   return json({ ok: true });
 }

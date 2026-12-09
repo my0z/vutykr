@@ -201,11 +201,14 @@ async function admin(req, env, url) {
   const uq = (a, b) => env.DB.prepare("SELECT COUNT(DISTINCT CASE WHEN type='view' THEN vid END) u FROM hits WHERE bot=0 AND ts>=? AND ts<?").bind(a, b).first().then(r => (r && r.u) || 0).catch(() => 0);
   const [uToday, uYest, uYestSame] = await Promise.all([uq(t0, now + 1), uq(t0 - DAY, t0), uq(t0 - DAY, now - DAY + 1)]);
   // 신규와 재방문 (접속 주소 해시 기준 추정) / 요일별 / 분야별 클릭
-  const [nr, wk, cl, pj] = await Promise.all([
+  const fq = (sql, ...b) => env.DB.prepare(sql).bind(...b).all().then(r => r.results || []).catch(() => []);
+  const [nr, wk, cl, pj, fdRows, fdTop] = await Promise.all([
     q(env, `SELECT COUNT(DISTINCT iph) n, COUNT(DISTINCT CASE WHEN EXISTS (SELECT 1 FROM hits o WHERE o.iph=hits.iph AND o.ts<?) THEN iph END) r FROM hits ${W} AND type='view' AND iph<>''`, since, since),
     q(env, `SELECT CAST(strftime('%w',${KST},'unixepoch') AS INTEGER) k, COUNT(*) c FROM hits ${W} AND type='view' GROUP BY k`, since),
     q(env, `SELECT pid, COUNT(*) c FROM hits ${W} AND type='click' GROUP BY pid`, since),
-    env.DATA.get('products').then(x => JSON.parse(x || 'null')).catch(() => null)
+    env.DATA.get('products').then(x => JSON.parse(x || 'null')).catch(() => null),
+    fq('SELECT ts, t, u, p FROM feed ORDER BY id DESC LIMIT 100'),
+    fq('SELECT t, p, COUNT(*) c FROM feed WHERE p<>\'\' AND ts>=? GROUP BY t, p ORDER BY c DESC LIMIT 20', since)
   ]);
   const catOf = Object.fromEntries(((pj && pj.products) || []).map(p => [String(p.id), p.category]));
   const byCat = {}; cl.forEach(r => { const c = catOf[String(r.pid)] || '목록에서 빠진 상품'; byCat[c] = (byCat[c] || 0) + r.c; });
@@ -270,6 +273,11 @@ async function admin(req, env, url) {
   const hmax = Math.max(1, ...hrows.map(r => r.c));
   const hours = `<div class="hours">${hrows.map(r => `<div title="${r.k} ${r.c}"><i style="height:${Math.round(r.c / hmax * 100)}%"></i><small>${r.k.replace('시', '')}</small></div>`).join('')}</div>`;
   const kst = ts => new Date(ts + 9 * 3600e3).toISOString().slice(5, 16).replace('T', ' ');
+  const pnm = Object.fromEntries(((pj && pj.products) || []).map(p => [String(p.id), p.name]));
+  const fkind = { f: '♥ 즐겨찾기', s: '🔗 공유', l: '🔗 목록 공유' };
+  const feedHtml = `<section class="box" style="margin-top:12px"><h2>즐겨찾기와 공유 내역 (최근 100건)</h2><p class="mute">누가 어떤 상품을 즐겨찾기에 담았고 무엇을 공유했는지 보여 줍니다. 30일 동안 보관합니다. 공유한 사람이 아이디를 정하지 않았으면 비어 있습니다.</p>
+<div class="wrap"><table><tr><th>시간</th><th>종류</th><th>아이디</th><th>상품</th></tr>${fdRows.map(r => `<tr><td>${kst(r.ts)}</td><td>${fkind[r.t] || esc(r.t)}</td><td>${esc(r.u || '-')}</td><td>${r.p ? `<a href="/item/${esc(r.p)}" target="_blank" rel="noopener">${esc((pnm[r.p] || '목록에서 빠진 상품').slice(0, 40))}</a>` : '즐겨찾기 목록'}</td></tr>`).join('') || '<tr><td colspan="4" class="mute">아직 내역이 없습니다</td></tr>'}</table></div>
+<h2 style="margin-top:16px">기간 안에 많이 담고 공유한 상품 (${ranges[d]})</h2><div class="wrap"><table><tr><th>종류</th><th>상품</th><th>횟수</th></tr>${fdTop.map(r => `<tr><td>${fkind[r.t] || esc(r.t)}</td><td>${esc((pnm[r.p] || '목록에서 빠진 상품').slice(0, 40))}</td><td>${r.c}</td></tr>`).join('') || '<tr><td colspan="3" class="mute">내역이 없습니다</td></tr>'}</table></div></section>`;
   const tabs = Object.entries(ranges).map(([k, v]) => `<a href="/0?d=${k}" class="${Number(k) === d ? 'on' : ''}">${v}</a>`).join('');
 
   const html = `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>통계 | ${esc0(SITE.name)}</title>
@@ -341,6 +349,7 @@ ${recent.map(r => `<tr><td>${kst(r.ts)}</td><td><span class="tag ${r.type}">${r.
 </table></div></section>
 <section class="box" style="margin-top:12px"><h2>배너 모아보기 (최근 10개 · 전체 ${PROMOS.length}개)</h2><p class="mute">이 사이트에서는 자기 사이트 배너를 뺀 나머지가 무작위로 하나씩 보입니다. 이미지를 누르면 크게 보입니다.</p><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px">${PROMOS.slice(-10).reverse().map(b => `<div><a href="${esc0(SITE.host)}/promo/${esc0(b.id)}-w.webp?v=7" class="zoom"><picture><source media="(min-width:761px)" srcset="${esc0(SITE.host)}/promo/${esc0(b.id)}-w.webp?v=7"><img src="${esc0(SITE.host)}/promo/${esc0(b.id)}-n.webp?v=7" alt="${esc0(b.text)}" loading="lazy" style="width:100%;border-radius:10px;display:block"></picture></a><small class="mute">${esc0(b.id)} · ${esc0(b.site)} · <a href="${esc0(b.url)}" target="_blank" rel="noopener nofollow">링크</a>${b.site === SITE.id ? ' (이 사이트 배너)' : ''} · ${esc0(b.text)}</small></div>`).join('')}</div></section>
 <section class="box" style="margin-top:12px"><h2>실시간 배너 (<span id="lc">0</span>개)</h2><p class="mute">매시간 새 사진으로 만들어 보여 줍니다. 이미지를 누르면 크게 보입니다. 사진과 문구가 어긋나면 삭제를 누르세요. 그 사진은 다시 나오지 않습니다.</p><div id="live" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px"></div></section>
+${feedHtml}
 <section class="box" style="margin-top:12px"><h2>커뮤니티 관리</h2>
 <div class="wrap"><table><tr><th>번호</th><th>게시판</th><th>제목</th><th>작성자</th><th>댓글</th><th>좋아요</th><th>시간</th><th></th></tr>
 ${mPosts.map(r => `<tr><td>${r.id}</td><td>${esc(r.board)}</td><td>${esc(r.title.slice(0, 30))}</td><td>${esc(r.nick)}</td><td>${r.ccount}</td><td>${r.likes}</td><td>${kst(r.ts)}</td><td><button onclick="del('posts',${r.id})">삭제</button></td></tr>`).join('') || '<tr><td colspan="8" class="mute">글이 없습니다</td></tr>'}
