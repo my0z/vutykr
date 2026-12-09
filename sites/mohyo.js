@@ -1,6 +1,7 @@
 // 모두의 효도 사이트 설정 — 이 파일 하나만 고치면 이 사이트의 이름과 분야와 검색어와 색상이 바뀝니다
 export default {
   "id": "mohyo",
+  "verify": { "naver": "7e4adcb03bbe8dbebef3dfbd716679d2b074db7b" },
   "seasons": [
     {
       "k": "어버이날 효도 선물",
