@@ -56,6 +56,13 @@ export const EN = {
     홍삼인삼: ['red ginseng extract sticks', 'a red ginseng gift box', 'a jar of red ginseng extract'], 콜라겐: ['collagen powder sticks', 'a collagen supplement jar', 'collagen jelly sticks'],
     관절뼈: ['a glucosamine supplement bottle', 'calcium and magnesium tablets', 'a joint health supplement jar'], 다이어트보조: ['a protein shake powder container', 'a dietary fiber supplement jar', 'a protein bar box'],
   },
+  mohon: {
+    '1인주방': ['a small rice cooker', 'a compact air fryer', 'an electric kettle'], 주방용품: ['a set of food storage containers', 'a non stick frying pan', 'kitchen utensils set'],
+    소형가전: ['a cordless stick vacuum', 'a small desk fan circulator', 'a compact dehumidifier'], 수납정리: ['plastic storage boxes', 'a clothes rack hanger', 'a metal storage shelf'],
+    청소세탁: ['a folding clothes drying rack', 'laundry detergent bottle', 'a lint roller'], 침구패브릭: ['a single bed comforter', 'a mattress topper', 'blackout curtains'],
+    욕실용품: ['a shower head with filter', 'a bathroom wall shelf', 'stack of bath towels'], 간편식: ['instant rice bowls', 'a frozen meal box', 'cup noodles'],
+    원룸인테리어: ['a bedside mood lamp', 'a folding table', 'a full length mirror'], 안전방범: ['a door security chain guard', 'a home security camera', 'a personal safety alarm'],
+  },
   mohyo: {
     안마기: ['a handheld massage gun', 'a neck and shoulder massager', 'a foot massager machine'], 보행안전: ['a folding walking cane', 'a rollator walker', 'a bathroom safety grab bar'],
     혈압혈당: ['an arm blood pressure monitor', 'a blood glucose meter', 'a digital thermometer'], 돋보기시력: ['a handheld magnifying glass', 'a reading magnifier with LED light', 'a pair of reading glasses'],
