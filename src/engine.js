@@ -3,6 +3,7 @@ import { providerSearch } from './providers.js';
 // 사이트 하나가 하는 일 전부 (상품 갱신과 짧은 링크와 이미지와 요청 처리) — 사이트마다 설정만 다르고 코드는 이 하나를 같이 쓴다
 import { goPage } from './go.js';
 import { favApi, favShare } from './fav.js';
+import { feedApi } from './feed.js';
 import { pingIndexNow } from './indexnow.js';
 const HOST = 'https://api-gateway.coupang.com';
 const BASE = '/v2/providers/affiliate_open_api/apis/openapi/v1/products';
@@ -404,6 +405,7 @@ const handler = {
     if (path === '/0/bn' || path === '/0/bn.json') return bannerAdmin(req, env, url);
     if (/^\/i\/\d+$/.test(path)) return image(req, url, ctx, env);
     if (path.startsWith('/f/') && path.length > 3) { let fid = ''; try { fid = decodeURIComponent(path.slice(3)); } catch (er) {} const fd = await getProducts(env).catch(() => null); return favShare(env, SITE, fid, fd && fd.products); }
+    if (path === '/api/feed') return feedApi(req, env, getProducts);
     if (path.startsWith('/api/fav/')) { const fr = await favApi(req, env, url); if (fr) return fr; }
     if (path === '/api/clicks') return new Response(JSON.stringify(await getClicks(env, ctx)), { headers: { 'content-type': 'application/json', 'cache-control': 'public,max-age=60,stale-while-revalidate=300' } });
     if (/^\/api\/(posts|comments)(\/|$)/.test(path)) {

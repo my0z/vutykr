@@ -67,7 +67,8 @@
   const askId = () => { let v = prompt('즐겨찾기 아이디를 정해 주세요\n(한글 영문 숫자 2~16자 · 최대 10개 · 6일 동안 저장돼요)', ls.get('favid') || ''); if (v === null) return ''; v = v.trim().toLowerCase(); if (!/^[a-z0-9가-힣_-]{2,16}$/.test(v)) { alert('아이디는 한글 영문 숫자 - _ 만 2~16자로 써 주세요'); return ''; } return v; };
   const toast = m => { let t = document.getElementById('favtoast'); if (!t) { t = document.createElement('div'); t.id = 'favtoast'; t.setAttribute('role', 'status'); document.body.appendChild(t); } t.textContent = m; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), 3200); };
   let favLock = false;
-  const shareRow = (u, t) => `<div class="ip-sh" role="group" aria-label="공유하기"><button type="button" class="kk" data-sh="kakao" data-u="${esc(u)}" data-t="${esc(t)}">💬 카카오톡 공유</button><button type="button" data-sh="copy" data-u="${esc(u)}">🔗 링크 복사</button><a class="bd2" href="https://band.us/plugin/share?body=${encodeURIComponent(t + '\n' + u)}&route=${encodeURIComponent(u)}" target="_blank" rel="noopener nofollow">밴드 공유</a></div>`;
+  const feedLog = (ty, p, u) => { try { fetch('/api/feed', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ t: ty, p: p ? String(p) : '', u: u || favState().id || '' }), keepalive: true }).catch(() => {}); } catch (er) {} };
+  const shareRow = (u, t) => `<div class="ip-sh" role="group" aria-label="공유하기"><button type="button" class="kk" data-sh="kakao" data-u="${esc(u)}" data-t="${esc(t)}">💬 카카오톡 공유</button><button type="button" data-sh="copy" data-u="${esc(u)}">🔗 링크 복사</button><a class="bd2" data-sh="band" href="https://band.us/plugin/share?body=${encodeURIComponent(t + '\n' + u)}&route=${encodeURIComponent(u)}" target="_blank" rel="noopener nofollow">밴드 공유</a></div>`;
 
 
   const ICONS = SITE.icons;
@@ -94,6 +95,15 @@
     <div class="cn">${esc(p.category)}</div><h3>${esc(p.name)}</h3><div class="sr"><button type="button" class="fv${isFav(p.id) ? ' on' : ''}" data-fv="${esc(p.id)}" aria-pressed="${isFav(p.id)}" aria-label="즐겨찾기">${isFav(p.id) ? '♥' : '♡'}</button>${SITE.plain ? '' : '<button type="button" class="sv" data-sv="1" aria-label="공유"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg><span>공유</span></button>'}</div><div class="pp">${won(p.price)}</div><div class="bt"><span>상품보기</span></div></a>`;
 
   const PROMO2 = SITE.noBanner ? '' : '<div class="promo2" id="promo2" role="complementary" aria-label="제휴 사이트 소개"></div>';
+  async function feedTicker() { // 메인 맨 위 한 줄 알림: 최근 즐겨찾기와 공유를 돌아가며 보여준다
+    let r; try { r = await (await fetch('/api/feed')).json(); } catch (er) { return; }
+    const L = (r && r.items || []).map(x => { const w = x.u ? '<b>' + esc(x.u) + '</b>님이' : '누군가'; const n = esc(x.name || ''); return x.t === 'f' ? `♥ ${w} <em>${n}</em> 즐겨찾기에 담았어요` : x.t === 's' ? `🔗 ${w} <em>${n}</em> 공유했어요` : `🔗 ${w} 즐겨찾기 목록을 공유했어요`; });
+    const h = document.getElementById('car'); if (!L.length || !h || document.getElementById('feedbar')) return;
+    const d = document.createElement('div'); d.id = 'feedbar'; d.setAttribute('role', 'status'); d.innerHTML = '<span></span>';
+    h.closest('section').before(d);
+    let i = 0; const s = d.firstChild, show = () => { s.classList.remove('in'); void s.offsetWidth; s.innerHTML = L[i++ % L.length]; s.classList.add('in'); };
+    show(); if (L.length > 1) setInterval(() => { if (d.isConnected) show(); }, 4500);
+  }
   function home() {
     setTitle(HT);
     narrow(false);
@@ -159,6 +169,7 @@
     const rest = () => {
     if (!car.isConnected) return;
     view.insertAdjacentHTML('beforeend', restHtml);
+    feedTicker();
     if (window.promoShow) window.promoShow($('promo2')); // 페이지 중앙 배너
     // 화면 밖 구역은 그리기를 건너뛰지만 화면 가까이(1200px) 오면 미리 그려서 이미지가 늦게 뜨지 않게 한다
     if (io) {
@@ -286,7 +297,10 @@
   document.addEventListener('click', async e => {
     const b = e.target.closest && e.target.closest('[data-sh]');
     if (!b) return;
+    const pc = b.closest('[data-p]'), pid = b.dataset.p || (pc ? pc.dataset.p : '') || '';
+    if (b.dataset.sh === 'band') { if (pid) feedLog('s', pid); else if (b.dataset.l) feedLog('l', '', b.dataset.l); return; }
     e.preventDefault();
+    if (pid) feedLog('s', pid); else if (b.dataset.l) feedLog('l', '', b.dataset.l);
     const u = b.dataset.u, tx = b.dataset.t || document.title, old = b.textContent;
     const done = m => { b.textContent = m; setTimeout(() => { b.textContent = old; }, 2200); };
     const copy = async () => { try { await navigator.clipboard.writeText(u); return true; } catch (er) { const i = document.createElement('input'); i.value = u; document.body.appendChild(i); i.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (x) {} i.remove(); return ok; } };
@@ -305,7 +319,7 @@
       const left = x => Math.max(1, Math.ceil((FTTL - (Date.now() - x.at)) / FDAY)) + '일 남음';
       const su = id ? location.origin + '/f/' + encodeURIComponent(id) : '';
       const head = mine
-        ? `<div class="ph"><h1>♥ 내 즐겨찾기</h1><span class="hint">${id ? '아이디 <b>' + esc(id) + '</b> · ' : ''}${l.length}/${FMAX}개 · 6일 지나면 오래된 것부터 지워져요</span></div>${id ? `<p class="fnote">아래 버튼으로 이 목록을 공유할 수 있어요</p>${shareRow(su, id + '님의 즐겨찾기 ' + l.length + '개')}` : '<p class="fnote">상품의 ♡ 를 처음 누를 때 아이디를 정해요</p>' + (l.length ? '<button type="button" class="btn main" data-fid="1" style="margin-top:8px">아이디 정하고 저장하기</button>' : '')}`
+        ? `<div class="ph"><h1>♥ 내 즐겨찾기</h1><span class="hint">${id ? '아이디 <b>' + esc(id) + '</b> · ' : ''}${l.length}/${FMAX}개 · 6일 지나면 오래된 것부터 지워져요</span></div>${id ? `<p class="fnote">아래 버튼으로 이 목록을 공유할 수 있어요</p>${shareRow(su, id + '님의 즐겨찾기 ' + l.length + '개').replace(/data-sh="(kakao|copy|band)"/g, 'data-sh="$1" data-l="' + esc(id) + '"')}` : '<p class="fnote">상품의 ♡ 를 처음 누를 때 아이디를 정해요</p>' + (l.length ? '<button type="button" class="btn main" data-fid="1" style="margin-top:8px">아이디 정하고 저장하기</button>' : '')}`
         : `<div class="ph"><h1>♥ ${esc(other)}님의 즐겨찾기</h1><span class="hint">${l.length}개 상품</span></div><a class="btn" href="#/fav" style="margin-top:8px;display:inline-block">내 즐겨찾기 보기</a>`;
       view.innerHTML = `${head}<div class="pg" id="pg" style="margin-top:14px">${l.map((o, i) => card(o.p, i, { left: left(o.x) })).join('') || '<p class="empty">저장된 상품이 없어요</p>'}</div>`;
     };
@@ -321,7 +335,7 @@
     const u = location.origin + h + 's', n = a.querySelector('h3'), pr = a.querySelector('.pp'), t = ((n ? n.textContent : '') + (pr ? ' ' + pr.textContent : '')).trim().slice(0, 100);
     let sh = document.getElementById('shsheet');
     if (!sh) { sh = document.createElement('div'); sh.id = 'shsheet'; document.body.appendChild(sh); sh.addEventListener('click', ev => { if (ev.target === sh || ev.target.closest('[data-x]')) sh.hidden = true; }); }
-    sh.innerHTML = `<div class="shc" role="dialog" aria-label="공유하기"><b>${esc(t)}</b>${shareRow(u, t)}<button type="button" class="shx" data-x="1">닫기</button></div>`;
+    sh.innerHTML = `<div class="shc" data-p="${esc(((a.querySelector('[data-fv]') || {dataset:{}}).dataset.fv) || '')}" role="dialog" aria-label="공유하기"><b>${esc(t)}</b>${shareRow(u, t)}<button type="button" class="shx" data-x="1">닫기</button></div>`;
     sh.hidden = false;
   }, true);
   document.addEventListener('click', async e => {
@@ -352,6 +366,7 @@
     favLock = false;
     if (!r.ok) { if (w) w.close(); toast(r.status === 403 ? (st.fresh ? '이미 쓰는 아이디예요 다른 아이디로 해 주세요' : '이 아이디는 다른 기기에서 정한 거예요') : (r.error || '저장하지 못했어요 잠시 뒤 다시 눌러 주세요')); return; }
     delete st.fresh; ls.set('favid', st.id); favSave(st);
+    if (on) feedLog('f', id, st.id);
     document.querySelectorAll('[data-fv]').forEach(x => { if (x.dataset.fv === id) { x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); x.textContent = on ? '♥' : '♡'; } });
     if (location.hash.startsWith('#/fav')) route();
     favFab();
