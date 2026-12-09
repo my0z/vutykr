@@ -2,16 +2,17 @@
 const ID_RE = /^[a-z0-9가-힣_-]{2,16}$/;
 const json = (o, s = 200, c = 'no-store') => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json', 'cache-control': c } });
 const sha = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 16);
-let ready = false;
 async function init(db) {
-  if (ready) return;
   await db.prepare('CREATE TABLE IF NOT EXISTS feed (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER, t TEXT, u TEXT, p TEXT, ih TEXT)').run();
-  ready = true;
 }
+const MISS = /no such table/i;
 
 export async function feedApi(req, env, getProducts) {
   if (!env.DB) return json({ items: [] });
-  await init(env.DB);
+  try { return await run(req, env, getProducts); } catch (e) { if (!MISS.test(String(e && e.message))) return json({ ok: false }, 500); await init(env.DB); try { return await run(req, env, getProducts); } catch (e2) { return json({ ok: false }, 500); } }
+}
+
+async function run(req, env, getProducts) {
   if (req.method === 'GET') {
     const rows = (await env.DB.prepare('SELECT ts, t, u, p FROM feed WHERE ts > ? ORDER BY id DESC LIMIT 10').bind(Date.now() - 3 * 864e5).all()).results || [];
     const d = await getProducts(env).catch(() => null), by = new Map(((d && d.products) || []).map(p => [String(p.id), p]));
