@@ -46,6 +46,8 @@ routes = [
   { pattern = "mogun.zakgong.com", custom_domain = true },
   { pattern = "mohyo.zakgong.com", custom_domain = true },
   { pattern = "mohon.zakgong.com", custom_domain = true },
+  { pattern = "zonsal.com", custom_domain = true },
+  { pattern = "www.zonsal.com", custom_domain = true },
 ]
 
 # 작공은 아직 운영 전환 전이라 도메인 연결 없음 (전환할 때 routes에 추가)

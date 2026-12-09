@@ -35,10 +35,11 @@ export default {
   ],
   "strict": true,
   "domains": [
-    "mohon.zakgong.com"
+    "zonsal.com",
+    "www.zonsal.com"
   ],
-  "host": "https://mohon.zakgong.com",
-  "redirects": [],
+  "host": "https://zonsal.com",
+  "redirects": ["mohon.zakgong.com", "zonsal.kr", "www.zonsal.kr", "zonsal.co.kr", "www.zonsal.co.kr"],
   "contact": "help@zakgong.com",
   "name": "존살",
   "mark": "🏠",
