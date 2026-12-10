@@ -170,7 +170,7 @@ export default {
   "reject": [],
   "cats": {
     "1인주방": {
-      "icon": "/zonsal/c1.jpg",
+      "icon": "🍳",
       "kw": [
         "1인 밥솥",
         "미니 밥솥",
@@ -192,7 +192,7 @@ export default {
       ]
     },
     "주방용품": {
-      "icon": "/zonsal/c2.jpg",
+      "icon": "🥄",
       "kw": [
         "밀폐용기",
         "프라이팬",
@@ -214,7 +214,7 @@ export default {
       ]
     },
     "소형가전": {
-      "icon": "/zonsal/c3.jpg",
+      "icon": "🔌",
       "kw": [
         "무선청소기",
         "미니 청소기",
@@ -236,7 +236,7 @@ export default {
       ]
     },
     "수납정리": {
-      "icon": "/zonsal/c4.jpg",
+      "icon": "📦",
       "kw": [
         "리빙박스",
         "행거",
@@ -258,7 +258,7 @@ export default {
       ]
     },
     "청소세탁": {
-      "icon": "/zonsal/c5.jpg",
+      "icon": "🧺",
       "kw": [
         "세탁세제",
         "섬유유연제",
@@ -280,7 +280,7 @@ export default {
       ]
     },
     "침구패브릭": {
-      "icon": "/zonsal/c6.jpg",
+      "icon": "🛏",
       "kw": [
         "싱글 이불",
         "슈퍼싱글 이불",
@@ -302,7 +302,7 @@ export default {
       ]
     },
     "욕실용품": {
-      "icon": "/zonsal/c7.jpg",
+      "icon": "🚿",
       "kw": [
         "샤워기 필터",
         "샤워헤드",
@@ -324,7 +324,7 @@ export default {
       ]
     },
     "간편식": {
-      "icon": "/zonsal/c8.jpg",
+      "icon": "🍱",
       "kw": [
         "즉석밥",
         "컵밥",
@@ -346,7 +346,7 @@ export default {
       ]
     },
     "원룸인테리어": {
-      "icon": "/zonsal/c9.jpg",
+      "icon": "🪴",
       "kw": [
         "무드등",
         "LED 조명",
@@ -368,7 +368,7 @@ export default {
       ]
     },
     "안전방범": {
-      "icon": "/zonsal/c10.jpg",
+      "icon": "🔒",
       "kw": [
         "보조키",
         "현관 도어 가드",
