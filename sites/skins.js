@@ -119,6 +119,8 @@ export const skins = {
 
 // 모든 사이트: 로고 옆에 테두리를 딴 실사 인물 (public/people/<사이트>.webp) 아래쪽은 투명 그라데이션
 for (const k of Object.keys(skins)) skins[k] += `.head .logo::after{content:"";display:inline-block;width:108px;height:112px;margin:-26px 0 -26px 10px;vertical-align:middle;background:url("/people/${k}.webp") center bottom/contain no-repeat;-webkit-mask-image:linear-gradient(#000 55%,transparent 98%);mask-image:linear-gradient(#000 55%,transparent 98%);filter:drop-shadow(0 4px 6px rgba(0,0,0,.18))}@media(max-width:760px){.head .logo::after{width:70px;height:76px;margin:-16px 0 -16px 6px}}`;
+// 존살만 자리를 바꾼다: 인물은 글자 앞(왼쪽) 집 아이콘은 글자 뒤(오른쪽)에 2배 크기로
+skins.mohon += `.head .logo .mk{display:none}.head .logo::before{content:"";display:inline-block;width:108px;height:112px;margin:-26px 10px -26px 0;vertical-align:middle;background:url("/people/mohon.webp") center bottom/contain no-repeat;-webkit-mask-image:linear-gradient(#000 55%,transparent 98%);mask-image:linear-gradient(#000 55%,transparent 98%);filter:drop-shadow(0 4px 6px rgba(0,0,0,.18))}.head .logo::after{content:"";display:inline-block;width:60px;height:60px;margin:-8px 0 -8px 8px;vertical-align:middle;background:url("/zonsal/house.webp") center/contain no-repeat;-webkit-mask-image:none;mask-image:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.2))}@media(max-width:760px){.head .logo::before{width:70px;height:76px;margin:-16px 6px -16px 0}.head .logo::after{width:44px;height:44px;margin:-6px 0 -6px 4px}}`;
 
 // 좁은 화면에서는 모든 사이트가 메인 배너를 한 줄로 쌓는다 (위의 배치 변경이 모바일을 깨지 않게)
 for (const k of Object.keys(skins)) skins[k] += '@media(max-width:1000px){.hero{grid-template-columns:1fr!important}.tiles{order:0!important;grid-template-columns:1fr 1fr!important}.tile{min-height:96px!important}}';
