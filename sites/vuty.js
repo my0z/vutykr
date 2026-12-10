@@ -13,7 +13,7 @@ export default {
   name: '쁘띠.끄',
   mark: '✦', // 로고 앞에 붙는 표시
   icon: '🌸', // 브라우저 탭 아이콘
-  logo: '<path d="M6 18Q5 4 16 4Q27 4 26 18L27 28Q22 26 22 20H10Q10 26 5 28Z" fill="#3b3350"/><ellipse cx="16" cy="17" rx="7" ry="8" fill="#ffeee6"/><path d="M9 15Q12 7 16 8Q21 7 23 15Q19 11 16 12Q13 11 9 15Z" fill="#3b3350"/><path d="M12 18q1.5 1.5 3 0M17 18q1.5 1.5 3 0" stroke="#3b3350" stroke-width="1" fill="none" stroke-linecap="round"/><circle cx="11.5" cy="21" r="1.3" fill="#ffb3c8"/><circle cx="20.5" cy="21" r="1.3" fill="#ffb3c8"/><circle cx="8" cy="9" r="2.6" fill="#f4a3c0"/><circle cx="8" cy="9" r="1" fill="#fff3b0"/>',
+  logo: '<g fill="{c1}"><ellipse cx="16" cy="8.6" rx="4.3" ry="6.6"/><ellipse cx="16" cy="8.6" rx="4.3" ry="6.6" transform="rotate(72 16 16)"/><ellipse cx="16" cy="8.6" rx="4.3" ry="6.6" transform="rotate(144 16 16)"/><ellipse cx="16" cy="8.6" rx="4.3" ry="6.6" transform="rotate(216 16 16)"/><ellipse cx="16" cy="8.6" rx="4.3" ry="6.6" transform="rotate(288 16 16)"/></g><circle cx="16" cy="16" r="3.6" fill="{c2}"/><circle cx="16" cy="16" r="1.4" fill="#fff"/>', // 로고 그림 (32칸 안에 그린 SVG 안쪽 내용 / {c1}과 {c2}는 사이트 색으로 바뀜)
   emptyIcon: '🌸', // 상품 이미지가 없을 때 쓰는 표시
   title: '쁘띠.끄 | 여성 뷰티와 패션 인기템 랭킹 쇼핑',
   h1: '여성 뷰티와 패션 인기템 랭킹',

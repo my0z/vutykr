@@ -100,4 +100,5 @@
 - sites/skins.js 에 사이트마다 다른 글꼴과 모서리와 테두리와 머리글 배치를 모아 둠. sites/index.js 가 theme.skin 으로 붙이고 src/shell.js 의 themeCss 가 맨 앞 @import 를 분리해 출력. 새 사이트는 skins 에 항목을 추가하면 됨. 캐시 키 v=115.
 - 존살은 존이 캐릭터와 쾌활발랄 디자인 쁘띠.끄는 청순 소녀 캐릭터와 청아한 디자인 (skins.js 의 ZONI 와 PETTI). 캐시 키 v=115.
 - 존살 표시 이름을 존이 추천하는 살림템으로 바꾸고 존과 살 글자를 크게 강조 (markChars 와 NAME_HTML). 나머지 9개 사이트에도 캐릭터 추가 (skins.js 의 mascot). 캐시 키 v=115.
-- 존살 마스코트와 로고를 실사 느낌 인형 사진으로 교체 (public/zonsal/zoni.png 와 zoni-logo.png 는 Workers AI 로 만든 뒤 배경 제거). 분야 아이콘 사진은 되돌림. 캐시 키 v=117.
+- 존살 마스코트와 로고를 실사 느낌 인형 사진으로 교체 (public/zonsal/zoni.png 와 zoni-logo.png 는 Workers AI 로 만든 뒤 배경 제거). 분야 아이콘 사진은 되돌림. 캐시 키 v=118.
+- 모든 사이트의 캐릭터를 실사 인물 사진으로 교체해 로고 옆에 동그랗게 배치 (public/people/<사이트>.jpg 는 Workers AI 로 만든 한국인 인물 사진, 스킨 마지막에서 .head .logo::after 로 붙임). 바닥에 떠 있던 캐릭터는 제거. 캐시 키 v=118.

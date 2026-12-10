@@ -45,7 +45,7 @@ export default {
   "markChars": ["존", "살"],
   "mark": "🏠",
   "icon": "🏠",
-  "logo": "<image href=\"/zonsal/zoni-logo.png\" x=\"0\" y=\"1\" width=\"32\" height=\"30\"/>",
+  "logo": "<circle cx=\"16\" cy=\"16\" r=\"12\" fill=\"{c1}\"/><path d=\"M9 16.5 16 10l7 6.5V23h-4.5v-4h-5v4H9z\" fill=\"{c2}\"/>",
   "emptyIcon": "🏠",
   "title": "존이 추천하는 살림템 리스트 | 1인 가구 살림 인기템",
   "h1": "존이 추천하는 살림템 리스트",
