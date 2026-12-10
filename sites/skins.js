@@ -7,9 +7,6 @@ const ff = n => `${HEAD}{font-family:'${n}',Pretendard Variable,Pretendard,syste
 // 쁘띠 캐릭터: 긴 검은 머리에 꽃 핀을 꽂은 단정한 소녀
 const PETTI = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 72'><path d='M14 36Q11 8 32 8Q53 8 50 36L53 62Q44 58 44 44H20Q20 58 11 62Z' fill='#3b3350'/><path d='M14 72Q16 54 32 54Q48 54 50 72Z' fill='#fff' stroke='#e6e1f3'/><rect x='28' y='46' width='8' height='9' rx='3' fill='#ffeee6'/><ellipse cx='32' cy='35' rx='14' ry='16' fill='#ffeee6'/><path d='M17 31Q22 13 32 15Q43 13 47 31Q39 22 32 24Q25 22 17 31Z' fill='#3b3350'/><path d='M24.5 37q3 3 6 0M33.5 37q3 3 6 0' stroke='#3b3350' stroke-width='1.8' fill='none' stroke-linecap='round'/><circle cx='22' cy='42' r='3' fill='#ffb3c8' opacity='.7'/><circle cx='42' cy='42' r='3' fill='#ffb3c8' opacity='.7'/><path d='M29 44q3 2.5 6 0' stroke='#d97aa0' stroke-width='1.6' fill='none' stroke-linecap='round'/><g transform='translate(19 18)'><circle cx='0' cy='-3.4' r='3' fill='#f4a3c0'/><circle cx='3.4' cy='0' r='3' fill='#f4a3c0'/><circle cx='0' cy='3.4' r='3' fill='#f4a3c0'/><circle cx='-3.4' cy='0' r='3' fill='#f4a3c0'/><circle r='2' fill='#fff3b0'/></g></svg>";
 
-// 존이 캐릭터: 노란 몸에 집 모양 모자를 쓰고 손을 흔든다
-const ZONI = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><path d='M12 40Q3 34 5 22' stroke='#ffd23f' stroke-width='6' fill='none' stroke-linecap='round'/><path d='M52 40Q61 46 59 56' stroke='#ffd23f' stroke-width='6' fill='none' stroke-linecap='round'/><circle cx='32' cy='41' r='21' fill='#ffd23f'/><path d='M9 27 32 6l23 21z' fill='#ff4f81'/><rect x='41' y='8' width='6' height='11' fill='#ff4f81'/><circle cx='24' cy='39' r='3.4' fill='#2b1f3a'/><circle cx='40' cy='39' r='3.4' fill='#2b1f3a'/><circle cx='25.2' cy='37.8' r='1.1' fill='#fff'/><circle cx='41.2' cy='37.8' r='1.1' fill='#fff'/><circle cx='17' cy='46' r='4' fill='#ff8fa3' opacity='.75'/><circle cx='47' cy='46' r='4' fill='#ff8fa3' opacity='.75'/><path d='M25 47q7 9 14 0z' fill='#c2185b'/></svg>";
-
 export const skins = {
   // 쁘띠.끄 — 청아하고 청순한 분위기 (가는 명조 + 가는 선 + 맑은 파스텔 + 단정한 소녀 캐릭터가 조용히 인사한다)
   vuty: font('Hahmlet', 'Hahmlet:wght@300;500;700') + ff('Hahmlet')
@@ -107,7 +104,7 @@ export const skins = {
     + '.logo{font-size:1.9rem}.sh h2::before{content:"❀ ";color:var(--p1)}.icons i{border-radius:20px}.head{border-bottom:3px solid var(--p1)}'
     + '@media(max-width:1000px){.pg{grid-template-columns:repeat(2,minmax(0,1fr))}}',
 
-  // 존살 — 쾌활발랄 (통통 튀는 글꼴 + 알록달록 테두리 + 존이 캐릭터가 화면 구석에서 인사한다)
+  // 존살 — 쾌활발랄 (통통 튀는 글꼴 + 알록달록 테두리 + 실사 느낌의 존이 인형이 화면 구석에서 인사한다)
   mohon: font('Single Day') + ff('Single Day')
     + `${HEAD}{letter-spacing:0;font-weight:400}.sh h2{font-size:1.75rem}.logo{font-size:1.5rem}.pc h3{font-weight:700}`
     + '.logo .zp{display:inline-block;font-size:1.7em;line-height:.9;margin:0 1px;text-shadow:2px 3px 0 rgba(0,0,0,.14);-webkit-text-fill-color:currentColor}.logo .zp-0{color:#ff4f81;transform:rotate(-8deg)}.logo .zp-1{color:#ffa62b;transform:rotate(7deg)}'
@@ -127,7 +124,7 @@ export const skins = {
     + '@keyframes zhop{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-12px) rotate(3deg)}}@keyframes zsay{0%,8%{opacity:0;transform:scale(.6)}14%,46%{opacity:1;transform:scale(1)}54%,100%{opacity:0;transform:scale(.6)}}'
     + '@keyframes zbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}.tile{animation:zbob 3.2s ease-in-out infinite}.tile:nth-child(2){animation-delay:-1.6s}body::after{animation:zhop 2.2s ease-in-out infinite}body::before{animation:zsay 12s ease-in-out infinite}}'
     // 존이: 화면 오른쪽 아래에서 통통 뛰며 말풍선으로 인사한다
-    + `body::after{content:"";position:fixed;right:20px;bottom:76px;width:84px;height:84px;background:url("data:image/svg+xml,${encodeURIComponent(ZONI)}") center/contain no-repeat;z-index:38;pointer-events:none;filter:drop-shadow(0 6px 6px rgba(0,0,0,.18))}`
+    + `body::after{content:"";position:fixed;right:20px;bottom:76px;width:96px;height:96px;background:url("/zonsal/zoni.png") center/contain no-repeat;z-index:38;pointer-events:none;filter:drop-shadow(0 6px 6px rgba(0,0,0,.18))}`
     + 'body::before{content:"안녕! 나는 존이야 👋";position:fixed;right:92px;bottom:142px;padding:8px 14px;border-radius:18px 18px 4px 18px;background:#fff;color:#2b1f3a;border:3px solid var(--p1);font:400 1rem \'Single Day\',Pretendard Variable,sans-serif;white-space:nowrap;z-index:38;pointer-events:none;opacity:0}'
     + '@media(max-width:760px){body::after{width:60px;height:60px;right:6px;bottom:84px}body::before{right:60px;bottom:128px;font-size:.9rem}}'
 };

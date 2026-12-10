@@ -45,7 +45,7 @@ export default {
   "markChars": ["존", "살"],
   "mark": "🏠",
   "icon": "🏠",
-  "logo": "<path d=\"M5 13 16 3l11 10z\" fill=\"#ff4f81\"/><circle cx=\"16\" cy=\"20\" r=\"10\" fill=\"#ffd23f\"/><circle cx=\"12.5\" cy=\"19\" r=\"1.6\" fill=\"#2b1f3a\"/><circle cx=\"19.5\" cy=\"19\" r=\"1.6\" fill=\"#2b1f3a\"/><circle cx=\"10\" cy=\"22.5\" r=\"2\" fill=\"#ff8fa3\" opacity=\".75\"/><circle cx=\"22\" cy=\"22.5\" r=\"2\" fill=\"#ff8fa3\" opacity=\".75\"/><path d=\"M12.5 23.5q3.5 4.2 7 0z\" fill=\"#c2185b\"/>",
+  "logo": "<image href=\"/zonsal/zoni-logo.png\" x=\"0\" y=\"1\" width=\"32\" height=\"30\"/>",
   "emptyIcon": "🏠",
   "title": "존이 추천하는 살림템 리스트 | 1인 가구 살림 인기템",
   "h1": "존이 추천하는 살림템 리스트",
