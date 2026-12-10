@@ -82,7 +82,7 @@ window.__d = window.__p ? Promise.resolve(window.__p) : Promise.all([
 <div class="topbar"><div class="in"><span>{{TOPBAR}}</span><nav><a href="#/talk">수다방</a><a href="#/write">글쓰기</a></nav></div></div>
 
 <header class="head"><div class="in">
-  <a class="logo" href="/"><span>{{MARK}}</span> {{NAME}}</a>
+  <a class="logo" href="/"><span>{{MARK}}</span> {{NAME_HTML}}</a>
   <div class="sw"><form id="sf" class="sbox" role="search"><input id="q" type="search" placeholder="{{SEARCH}}" autocomplete="off"><button aria-label="검색">🔍</button></form><div class="hot"><b>추천</b>{{HOT}}</div></div>
   <a class="hl" href="#/talk"><b>💬</b><small>수다방</small></a>
 </div></header>
@@ -97,7 +97,7 @@ window.__d = window.__p ? Promise.resolve(window.__p) : Promise.all([
 
 <footer>
   <div class="in">
-    <div class="logo"><span>{{MARK}}</span> {{NAME}}</div>
+    <div class="logo"><span>{{MARK}}</span> {{NAME_HTML}}</div>
     <p class="disc">{{DISC}}</p>
     <p>가격과 재고는 쿠팡에서 수시로 변동되니 구매 전 꼭 확인하세요.</p>
     <p>상품 판매와 배송과 교환과 환불은 쿠팡에서 직접 처리하며 {{NAME}} 사이트는 판매 당사자가 아닙니다.</p>

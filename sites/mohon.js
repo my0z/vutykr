@@ -41,12 +41,13 @@ export default {
   "host": "https://zonsal.com",
   "redirects": ["mohon.zakgong.com", "zonsal.kr", "www.zonsal.kr", "zonsal.co.kr", "www.zonsal.co.kr"],
   "contact": "help@zakgong.com",
-  "name": "존살",
+  "name": "존이 추천하는 살림템",
+  "markChars": ["존", "살"],
   "mark": "🏠",
   "icon": "🏠",
   "logo": "<path d=\"M5 13 16 3l11 10z\" fill=\"#ff4f81\"/><circle cx=\"16\" cy=\"20\" r=\"10\" fill=\"#ffd23f\"/><circle cx=\"12.5\" cy=\"19\" r=\"1.6\" fill=\"#2b1f3a\"/><circle cx=\"19.5\" cy=\"19\" r=\"1.6\" fill=\"#2b1f3a\"/><circle cx=\"10\" cy=\"22.5\" r=\"2\" fill=\"#ff8fa3\" opacity=\".75\"/><circle cx=\"22\" cy=\"22.5\" r=\"2\" fill=\"#ff8fa3\" opacity=\".75\"/><path d=\"M12.5 23.5q3.5 4.2 7 0z\" fill=\"#c2185b\"/>",
   "emptyIcon": "🏠",
-  "title": "존살 | 존이 추천하는 살림템 리스트",
+  "title": "존이 추천하는 살림템 리스트 | 1인 가구 살림 인기템",
   "h1": "존이 추천하는 살림템 리스트",
   "tagline": "존이 추천하는 살림템 리스트",
   "desc": "미니 밥솥과 에어프라이어와 밀폐용기와 무선청소기와 수납과 침구와 간편식과 안전방범까지 1인 가구 인기 상품 랭킹을 쿠팡 기준으로 자동으로 업데이트합니다.",
@@ -67,7 +68,7 @@ export default {
     "무드등"
   ],
   "heroEmpty": {
-    "small": "🏠 존살",
+    "small": "🏠 존이 추천",
     "text": "자취 필수템 인기템을 준비하고 있어요"
   },
   "tiles": [
@@ -392,8 +393,8 @@ export default {
   "seed": [
     [
       "notice",
-      "존살 이용 안내",
-      "존살은 혼자 사는 살림 이야기를 나누는 익명 커뮤니티입니다.\n\n- 닉네임과 비밀번호만 입력하면 글을 쓸 수 있어요\n- 비밀번호로 내 글을 지울 수 있어요\n- 광고와 비방 글은 지워질 수 있어요"
+      "존이 추천하는 살림템 이용 안내",
+      "이 사이트는 혼자 사는 살림 이야기를 나누는 익명 커뮤니티입니다.\n\n- 닉네임과 비밀번호만 입력하면 글을 쓸 수 있어요\n- 비밀번호로 내 글을 지울 수 있어요\n- 광고와 비방 글은 지워질 수 있어요"
     ],
     [
       "qna",

@@ -32,13 +32,20 @@ export function clientSite(site) {
   };
 }
 
+// 사이트 이름에서 강조할 글자(markChars)를 따로 감싼다 (예: 존과 살을 크고 알록달록하게)
+function markName(site) {
+  let h = esc(site.name);
+  (site.markChars || []).forEach((c, i) => { h = h.replace(c, `<b class="zp zp-${i}">${c}</b>`); });
+  return h;
+}
+
 export function renderShell(site, html) {
   const hostName = new URL(site.host).hostname;
   const promos = site.noBanner ? [] : PROMOS.filter(p => p.site !== site.id).map(p => [p.id, p.text, p.url]);
   const map = {
     TITLE: esc(site.title), DESC: esc(site.desc), THEME_COLOR: esc(site.theme.color),
     HOT: (site.hot || []).slice(0, 10).map(w => `<a href="/s/${encodeURIComponent(w)}">${esc(w)}</a>`).join(''),
-    NAME: esc(site.name), MARK: logoSvg(site, 'var(--p1)', 'var(--p2)'), TOPBAR: esc(site.topbar), SEARCH: esc(site.searchPlaceholder),
+    NAME: esc(site.name), NAME_HTML: markName(site), MARK: logoSvg(site, 'var(--p1)', 'var(--p2)'), TOPBAR: esc(site.topbar), SEARCH: esc(site.searchPlaceholder),
     DISC: site.plain ? '' : esc(DISC), DISC_TOP: site.plain ? '' : esc(DISC.replace(/^이 포스팅은 /, "").replace(/제공받습니다\.$/, "제공 받을 수도 있습니다.")), HOSTNAME: esc(hostName),
     THEME_CSS: themeCss(site.theme) + MOTION + (site.noBanner ? '#promo,.promo2{display:none!important}' : '') + (site.plain ? '.feebar,.disc{display:none!important}' : '') + '.types{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}.types a{display:block;text-decoration:none;color:inherit;border-radius:14px;overflow:hidden;background:var(--card);border:1px solid var(--line)}.types img{width:100%;height:auto;display:block}.types b{display:block;padding:8px 10px 0}.types small{display:block;padding:0 10px 10px;color:var(--mute)}', SITE_JSON: js(clientSite(site)), PROMOS: js(promos)
   };
