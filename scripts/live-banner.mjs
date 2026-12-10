@@ -123,6 +123,7 @@ async function download(url) {
 // 모든 사이트는 한국인이 나오는 영상도 섞는다 — 사용자 규칙: 사람은 한국인 중심으로 찾는다 (설명이나 태그에 korean 또는 asian 이 있는 영상만 쓴다)
 const PQE = {
   mogun: ['korean woman exercising', 'korean senior couple walking', 'korean family healthy meal', 'korean woman yoga', 'korean elderly man park walk', 'asian woman healthy food', 'korean man jogging'],
+  honsu: ['korean couple moving into new home', 'korean newlywed couple home decorating', 'korean woman setting dining table', 'korean couple choosing home appliances', 'korean couple making bed together', 'korean couple cooking together kitchen', 'korean couple living room sofa'],
   mohon: ['korean woman living alone apartment', 'korean man cooking small kitchen', 'korean woman cleaning room', 'korean man doing laundry', 'korean woman organizing closet', 'asian woman eating alone home', 'korean man studio apartment desk', 'korean woman decorating room'],
   mohyo: ['korean senior couple', 'korean grandmother smiling', 'korean elderly man', 'korean parents and daughter', 'korean grandfather and grandson', 'asian senior couple home', 'korean elderly woman massage'],
   vuty: ['korean woman skincare routine', 'korean woman applying sunscreen', 'korean woman washing face cleanser', 'korean woman makeup lipstick', 'korean woman hair care shampoo', 'korean woman body lotion', 'korean woman fashion walking street', 'korean woman trying shoes', 'korean woman handbag shopping', 'korean woman wearing earrings necklace', 'korean woman casual clothes shopping', 'asian woman accessories'],

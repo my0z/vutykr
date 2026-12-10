@@ -56,6 +56,13 @@ export const EN = {
     홍삼인삼: ['red ginseng extract sticks', 'a red ginseng gift box', 'a jar of red ginseng extract'], 콜라겐: ['collagen powder sticks', 'a collagen supplement jar', 'collagen jelly sticks'],
     관절뼈: ['a glucosamine supplement bottle', 'calcium and magnesium tablets', 'a joint health supplement jar'], 다이어트보조: ['a protein shake powder container', 'a dietary fiber supplement jar', 'a protein bar box'],
   },
+  honsu: {
+    신혼가전: ['a dishwasher', 'a robot vacuum cleaner', 'an electric rice cooker'], 주방조리: ['a cookware pot set', 'a non stick frying pan', 'a kitchen knife set'],
+    식기홈세트: ['a ceramic dinnerware set', 'a cutlery set', 'a set of mugs'], 침구커튼: ['a bedding comforter set', 'blackout curtains', 'a pair of pillows'],
+    거실조명: ['a living room rug', 'a table lamp', 'a decorative cushion'], 욕실수건: ['a stack of white bath towels', 'a bath mat', 'a shower curtain'],
+    청소세탁: ['a steam mop', 'laundry detergent', 'a folding drying rack'], 수납정리: ['fabric storage boxes', 'a closet organizer', 'a clothes rack'],
+    집들이선물: ['a gift set box', 'a scented candle gift', 'a towel gift set'], 웨딩소품: ['wedding decoration props', 'a travel suitcase', 'a passport cover'],
+  },
   mohon: {
     '1인주방': ['a small rice cooker', 'a compact air fryer', 'an electric kettle'], 주방용품: ['a set of food storage containers', 'a non stick frying pan', 'kitchen utensils set'],
     소형가전: ['a cordless stick vacuum', 'a small desk fan circulator', 'a compact dehumidifier'], 수납정리: ['plastic storage boxes', 'a clothes rack hanger', 'a metal storage shelf'],

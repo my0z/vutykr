@@ -19,7 +19,7 @@ s=Image.new('RGB',(720,135*len(ims)));[s.paste(im,(0,135*i)) for i,im in enumera
   exit 0
 fi
 UA="Mozilla/5.0 Chrome/120"; R=my0z/vutykr; BAD=0; flag(){ echo "!! $*"; BAD=$((BAD+1)); }
-SITES="vuty.kr bodcar.com seareal.kr zakgong.com pemily.kr bbping.kr noridong.com moban.kr mogun.kr mohh.kr zonsal.com"
+SITES="vuty.kr bodcar.com seareal.kr zakgong.com pemily.kr bbping.kr noridong.com moban.kr mogun.kr mohh.kr zonsal.com honsu.zakgong.com"
 echo "## 1. 자동 작업 (최근 5건 결론)"
 for w in deploy live-banners maintenance test; do
   v=$(gh api "repos/$R/actions/workflows/$w.yml/runs?per_page=5" --jq '[.workflow_runs[]|.conclusion//"running"]|join(" ")' 2>/dev/null)
@@ -86,7 +86,7 @@ mx=max(c.values()) if c else 0;mn=min(c.values()) if c else 0;mean=len(d)/7
 if len(d)<150: print('!! 배너 150개 미만')
 if len(v)<len(d)*0.4: print('!! 영상 비율 40% 미만')
 if age>150: print('!! 새 배너가 2시간 반 넘게 없음')
-if len(c)<7: print('!! 배너 없는 사이트 있음 '+str(set(['vuty','bodcar','seareal','zakgong','pemily','noridong','moban','mogun','mohyo','mohon'])-set(c)))
+if len(c)<7: print('!! 배너 없는 사이트 있음 '+str(set(['vuty','bodcar','seareal','zakgong','pemily','noridong','moban','mogun','mohyo','mohon','honsu'])-set(c)))
 if mx>mean*2 or mn<mean*0.4: print('!! 사이트별 배너 쏠림 (평균 %.0f 최대 %d 최소 %d)'%(mean,mx,mn))
 print('최신 6개:',[x['id'] for x in sorted(d,key=lambda x:x.get('ts',0))[-6:]])
 " | tee /tmp/health_b.txt; BAD=$((BAD+$(grep -c "^!!" /tmp/health_b.txt)))

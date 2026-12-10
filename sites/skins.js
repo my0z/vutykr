@@ -18,6 +18,17 @@ export const skins = {
     + '.sh{justify-content:center;flex-direction:column;align-items:center;gap:6px;margin-bottom:18px}.sh h2::before{content:"❀ ";color:#e79ab8;font-size:.8em}.sh h2::after{content:" ❀";color:#9db4ff;font-size:.8em}.sh a{font-size:.8rem}'
     + '.icons i{background:#fff;border:1px solid var(--line);border-radius:50%}.icons a:hover i{background:var(--soft);transform:scale(1.06)}.wrap{padding-top:26px}',
 
+  // 혼수담 — 차분한 신혼 분위기 (가는 명조 + 샴페인 금빛 이중선 + 작은 모서리 + 가운데 정렬 제목)
+  honsu: font('Nanum Myeongjo', 'Nanum+Myeongjo:wght@400;700;800') + ff('Nanum Myeongjo')
+    + `${HEAD}{letter-spacing:-.02em;font-weight:700}.logo{font-size:1.85rem;font-weight:800}.sh h2{font-size:1.35rem}`
+    + '.pc,.box,.item,.band,.ip-top,.ip section,.icons,.faq details,.tile,.car{border:1px solid var(--line);border-radius:6px;box-shadow:0 0 0 4px var(--bg),0 0 0 5px var(--line),0 14px 30px -24px rgba(154,107,79,.5)}'
+    + '.pc:hover,.item:hover{transform:translateY(-4px);border-color:var(--p2)}.pi,.ip-img{border-radius:4px}.car{border-radius:8px}.tile{border-radius:8px}'
+    + '.sbox{border:1px solid var(--p1);border-radius:4px;box-shadow:none}.sbox button{padding:0 24px;border-radius:0}'
+    + '.pc .bt span,.ip-cta{border-radius:2px;letter-spacing:.06em;font-weight:700}.chip,.btn,.more{border-radius:2px}'
+    + '.head{border-bottom:3px double var(--line);box-shadow:none}.cat{border-bottom:1px solid var(--line);box-shadow:none}.topbar{color:var(--p1);font-weight:700;letter-spacing:.04em}'
+    + '.sh{justify-content:center;flex-direction:column;align-items:center;gap:4px;margin-bottom:20px}.sh h2::before,.sh h2::after{content:"◆";color:var(--p2);font-size:.55em;margin:0 .6em;vertical-align:.25em}.sh a{font-size:.8rem}'
+    + '.icons i{background:var(--soft);border:1px solid var(--line);border-radius:50%}.icons a:hover i{background:#fff;transform:scale(1.05)}.wrap{padding-top:26px}',
+
   // 보드카 — 레이싱 느낌 (굵은 고딕 + 각진 모서리 + 기울어진 버튼 + 줄무늬)
   bodcar: font('Black Han Sans') + ff('Black Han Sans')
     + '.pc,.box,.item,.band,.ip-top,.ip section,.icons,.faq details,.tile,.car,.pi,.ip-img,.sbox,.drop a,.chip,.btn{border-radius:4px}'
