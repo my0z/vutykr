@@ -77,6 +77,7 @@
 
 
   const ICONS = SITE.icons;
+  const ic = (v, s) => /^\//.test(v || '') ? `<img class="ci${s ? ' s' : ''}" src="${v}" alt="" loading="lazy" decoding="async">` : (v || ''); // 아이콘이 이미지 주소면 사진으로 보여 준다
   const GUIDES = new Set(SITE.guides || []);
   const FAQ = (() => { try { return JSON.parse($('faq-data').textContent); } catch (e) { return []; } })();
   const faqHtml = () => FAQ.length ? `<section class="faq"><h2>자주 묻는 질문</h2>${FAQ.map(f => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('')}</section>` : '';
@@ -144,12 +145,12 @@
     view.innerHTML = `
       <section class="hero"><div class="car" id="car">${slides || `<div class="slide s0 on"><div class="tx"><small>${esc(SITE.heroEmpty.small)}</small><h2>${esc(SITE.heroEmpty.text)}</h2></div></div>`}<button class="cb l" aria-label="이전">‹</button><button class="cb r" aria-label="다음">›</button><div class="dots" id="dots"></div></div><div class="tiles">${SITE.tiles.map(t => `<a class="tile ${t.cls}" href="${esc(encodeURI(t.href))}"><b>${esc(t.title)}</b><span>${esc(t.sub)}</span></a>`).join('')}</div></section>`;
     const restHtml = `
-      <section class="icons">${[['전체', '🛍', '/all'], ...CATS.map(c => [c, ICONS[c], '/c/' + encodeURIComponent(c)]), ['수다방', '💬', '#/talk']].map(([n, e, h]) => `<a href="${h}"><i>${e}</i>${n}</a>`).join('')}</section>
+      <section class="icons">${[['전체', '🛍', '/all'], ...CATS.map(c => [c, ICONS[c], '/c/' + encodeURIComponent(c)]), ['수다방', '💬', '#/talk']].map(([n, e, h]) => `<a href="${h}"><i>${ic(e)}</i>${n}</a>`).join('')}</section>
       ${(() => { const l = rvGet().map(pOf).filter(Boolean).slice(0, 6); return l.length >= 2 ? `<section class="sec rvs"><div class="sh"><h2>👀 최근 본 <em>상품</em></h2><button type="button" class="rvx" data-rvx="1">지우기</button></div><div class="pg">${l.map((p, i) => card(p, i)).join('')}</div></section>` : ''; })()}
       ${(SITE.types || []).length ? `<section class="sec"><div class="sh"><h2>♨️ 온수기 <em>종류</em></h2></div><div class="types">${SITE.types.map(t => `<a href="${t.href}"><img src="${t.img}" alt="${esc(t.name)} 온수기 그림" loading="lazy" width="320" height="220"><b>${esc(t.name)}</b><small>${esc(t.text)}</small></a>`).join('')}</div><p class="hint">직접 그린 그림입니다</p></section>` : ''}
       <section class="sec"><div class="sh"><h2>🔥 실시간 <em>BEST 랭킹</em></h2><a href="/all">전체보기 ›</a></div><div class="railw"><button class="rb l" aria-label="이전">‹</button><div class="rail" id="rail">${railP.map((p, i) => card(p, i, { rank: 1 })).join('') || '<p class="empty">상품을 준비 중이에요</p>'}</div><button class="rb r" aria-label="다음">›</button></div></section>
       ${(() => { const h = r.filter(p => p.price >= 100000).slice(0, 8); return h.length >= 4 ? `<section class="sec"><div class="sh"><h2>💎 10만원 이상 <em>프리미엄 인기템</em></h2><a href="/all">전체보기 ›</a></div><div class="pg">${h.map((p, i) => card(p, i)).join('')}</div></section>` : ''; })()}
-      ${cats.map((x, ci) => `${ci === Math.ceil(cats.length / 2) ? PROMO2 : ''}<section class="sec"><div class="sh"><h2>${ICONS[x.c]} ${esc(x.c)} <em>BEST</em></h2><a href="/c/${encodeURIComponent(x.c)}">더보기 ›</a></div><div class="pg">${x.l.map((p, i) => card(p, i)).join('')}</div></section>`).join('')}${cats.length < 2 ? PROMO2 : ''}
+      ${cats.map((x, ci) => `${ci === Math.ceil(cats.length / 2) ? PROMO2 : ''}<section class="sec"><div class="sh"><h2>${ic(ICONS[x.c], 1)} ${esc(x.c)} <em>BEST</em></h2><a href="/c/${encodeURIComponent(x.c)}">더보기 ›</a></div><div class="pg">${x.l.map((p, i) => card(p, i)).join('')}</div></section>`).join('')}${cats.length < 2 ? PROMO2 : ''}
       <section class="band"><div class="sh"><h2>💬 수다방 <em>새 글</em></h2><a href="#/talk">더보기 ›</a></div><div class="posts" id="posts"><p class="hint">불러오는 중</p></div><a class="btn main" style="margin-top:14px" href="#/write">✏️ 글쓰기</a></section>${faqHtml()}`;
     // 캐러셀
     const car = $('car'), sl = [...car.querySelectorAll('.slide')];
