@@ -4,14 +4,30 @@ const HEAD = '.logo,.sh h2,.ph h1,.slide h2,.tile b,.faq h2,.ip-info h1,.post h1
 const font = (name, q) => `@import url('https://fonts.googleapis.com/css2?family=${q || name.replace(/ /g, '+')}&display=swap');`;
 const ff = n => `${HEAD}{font-family:'${n}',Pretendard Variable,Pretendard,system-ui,sans-serif}`;
 
-export const skins = {
-  // 쁘띠.끄 — 말랑한 풍선 느낌 (둥근 글꼴 + 아주 큰 곡선 + 통통 튀는 카드)
-  vuty: font('Jua') + ff('Jua')
-    + '.pc,.box,.item,.band,.ip-top,.ip section,.icons,.faq details{border-radius:28px}.pi,.ip-img{border-radius:22px}.car{border-radius:36px}.tile{border-radius:30px}'
-    + '.sbox{border-radius:999px;border-width:3px}.sbox button{padding:0 26px}.pc .bt span,.ip-cta,.chip,.btn{border-radius:999px}'
-    + '#boards a{border-radius:999px}.sh h2{font-size:1.5rem}.sh h2::after{content:" ♡";color:var(--p1)}'
-    + '.pc:hover{transform:translateY(-8px) rotate(-1.2deg)}.icons i{border-radius:42%}.logo{font-size:1.9rem}',
+// 쁘띠 캐릭터: 긴 검은 머리에 꽃 핀을 꽂은 단정한 소녀
+const PETTI = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 72'><path d='M14 36Q11 8 32 8Q53 8 50 36L53 62Q44 58 44 44H20Q20 58 11 62Z' fill='#3b3350'/><path d='M14 72Q16 54 32 54Q48 54 50 72Z' fill='#fff' stroke='#e6e1f3'/><rect x='28' y='46' width='8' height='9' rx='3' fill='#ffeee6'/><ellipse cx='32' cy='35' rx='14' ry='16' fill='#ffeee6'/><path d='M17 31Q22 13 32 15Q43 13 47 31Q39 22 32 24Q25 22 17 31Z' fill='#3b3350'/><path d='M24.5 37q3 3 6 0M33.5 37q3 3 6 0' stroke='#3b3350' stroke-width='1.8' fill='none' stroke-linecap='round'/><circle cx='22' cy='42' r='3' fill='#ffb3c8' opacity='.7'/><circle cx='42' cy='42' r='3' fill='#ffb3c8' opacity='.7'/><path d='M29 44q3 2.5 6 0' stroke='#d97aa0' stroke-width='1.6' fill='none' stroke-linecap='round'/><g transform='translate(19 18)'><circle cx='0' cy='-3.4' r='3' fill='#f4a3c0'/><circle cx='3.4' cy='0' r='3' fill='#f4a3c0'/><circle cx='0' cy='3.4' r='3' fill='#f4a3c0'/><circle cx='-3.4' cy='0' r='3' fill='#f4a3c0'/><circle r='2' fill='#fff3b0'/></g></svg>";
 
+// 존이 캐릭터: 노란 몸에 집 모양 모자를 쓰고 손을 흔든다
+const ZONI = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><path d='M12 40Q3 34 5 22' stroke='#ffd23f' stroke-width='6' fill='none' stroke-linecap='round'/><path d='M52 40Q61 46 59 56' stroke='#ffd23f' stroke-width='6' fill='none' stroke-linecap='round'/><circle cx='32' cy='41' r='21' fill='#ffd23f'/><path d='M9 27 32 6l23 21z' fill='#ff4f81'/><rect x='41' y='8' width='6' height='11' fill='#ff4f81'/><circle cx='24' cy='39' r='3.4' fill='#2b1f3a'/><circle cx='40' cy='39' r='3.4' fill='#2b1f3a'/><circle cx='25.2' cy='37.8' r='1.1' fill='#fff'/><circle cx='41.2' cy='37.8' r='1.1' fill='#fff'/><circle cx='17' cy='46' r='4' fill='#ff8fa3' opacity='.75'/><circle cx='47' cy='46' r='4' fill='#ff8fa3' opacity='.75'/><path d='M25 47q7 9 14 0z' fill='#c2185b'/></svg>";
+
+export const skins = {
+  // 쁘띠.끄 — 청아하고 청순한 분위기 (가는 명조 + 가는 선 + 맑은 파스텔 + 단정한 소녀 캐릭터가 조용히 인사한다)
+  vuty: font('Hahmlet', 'Hahmlet:wght@300;500;700') + ff('Hahmlet')
+    + `${HEAD}{letter-spacing:-.01em;font-weight:500}.sh h2{font-size:1.4rem}.logo{font-size:1.8rem;font-weight:700}.pc h3{font-weight:500}`
+    + '.pc,.box,.item,.band,.ip-top,.ip section,.icons,.faq details,.tile,.car{border:1px solid var(--line);border-radius:22px;box-shadow:0 10px 30px -22px rgba(217,122,160,.55)}'
+    + '.pc:hover,.item:hover{transform:translateY(-5px);box-shadow:0 18px 34px -20px rgba(217,122,160,.6);border-color:#f1c4d6}.pi,.ip-img{border-radius:16px}.car{border-radius:28px}.tile{border-radius:24px}'
+    + '.sbox{border:1px solid #e8c9d8;border-radius:999px;box-shadow:0 8px 24px -16px rgba(217,122,160,.6)}.sbox button{padding:0 24px}'
+    + '.pc .bt span,.ip-cta{border-radius:999px;font-weight:500;letter-spacing:.02em}.chip,.btn,.more{border-radius:999px}'
+    + '.head{border-bottom:1px solid var(--line);box-shadow:none}.cat{border-bottom:1px solid var(--line);box-shadow:none}.topbar{color:#5a4668;font-weight:500}'
+    + '#boards a{border-radius:0;font-weight:500}#boards a.on{background:transparent;color:var(--p1);border-bottom:2px solid var(--p1)}'
+    + '.sh{justify-content:center;flex-direction:column;align-items:center;gap:6px;margin-bottom:18px}.sh h2::before{content:"❀ ";color:#e79ab8;font-size:.8em}.sh h2::after{content:" ❀";color:#9db4ff;font-size:.8em}.sh a{font-size:.8rem}'
+    + '.icons i{background:#fff;border:1px solid var(--line);border-radius:50%}.icons a:hover i{background:var(--soft);transform:scale(1.06)}.wrap{padding-top:26px}'
+    + '@media(prefers-reduced-motion:no-preference){@keyframes vsway{0%,100%{transform:rotate(-2deg) translateY(0)}50%{transform:rotate(2deg) translateY(-4px)}}@keyframes vsay{0%,10%{opacity:0;transform:translateY(6px)}18%,48%{opacity:1;transform:translateY(0)}58%,100%{opacity:0;transform:translateY(6px)}}'
+    + 'body::after{animation:vsway 5.5s ease-in-out infinite;transform-origin:50% 100%}body::before{animation:vsay 14s ease-in-out infinite}}'
+    // 쁘띠: 긴 머리에 꽃 핀을 꽂은 단정한 소녀가 화면 오른쪽 아래에서 인사한다
+    + `body::after{content:"";position:fixed;right:12px;bottom:76px;width:84px;height:96px;background:url("data:image/svg+xml,${encodeURIComponent(PETTI)}") center/contain no-repeat;z-index:38;pointer-events:none;filter:drop-shadow(0 8px 8px rgba(120,90,140,.18))}`
+    + 'body::before{content:"맑고 고운 하루 보내세요 ✿";position:fixed;right:96px;bottom:150px;padding:8px 14px;border-radius:16px 16px 4px 16px;background:rgba(255,255,255,.96);color:#5a4668;border:1px solid #ecc6d8;font:500 .86rem Hahmlet,Pretendard Variable,serif;white-space:nowrap;z-index:38;pointer-events:none;opacity:0;box-shadow:0 10px 24px -16px rgba(217,122,160,.7)}'
+    + '@media(max-width:760px){body::after{width:60px;height:68px;right:6px;bottom:84px}body::before{right:64px;bottom:140px;font-size:.8rem}}',
   // 보드카 — 레이싱 느낌 (굵은 고딕 + 각진 모서리 + 기울어진 버튼 + 줄무늬)
   bodcar: font('Black Han Sans') + ff('Black Han Sans')
     + '.pc,.box,.item,.band,.ip-top,.ip section,.icons,.faq details,.tile,.car,.pi,.ip-img,.sbox,.drop a,.chip,.btn{border-radius:4px}'
@@ -91,15 +107,26 @@ export const skins = {
     + '.logo{font-size:1.9rem}.sh h2::before{content:"❀ ";color:var(--p1)}.icons i{border-radius:20px}.head{border-bottom:3px solid var(--p1)}'
     + '@media(max-width:1000px){.pg{grid-template-columns:repeat(2,minmax(0,1fr))}}',
 
-  // 존살 — 북유럽 미니멀 (가볍고 평평한 면 + 넓은 간격 + 밑줄 탭)
-  mohon: font('Gothic A1', 'Gothic+A1:wght@400;600;800') + ff('Gothic A1')
-    + 'body{font-family:\'Gothic A1\',Pretendard Variable,system-ui,sans-serif;letter-spacing:.01em}'
-    + '.pc,.box,.item,.band,.ip-top,.ip section,.icons,.faq details,.tile,.car,.drop a,.chip,.btn,.more{border-radius:3px;box-shadow:none}'
-    + '.pc{border:0;background:transparent;padding:0}.pc:hover{transform:none;box-shadow:none}.pc .pi{border-radius:3px}.pc h3{font-weight:600}.pc .pp{font-weight:800}'
-    + '.pc .bt span{background:transparent;color:var(--ink);border:1px solid var(--ink);border-radius:2px}.pc:hover .bt span{background:var(--ink);color:var(--bg)}'
-    + '.sh{border-bottom:1px solid var(--line);padding-bottom:10px}.sh h2{font-size:1.15rem;letter-spacing:.06em}.sbox{border-width:1px;border-radius:3px}.sbox button{border-radius:0}'
-    + '.head{border-bottom:0}.head .in{min-height:92px}.icons{border:0;background:transparent;padding:0}.icons i{border-radius:3px}.wrap{padding-top:30px}'
-    + '.hero{grid-template-columns:1fr}.tiles{grid-template-columns:1fr 1fr 1fr}.tile{min-height:84px;padding:16px}.car{min-height:360px}#boards a{border-radius:0;font-weight:600}#boards a.on{background:transparent;border-bottom:2px solid var(--p1)}.logo{font-weight:800;letter-spacing:.02em}.ip-cta{border-radius:3px}'
+  // 존살 — 쾌활발랄 (통통 튀는 글꼴 + 알록달록 테두리 + 존이 캐릭터가 화면 구석에서 인사한다)
+  mohon: font('Single Day') + ff('Single Day')
+    + `${HEAD}{letter-spacing:0;font-weight:400}.sh h2{font-size:1.75rem}.logo{font-size:2.1rem}.pc h3{font-weight:700}`
+    + '.pc,.box,.item,.band,.ip-top,.ip section,.icons,.faq details,.tile,.car{border:3px solid var(--p1);border-radius:24px;box-shadow:0 6px 0 -1px rgba(255,79,129,.28)}'
+    + '.pc:nth-child(4n+2){border-color:#ffa62b;box-shadow:0 6px 0 -1px rgba(255,166,43,.3)}.pc:nth-child(4n+3){border-color:#2ec4b6;box-shadow:0 6px 0 -1px rgba(46,196,182,.3)}.pc:nth-child(4n+4){border-color:#4f46e5;box-shadow:0 6px 0 -1px rgba(79,70,229,.25)}'
+    + '.pc:hover{animation:zwig .55s ease-in-out!important}.pc:active{transform:translateY(3px)}.pi,.ip-img{border-radius:18px}.car{border-radius:30px}.tile{border-radius:26px}'
+    + '.sbox{border-width:3px;border-radius:999px;box-shadow:0 5px 0 -1px rgba(255,79,129,.3)}.sbox button{padding:0 26px}'
+    + '.pc .bt span,.ip-cta,.chip,.btn,.more{border-radius:999px}.pc .bt span,.ip-cta{box-shadow:0 4px 0 rgba(0,0,0,.18)}.ip-cta:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.18)}'
+    + '#boards a{border-radius:999px}#boards a.on{background:var(--p1);color:#fff}#boards a:hover{color:var(--p1)}#boards a.on:hover{color:#fff}'
+    + '.sh h2::before{content:"✨ "}.sh h2::after{content:" ♪";color:#ffa62b}.sh h2 em{color:var(--p1)}'
+    + '.icons a:nth-child(4n+1) i{background:#ffe3ec}.icons a:nth-child(4n+2) i{background:#fff1c2}.icons a:nth-child(4n+3) i{background:#d3f5ee}.icons a:nth-child(4n+4) i{background:#e3e1ff}.icons i{border-radius:44%}'
+    + '.topbar{position:relative}.topbar::after{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(circle,rgba(255,255,255,.45) 2px,transparent 3px);background-size:26px 26px}.topbar .in{position:relative;z-index:1}'
+    + '.head{border-bottom:3px dashed var(--p1)}.logo .mk{width:1.5em;height:1.5em;vertical-align:-.4em}'
+    + '@media(prefers-reduced-motion:no-preference){@keyframes zwig{0%,100%{transform:rotate(0)}25%{transform:rotate(-2.5deg) translateY(-6px)}75%{transform:rotate(2.5deg) translateY(-6px)}}'
+    + '@keyframes zhop{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-12px) rotate(3deg)}}@keyframes zsay{0%,8%{opacity:0;transform:scale(.6)}14%,46%{opacity:1;transform:scale(1)}54%,100%{opacity:0;transform:scale(.6)}}'
+    + '@keyframes zbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}.tile{animation:zbob 3.2s ease-in-out infinite}.tile:nth-child(2){animation-delay:-1.6s}body::after{animation:zhop 2.2s ease-in-out infinite}body::before{animation:zsay 12s ease-in-out infinite}}'
+    // 존이: 화면 오른쪽 아래에서 통통 뛰며 말풍선으로 인사한다
+    + `body::after{content:"";position:fixed;right:12px;bottom:76px;width:84px;height:84px;background:url("data:image/svg+xml,${encodeURIComponent(ZONI)}") center/contain no-repeat;z-index:38;pointer-events:none;filter:drop-shadow(0 6px 6px rgba(0,0,0,.18))}`
+    + 'body::before{content:"안녕! 나는 존이야 👋";position:fixed;right:92px;bottom:142px;padding:8px 14px;border-radius:18px 18px 4px 18px;background:#fff;color:#2b1f3a;border:3px solid var(--p1);font:400 1rem \'Single Day\',Pretendard Variable,sans-serif;white-space:nowrap;z-index:38;pointer-events:none;opacity:0}'
+    + '@media(max-width:760px){body::after{width:60px;height:60px;right:6px;bottom:84px}body::before{right:60px;bottom:128px;font-size:.9rem}}'
 };
 
 // 좁은 화면에서는 모든 사이트가 메인 배너를 한 줄로 쌓는다 (위의 배치 변경이 모바일을 깨지 않게)

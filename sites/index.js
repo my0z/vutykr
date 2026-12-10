@@ -51,7 +51,8 @@ moban.theme.extra = bright({ a: '#ffd9cc', b: '#ffecc2', c: '#d8f1e2', base: '#f
 
 mogun.theme.extra = bright({ a: '#c8f1ea', b: '#d6f5e0', c: '#dcecff', base: '#f1fbf9', line: '#cfeee8', soft: '#e0f7f3', g1: '#0d9488', g2: '#2dd4bf', g3: '#f59e0b', glow: '13,148,136' });
 mohyo.theme.extra = bright({ a: '#ffd6e6', b: '#ffecc2', c: '#e6dcff', base: '#fff5f9', line: '#fbd5e3', soft: '#ffe6f0', g1: '#db2777', g2: '#f472b6', g3: '#f59e0b', glow: '219,39,119' });
-mohon.theme.extra = bright({ a: '#dcdcff', b: '#ffe9c7', c: '#d9f3ec', base: '#f6f6ff', line: '#dcdcfb', soft: '#ebebff', g1: '#4f46e5', g2: '#818cf8', g3: '#f59e0b', glow: '79,70,229' });
+vuty.theme.extra = bright({ a: '#fde4ee', b: '#e4ecff', c: '#f0e9ff', base: '#fcfcff', line: '#e9e9f7', soft: '#f5f2fc', g1: '#e58bad', g2: '#b7c6ff', g3: '#d8c7f5', glow: '217,122,160' });
+mohon.theme.extra = bright({ a: '#ffd9e5', b: '#fff1b5', c: '#cdf3ea', base: '#fffaf3', line: '#ffe3d1', soft: '#ffeef3', g1: '#ff4f81', g2: '#ffb02e', g3: '#2ec4b6', glow: '255,79,129' });
 
 for (const [k, v] of Object.entries({ vuty, bodcar, seareal, zakgong, pemily, bebepong, noridong, moban, mogun, mohyo, mohon })) v.theme.skin = skins[k];
 export const SITES = { vuty, bodcar, seareal, zakgong, pemily, bebepong, noridong, moban, mogun, mohyo, mohon };

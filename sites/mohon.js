@@ -44,7 +44,7 @@ export default {
   "name": "존살",
   "mark": "🏠",
   "icon": "🏠",
-  "logo": "<circle cx=\"16\" cy=\"16\" r=\"12\" fill=\"{c1}\"/><path d=\"M9 16.5 16 10l7 6.5V23h-4.5v-4h-5v4H9z\" fill=\"{c2}\"/>",
+  "logo": "<path d=\"M5 13 16 3l11 10z\" fill=\"#ff4f81\"/><circle cx=\"16\" cy=\"20\" r=\"10\" fill=\"#ffd23f\"/><circle cx=\"12.5\" cy=\"19\" r=\"1.6\" fill=\"#2b1f3a\"/><circle cx=\"19.5\" cy=\"19\" r=\"1.6\" fill=\"#2b1f3a\"/><circle cx=\"10\" cy=\"22.5\" r=\"2\" fill=\"#ff8fa3\" opacity=\".75\"/><circle cx=\"22\" cy=\"22.5\" r=\"2\" fill=\"#ff8fa3\" opacity=\".75\"/><path d=\"M12.5 23.5q3.5 4.2 7 0z\" fill=\"#c2185b\"/>",
   "emptyIcon": "🏠",
   "title": "존살 | 존이 추천하는 살림템 리스트",
   "h1": "존이 추천하는 살림템 리스트",
@@ -52,7 +52,7 @@ export default {
   "desc": "미니 밥솥과 에어프라이어와 밀폐용기와 무선청소기와 수납과 침구와 간편식과 안전방범까지 1인 가구 인기 상품 랭킹을 쿠팡 기준으로 자동으로 업데이트합니다.",
   "intro": "자취 필수템과 1인 주방 가전과 주방용품과 소형가전과 수납정리와 청소세탁과 침구와 욕실과 간편식과 원룸 인테리어와 안전방범까지 혼자 사는 살림에 필요한 쿠팡 인기 상품을 한곳에 모았습니다.",
   "refresh": "분야를 돌아가며 자동으로 갱신되며 분야마다 갱신 시점이 다를 수 있습니다.",
-  "topbar": "🏠 존이 추천하는 살림템을 자동으로 업데이트해요",
+  "topbar": "🏠 쾌활발랄 존이가 고른 살림템을 자동으로 업데이트해요",
   "searchPlaceholder": "자취에 필요한 물건을 검색해보세요",
   "hot": [
     "미니 밥솥",
@@ -85,26 +85,26 @@ export default {
     }
   ],
   "theme": {
-    "color": "#4f46e5",
+    "color": "#ff4f81",
     "light": {
-      "bg": "#f6f6ff",
+      "bg": "#fffaf2",
       "card": "#fff",
-      "ink": "#1b1a3a",
-      "mute": "#6a6890",
-      "line": "#dcdcfb",
-      "p1": "#4f46e5",
-      "p2": "#818cf8",
-      "p3": "#f59e0b",
-      "soft": "#ebebff",
-      "shadow": "0 12px 30px -14px rgba(79,70,229,.3)"
+      "ink": "#2b1f3a",
+      "mute": "#7a6a73",
+      "line": "#ffe1cf",
+      "p1": "#ff4f81",
+      "p2": "#ffa62b",
+      "p3": "#4f46e5",
+      "soft": "#ffeef3",
+      "shadow": "0 12px 30px -14px rgba(255,79,129,.35)"
     },
     "dark": {
-      "bg": "#11112a",
-      "card": "#1b1b3a",
-      "ink": "#ebebff",
-      "mute": "#a3a2c9",
-      "line": "#2c2b55",
-      "soft": "#22224a",
+      "bg": "#1d1226",
+      "card": "#2a1c36",
+      "ink": "#fff0f5",
+      "mute": "#c9a9bb",
+      "line": "#43294f",
+      "soft": "#3a2030",
       "shadow": "0 12px 30px -14px rgba(0,0,0,.7)"
     },
     "tiles": {

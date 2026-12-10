@@ -13,7 +13,7 @@ export default {
   name: '쁘띠.끄',
   mark: '✦', // 로고 앞에 붙는 표시
   icon: '🌸', // 브라우저 탭 아이콘
-  logo: '<g fill="{c1}"><ellipse cx="16" cy="8.6" rx="4.3" ry="6.6"/><ellipse cx="16" cy="8.6" rx="4.3" ry="6.6" transform="rotate(72 16 16)"/><ellipse cx="16" cy="8.6" rx="4.3" ry="6.6" transform="rotate(144 16 16)"/><ellipse cx="16" cy="8.6" rx="4.3" ry="6.6" transform="rotate(216 16 16)"/><ellipse cx="16" cy="8.6" rx="4.3" ry="6.6" transform="rotate(288 16 16)"/></g><circle cx="16" cy="16" r="3.6" fill="{c2}"/><circle cx="16" cy="16" r="1.4" fill="#fff"/>', // 로고 그림 (32칸 안에 그린 SVG 안쪽 내용 / {c1}과 {c2}는 사이트 색으로 바뀜)
+  logo: '<path d="M6 18Q5 4 16 4Q27 4 26 18L27 28Q22 26 22 20H10Q10 26 5 28Z" fill="#3b3350"/><ellipse cx="16" cy="17" rx="7" ry="8" fill="#ffeee6"/><path d="M9 15Q12 7 16 8Q21 7 23 15Q19 11 16 12Q13 11 9 15Z" fill="#3b3350"/><path d="M12 18q1.5 1.5 3 0M17 18q1.5 1.5 3 0" stroke="#3b3350" stroke-width="1" fill="none" stroke-linecap="round"/><circle cx="11.5" cy="21" r="1.3" fill="#ffb3c8"/><circle cx="20.5" cy="21" r="1.3" fill="#ffb3c8"/><circle cx="8" cy="9" r="2.6" fill="#f4a3c0"/><circle cx="8" cy="9" r="1" fill="#fff3b0"/>',
   emptyIcon: '🌸', // 상품 이미지가 없을 때 쓰는 표시
   title: '쁘띠.끄 | 여성 뷰티와 패션 인기템 랭킹 쇼핑',
   h1: '여성 뷰티와 패션 인기템 랭킹',
@@ -21,7 +21,7 @@ export default {
   desc: '여성 속옷과 의류와 신발과 가방과 장신구와 뷰티 인기템 랭킹을 쿠팡 기준으로 자동으로 업데이트합니다',
   intro: '스킨케어와 메이크업 같은 뷰티부터 의류와 신발과 가방과 장신구까지 여성이 꾸밀 수 있는 쿠팡 인기템을 한곳에 모았습니다',
   refresh: '분야를 돌아가며 자동으로 갱신되며 분야마다 갱신 시점이 다를 수 있습니다.',
-  topbar: '🌸 여성 뷰티와 패션 인기템을 자동으로 업데이트해요',
+  topbar: '🌸 맑고 고운 여성 뷰티와 패션 인기템을 자동으로 업데이트해요',
   searchPlaceholder: '찾고 싶은 상품을 검색해보세요',
   hot: ["원피스", "선크림", "노와이어 브라", "청바지", "운동화", "가디건", "레깅스", "여름 샌들", "백팩", "양산"], // 추천 검색어 10개 (화면에는 랜덤 3개)
   heroEmpty: { small: '🌸 쁘띠.끄', text: '인기템을 준비하고 있어요' },
@@ -30,9 +30,9 @@ export default {
     { cls: 't2', href: '#/talk', title: '💬 수다방', sub: '후기와 꿀팁 구경하기' }
   ],
   theme: {
-    color: '#ff4d8d', // 모바일 주소창 색
-    light: { bg: '#fff6fa', card: '#fff', ink: '#2a1420', mute: '#8a6b7b', line: '#ffdcea', p1: '#ff3d8b', p2: '#ff9a5c', p3: '#b45cff', soft: '#ffeaf3', shadow: '0 14px 34px -14px rgba(255,61,139,.5)' },
-    dark: { bg: '#120d10', card: '#1c1519', ink: '#fbeef3', mute: '#a58f9a', line: '#2f2229', soft: '#2a1a23', shadow: '0 12px 30px -14px rgba(0,0,0,.7)' },
+    color: '#f3c1d3', // 모바일 주소창 색
+    light: { bg: '#fcfcff', card: '#fff', ink: '#34304a', mute: '#837f9a', line: '#e9e9f7', p1: '#d97aa0', p2: '#e79ab8', p3: '#9db4ff', soft: '#f5f2fc', shadow: '0 14px 34px -16px rgba(217,122,160,.35)' },
+    dark: { bg: '#16131f', card: '#211c2d', ink: '#f4eefb', mute: '#b4aac9', line: '#342c47', soft: '#2b2338', shadow: '0 12px 30px -14px rgba(0,0,0,.7)' },
     tiles: { t1: { bg: '#ffe9a8', ink: '#7a4b00', dbg: '#3a2f10', dink: '#ffe08a' }, t2: { bg: '#e8dcff', ink: '#4a1d8f', dbg: '#10283a', dink: '#a9d8ff' } },
     extra: `body{background:radial-gradient(900px 520px at 8% -6%,#ffd0e6 0,transparent 62%),radial-gradient(800px 520px at 96% 2%,#ffe3c2 0,transparent 58%),radial-gradient(900px 620px at 50% 108%,#ecd9ff 0,transparent 62%),#fff6fa;background-attachment:fixed}.topbar{background:linear-gradient(90deg,#ff5fa2,#ff9a5c,#c26bff);color:#fff}.head{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);border-bottom:1px solid #ffd3e5}.cat{background:rgba(255,255,255,.7)}.pc,.sec .railw .pc{border-color:#ffd9e8;box-shadow:0 6px 18px -12px rgba(255,61,139,.45)}.pc:hover{box-shadow:0 14px 30px -12px rgba(255,61,139,.55);transform:translateY(-3px)}.icons{background:linear-gradient(135deg,#fff,#fff0f7);border-color:#ffd3e5;box-shadow:0 10px 26px -16px rgba(255,61,139,.5)}.icons i{background:linear-gradient(135deg,#ffe1ef,#ffeede 60%,#f1e2ff)}.sh h2 em{background:linear-gradient(90deg,#ff3d8b,#ff9a5c,#b45cff);-webkit-background-clip:text;background-clip:text;color:transparent}.slide::after{content:'';position:absolute;inset:0;background:linear-gradient(120deg,rgba(255,255,255,.28),transparent 38%,rgba(255,255,255,.12));pointer-events:none}.band{background:linear-gradient(135deg,#fff,#fff0f7);border-color:#ffd3e5}footer{background:linear-gradient(180deg,#fff,#ffeef6)}.feebar{background:#ffeaf3}#allcat{background:linear-gradient(90deg,#ff3d8b,#b45cff);color:#fff}`
   },
