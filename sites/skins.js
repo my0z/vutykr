@@ -118,13 +118,13 @@ export const skins = {
     + '#boards a{border-radius:999px}#boards a.on{background:var(--p1);color:#fff}#boards a:hover{color:var(--p1)}#boards a.on:hover{color:#fff}'
     + '.sh h2::before{content:"✨ "}.sh h2::after{content:" ♪";color:#ffa62b}.sh h2 em{color:var(--p1)}'
     + '.icons a:nth-child(4n+1) i{background:#ffe3ec}.icons a:nth-child(4n+2) i{background:#fff1c2}.icons a:nth-child(4n+3) i{background:#d3f5ee}.icons a:nth-child(4n+4) i{background:#e3e1ff}.icons i{border-radius:44%}'
-    + '.topbar{position:relative}.topbar::after{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(circle,rgba(255,255,255,.45) 2px,transparent 3px);background-size:26px 26px}.topbar .in{position:relative;z-index:1}'
+    + '.topbar{position:relative}.topbar::after{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(circle,rgba(255,255,255,.45) 2px,transparent 3px);background-size:26px 26px}.topbar>*,.topbar .in{position:relative;z-index:2}.topbar::after{opacity:.5;z-index:0}'
     + '.head{border-bottom:3px dashed var(--p1)}.logo .mk{width:1.5em;height:1.5em;vertical-align:-.4em}'
     + '@media(prefers-reduced-motion:no-preference){@keyframes zwig{0%,100%{transform:rotate(0)}25%{transform:rotate(-2.5deg) translateY(-6px)}75%{transform:rotate(2.5deg) translateY(-6px)}}'
     + '@keyframes zhop{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-12px) rotate(3deg)}}@keyframes zsay{0%,8%{opacity:0;transform:scale(.6)}14%,46%{opacity:1;transform:scale(1)}54%,100%{opacity:0;transform:scale(.6)}}'
     + '@keyframes zbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}.tile{animation:zbob 3.2s ease-in-out infinite}.tile:nth-child(2){animation-delay:-1.6s}body::after{animation:zhop 2.2s ease-in-out infinite}body::before{animation:zsay 12s ease-in-out infinite}}'
     // 존이: 화면 오른쪽 아래에서 통통 뛰며 말풍선으로 인사한다
-    + `body::after{content:"";position:fixed;right:12px;bottom:76px;width:84px;height:84px;background:url("data:image/svg+xml,${encodeURIComponent(ZONI)}") center/contain no-repeat;z-index:38;pointer-events:none;filter:drop-shadow(0 6px 6px rgba(0,0,0,.18))}`
+    + `body::after{content:"";position:fixed;right:20px;bottom:76px;width:84px;height:84px;background:url("data:image/svg+xml,${encodeURIComponent(ZONI)}") center/contain no-repeat;z-index:38;pointer-events:none;filter:drop-shadow(0 6px 6px rgba(0,0,0,.18))}`
     + 'body::before{content:"안녕! 나는 존이야 👋";position:fixed;right:92px;bottom:142px;padding:8px 14px;border-radius:18px 18px 4px 18px;background:#fff;color:#2b1f3a;border:3px solid var(--p1);font:400 1rem \'Single Day\',Pretendard Variable,sans-serif;white-space:nowrap;z-index:38;pointer-events:none;opacity:0}'
     + '@media(max-width:760px){body::after{width:60px;height:60px;right:6px;bottom:84px}body::before{right:60px;bottom:128px;font-size:.9rem}}'
 };

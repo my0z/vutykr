@@ -97,5 +97,5 @@
 - 대표 zonsal.com (활성). zonsal.kr 과 zonsal.co.kr 도 활성 및 라우트 추가 완료.
 
 ## 12월 9일 사이트별 디자인
-- sites/skins.js 에 사이트마다 다른 글꼴과 모서리와 테두리와 머리글 배치를 모아 둠. sites/index.js 가 theme.skin 으로 붙이고 src/shell.js 의 themeCss 가 맨 앞 @import 를 분리해 출력. 새 사이트는 skins 에 항목을 추가하면 됨. 캐시 키 v=113.
-- 존살은 존이 캐릭터와 쾌활발랄 디자인 쁘띠.끄는 청순 소녀 캐릭터와 청아한 디자인 (skins.js 의 ZONI 와 PETTI). 캐시 키 v=113.
+- sites/skins.js 에 사이트마다 다른 글꼴과 모서리와 테두리와 머리글 배치를 모아 둠. sites/index.js 가 theme.skin 으로 붙이고 src/shell.js 의 themeCss 가 맨 앞 @import 를 분리해 출력. 새 사이트는 skins 에 항목을 추가하면 됨. 캐시 키 v=114.
+- 존살은 존이 캐릭터와 쾌활발랄 디자인 쁘띠.끄는 청순 소녀 캐릭터와 청아한 디자인 (skins.js 의 ZONI 와 PETTI). 캐시 키 v=114.
