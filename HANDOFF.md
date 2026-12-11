@@ -111,3 +111,4 @@
 - 새 사이트 혼수담(honsu) 추가: 신혼 혼수 10개 분야(신혼가전 주방조리 식기홈세트 침구커튼 거실조명 욕실수건 청소세탁 수납정리 집들이선물 웨딩소품). 임시 주소 honsu.zakgong.com (정식 도메인 정하면 sites/honsu.js 의 domains host 와 wrangler routes 교체). 스킨은 명조체와 이중선이고 인물은 public/people/honsu.webp. 남은 일: 가이드 외 배너 상품 채우기(평균까지) usb.kr 통계 목록과 usb.new 에 honsu 추가. 캐시 키 v=125.
 - 혼수담 정식 도메인은 vutyhon (vutyhon.com 연결 완료 · vutyhon.kr 과 vutyhon.co.kr 은 Cloudflare 존이 활성화되면 wrangler routes 에 추가 — 지금은 redirects 목록에만 있음). honsu.zakgong.com 은 vutyhon.com 으로 옮겨 줌. 캐시 키 v=126.
 - 혼수담 인물을 AI 생성 사진 대신 Pixabay 무료 사진(번호 5991381 한복 입은 한국 여성)에서 누끼를 따서 윤곽선을 입힌 것으로 교체 (public/people/honsu.webp). 후보를 받던 임시 워크플로는 지움. 캐시 키 v=127.
+- 혼수담 인물을 20대 드레스 차림(Pixabay 번호 10320402 웨딩드레스)으로 교체. 캐시 키 v=128.
