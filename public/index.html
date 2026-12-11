@@ -29,7 +29,7 @@ window.__d = window.__p ? Promise.resolve(window.__p) : Promise.all([
 <script>
 (function () {
   // 자매 사이트 배너를 무작위로 보여 준다 (내 사이트 배너는 없다). 맨 위 배너와 페이지 중앙 배너가 서로 다르게 나온다
-  var B = {{PROMOS}}, used = window.__pu = [];
+  var B = {{PROMOS}}, used = window.__pu = [], PS = '{{PARTNER_SITE}}', PH = '{{PARTNER_HOST}}', PR = {{PARTNER_RATE}};
   // 배너 통계: 화면에 보이면 노출 한 번 · 누르면 클릭 한 번을 서버에 알린다 (사람만 센다)
   function bn(id, e) { try { if (id) navigator.sendBeacon('/api/bn', JSON.stringify({ i: id, e: e })); } catch (x) {} }
   function watchBn(el) {
@@ -41,8 +41,9 @@ window.__d = window.__p ? Promise.resolve(window.__p) : Promise.all([
   }
   window.promoShow = function (el) {
     if (!el || !B.length) return;
-    var b, k = 0;
-    for (var t = 0; t < 10; t++) { b = B[Math.floor(Math.random() * B.length)]; if (used.indexOf(b[0]) < 0) break; }
+    var b, k = 0, fav = !!PS && Math.random() < PR, pool = B; // 짝 사이트가 있으면 정해진 확률로 그쪽 배너만 고른다
+    if (fav) { var q = B.filter(function (x) { return x[3] === PS; }); if (q.length) pool = q; }
+    for (var t = 0; t < 10; t++) { b = pool[Math.floor(Math.random() * pool.length)]; if (used.indexOf(b[0]) < 0) break; }
     used.push(b[0]); k = used.length - 1;
     var u = b[2] + (b[2].indexOf('?') < 0 ? '?' : '&') + 'utm_source={{HOSTNAME}}&utm_medium=banner&utm_campaign=' + b[0];
     el.dataset.bid = b[0]; watchBn(el);
@@ -52,6 +53,7 @@ window.__d = window.__p ? Promise.resolve(window.__p) : Promise.all([
     window.__lv.then(function (L) {
       L = L.filter(function (o) { return o.host.indexOf(location.hostname) < 0 && used.indexOf(o.id) < 0; });
       if (!L.length || Math.random() > 0.95) return;
+      if (fav && PH) { var Q = L.filter(function (o) { return o.host.indexOf(PH) >= 0; }); if (Q.length) L = Q; }
       var V = L.filter(function (x) { return x.video; }); // 움직이는 배너를 더 자주 보여 준다
       if (V.length && Math.random() < 0.95) L = V;
       var o = L[Math.floor(Math.random() * L.length)];

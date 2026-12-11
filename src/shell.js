@@ -1,5 +1,5 @@
 // 공통 화면 틀(public/index.html)의 빈칸을 사이트 설정으로 채운다 — 이름과 문구와 색상과 분야 목록이 여기서 들어간다
-import { DISC, PROMOS } from '../sites/index.js';
+import { DISC, PROMOS, SITES } from '../sites/index.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const js = o => JSON.stringify(o).replace(/</g, '\\u003c');
@@ -41,8 +41,11 @@ function markName(site) {
 
 export function renderShell(site, html) {
   const hostName = new URL(site.host).hostname;
-  const promos = site.noBanner ? [] : PROMOS.filter(p => p.site !== site.id).map(p => [p.id, p.text, p.url]);
+  const promos = site.noBanner ? [] : PROMOS.filter(p => p.site !== site.id).map(p => [p.id, p.text, p.url, p.site]);
+  const partner = site.partner && SITES[site.partner]; // 서로 배너를 더 자주 보여 주는 짝 사이트 (쁘띠.끄와 뷰티 혼)
+  const partnerHost = partner ? new URL(partner.host).hostname : '';
   const map = {
+    PARTNER_SITE: partner ? partner.id : '', PARTNER_HOST: partnerHost, PARTNER_RATE: String(site.partnerRate || 0.7),
     TITLE: esc(site.title), DESC: esc(site.desc), THEME_COLOR: esc(site.theme.color),
     HOT: (site.hot || []).slice(0, 10).map(w => `<a href="/s/${encodeURIComponent(w)}">${esc(w)}</a>`).join(''),
     NAME: esc(site.name), NAME_HTML: markName(site), MARK: logoSvg(site, 'var(--p1)', 'var(--p2)'), TOPBAR: esc(site.topbar), SEARCH: esc(site.searchPlaceholder),

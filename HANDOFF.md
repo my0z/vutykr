@@ -115,3 +115,4 @@
 - vutyhon.kr 연결 (routes 추가). vutyhon.co.kr 은 존이 활성화되면 routes 에 추가.
 - vutyhon.co.kr 연결 완료 (routes 추가). 혼수담의 정식 도메인 세 개가 모두 연결됨.
 - 혼수담의 사이트 이름을 뷰티 혼 으로 바꿈 (vutyhon 도메인에서 따옴. id 는 honsu 그대로). 캐시 키 v=129.
+- 쁘띠.끄(vuty)와 뷰티 혼(honsu)은 서로의 배너를 70% 확률로 보여 줌: sites/index.js 의 partner 설정과 src/shell.js 의 PARTNER_* 값과 public/index.html 의 promoShow (확률은 site.partnerRate 로 바꿈). 캐시 키 v=130.
