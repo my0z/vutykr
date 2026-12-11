@@ -57,11 +57,11 @@ export const EN = {
     관절뼈: ['a glucosamine supplement bottle', 'calcium and magnesium tablets', 'a joint health supplement jar'], 다이어트보조: ['a protein shake powder container', 'a dietary fiber supplement jar', 'a protein bar box'],
   },
   honsu: {
-    신혼가전: ['a dishwasher', 'a robot vacuum cleaner', 'an electric rice cooker'], 주방조리: ['a cookware pot set', 'a non stick frying pan', 'a kitchen knife set'],
-    식기홈세트: ['a ceramic dinnerware set', 'a cutlery set', 'a set of mugs'], 침구커튼: ['a bedding comforter set', 'blackout curtains', 'a pair of pillows'],
-    거실조명: ['a living room rug', 'a table lamp', 'a decorative cushion'], 욕실수건: ['a stack of white bath towels', 'a bath mat', 'a shower curtain'],
-    청소세탁: ['a steam mop', 'laundry detergent', 'a folding drying rack'], 수납정리: ['fabric storage boxes', 'a closet organizer', 'a clothes rack'],
-    집들이선물: ['a gift set box', 'a scented candle gift', 'a towel gift set'], 웨딩소품: ['wedding decoration props', 'a travel suitcase', 'a passport cover'],
+    신부뷰티: ['a skincare gift set', 'a sheet mask box', 'a lip balm and perfume mini'], 헤어액세서리: ['a pearl hair pin set', 'a bridal headband', 'a wedding veil'],
+    웨딩슈즈: ['white wedding heels', 'a bridal flat shoe', 'a pearl dress shoe'], 웨딩이너: ['a strapless bra for dresses', 'a shapewear slip', 'sheer stockings'],
+    한복예단: ['a traditional hanbok set', 'a gift box for the wedding', 'a hanbok carrying bag'], 청첩답례: ['a wedding invitation set', 'a guest thank you gift box', 'a guest book'],
+    웨딩소품: ['wedding photo props', 'a bridal bouquet', 'a balloon garland'], 신혼여행: ['a travel suitcase', 'a passport cover', 'a travel adapter'],
+    신혼가전: ['a dishwasher', 'a robot vacuum cleaner', 'an electric rice cooker'], 신혼침구식기: ['a bedding comforter set', 'a ceramic dinnerware set', 'a stack of white towels'],
   },
   mohon: {
     '1인주방': ['a small rice cooker', 'a compact air fryer', 'an electric kettle'], 주방용품: ['a set of food storage containers', 'a non stick frying pan', 'kitchen utensils set'],
