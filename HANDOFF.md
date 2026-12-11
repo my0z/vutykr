@@ -109,3 +109,4 @@
 - 로고 옆 인물을 50% 키움 (162x168 모바일 105x114) 위쪽이 잘리지 않게 헤더 위에 맞추고 아래로 내려 겹치게 함 (align-self:flex-start 와 음수 아래 여백 그리고 .logo z-index). 캐시 키 v=123.
 - 노리동에 키덜트취미 분야 추가 (classify 맨 앞 규칙 + cats + 가이드 + product-en). 건담 프라모델 성인 레고 다이캐스트 대형 퍼즐. 캐시 키 v=124.
 - 새 사이트 혼수담(honsu) 추가: 신혼 혼수 10개 분야(신혼가전 주방조리 식기홈세트 침구커튼 거실조명 욕실수건 청소세탁 수납정리 집들이선물 웨딩소품). 임시 주소 honsu.zakgong.com (정식 도메인 정하면 sites/honsu.js 의 domains host 와 wrangler routes 교체). 스킨은 명조체와 이중선이고 인물은 public/people/honsu.webp. 남은 일: 가이드 외 배너 상품 채우기(평균까지) usb.kr 통계 목록과 usb.new 에 honsu 추가. 캐시 키 v=125.
+- 혼수담 정식 도메인은 vutyhon (vutyhon.com 연결 완료 · vutyhon.kr 과 vutyhon.co.kr 은 Cloudflare 존이 활성화되면 wrangler routes 에 추가 — 지금은 redirects 목록에만 있음). honsu.zakgong.com 은 vutyhon.com 으로 옮겨 줌. 캐시 키 v=126.

@@ -35,10 +35,17 @@ export default {
   ],
   "strict": true,
   "domains": [
-    "honsu.zakgong.com"
+    "vutyhon.com",
+    "www.vutyhon.com"
   ],
-  "host": "https://honsu.zakgong.com",
-  "redirects": [],
+  "host": "https://vutyhon.com",
+  "redirects": [
+    "honsu.zakgong.com",
+    "vutyhon.kr",
+    "www.vutyhon.kr",
+    "vutyhon.co.kr",
+    "www.vutyhon.co.kr"
+  ],
   "contact": "help@zakgong.com",
   "name": "혼수담",
   "mark": "💍",
