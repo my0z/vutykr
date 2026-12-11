@@ -40,13 +40,18 @@ function bind(env, site) {
 
 // 메일 구독 띠: usb.kr 의 sub.js 한 줄을 HTML 페이지 끝에 붙인다 (usb.kr 쪽에서 허용한 도메인만 · 관리자와 이동 화면은 제외)
 const SUB_SITES = new Set(['vuty', 'bodcar', 'seareal', 'zakgong', 'pemily', 'noridong', 'bebepong', 'moban', 'mogun', 'mohyo', 'mohon', 'honsu']);
+// 구독 띠 색을 사이트 대표색(theme.light.p1)에 맞춘다 (sub.js 의 기본 보라색을 덮어쓴다)
+const subCss = (site) => {
+  const c = (site.theme && site.theme.light && site.theme.light.p1) || '';
+  return /^#[0-9a-f]{6}$/i.test(c) ? '<style>#subbar{background:' + c + '!important}#subbar button:not(.x){color:' + c + '!important}#subbar input[type=email]:focus{outline:2px solid #fff}</style>' : '';
+};
 async function withSub(site, url, res) {
   if (!SUB_SITES.has(site.id) || /^\/(0|go|api)(\/|$)/.test(url.pathname) || !res.ok || !(res.headers.get('content-type') || '').includes('text/html')) return res;
   const headers = new Headers(res.headers);
   headers.delete('content-length');
   headers.delete('etag');
   const html = await res.text();
-  return new Response(html.includes('</body>') ? html.replace('</body>', () => '<script src="https://usb.kr/sub.js" defer></script></body>') : html, { status: res.status, headers });
+  return new Response(html.includes('</body>') ? html.replace('</body>', () => subCss(site) + '<script src="https://usb.kr/sub.js" defer></script></body>') : html, { status: res.status, headers });
 }
 
 // 등록된 도메인이 아니면(workers.dev 미리보기 등) ?site=이름 또는 쿠키로 사이트를 고를 수 있다
