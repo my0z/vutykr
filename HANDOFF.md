@@ -114,3 +114,4 @@
 - 혼수담 인물을 20대 드레스 차림(Pixabay 번호 10320402 웨딩드레스)으로 교체. 캐시 키 v=128.
 - vutyhon.kr 연결 (routes 추가). vutyhon.co.kr 은 존이 활성화되면 routes 에 추가.
 - vutyhon.co.kr 연결 완료 (routes 추가). 혼수담의 정식 도메인 세 개가 모두 연결됨.
+- 혼수담의 사이트 이름을 뷰티 혼 으로 바꿈 (vutyhon 도메인에서 따옴. id 는 honsu 그대로). 캐시 키 v=129.
