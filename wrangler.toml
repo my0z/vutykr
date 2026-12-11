@@ -51,6 +51,8 @@ routes = [
   { pattern = "www.vutyhon.com", custom_domain = true },
   { pattern = "vutyhon.kr", custom_domain = true },
   { pattern = "www.vutyhon.kr", custom_domain = true },
+  { pattern = "vutyhon.co.kr", custom_domain = true },
+  { pattern = "www.vutyhon.co.kr", custom_domain = true },
   { pattern = "zonsal.com", custom_domain = true },
   { pattern = "www.zonsal.com", custom_domain = true },
   { pattern = "zonsal.kr", custom_domain = true },

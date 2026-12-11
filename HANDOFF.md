@@ -113,3 +113,4 @@
 - 혼수담 인물을 AI 생성 사진 대신 Pixabay 무료 사진(번호 5991381 한복 입은 한국 여성)에서 누끼를 따서 윤곽선을 입힌 것으로 교체 (public/people/honsu.webp). 후보를 받던 임시 워크플로는 지움. 캐시 키 v=127.
 - 혼수담 인물을 20대 드레스 차림(Pixabay 번호 10320402 웨딩드레스)으로 교체. 캐시 키 v=128.
 - vutyhon.kr 연결 (routes 추가). vutyhon.co.kr 은 존이 활성화되면 routes 에 추가.
+- vutyhon.co.kr 연결 완료 (routes 추가). 혼수담의 정식 도메인 세 개가 모두 연결됨.
