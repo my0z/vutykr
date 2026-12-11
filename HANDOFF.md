@@ -112,3 +112,4 @@
 - 혼수담 정식 도메인은 vutyhon (vutyhon.com 연결 완료 · vutyhon.kr 과 vutyhon.co.kr 은 Cloudflare 존이 활성화되면 wrangler routes 에 추가 — 지금은 redirects 목록에만 있음). honsu.zakgong.com 은 vutyhon.com 으로 옮겨 줌. 캐시 키 v=126.
 - 혼수담 인물을 AI 생성 사진 대신 Pixabay 무료 사진(번호 5991381 한복 입은 한국 여성)에서 누끼를 따서 윤곽선을 입힌 것으로 교체 (public/people/honsu.webp). 후보를 받던 임시 워크플로는 지움. 캐시 키 v=127.
 - 혼수담 인물을 20대 드레스 차림(Pixabay 번호 10320402 웨딩드레스)으로 교체. 캐시 키 v=128.
+- vutyhon.kr 연결 (routes 추가). vutyhon.co.kr 은 존이 활성화되면 routes 에 추가.

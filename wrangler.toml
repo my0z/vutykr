@@ -49,6 +49,8 @@ routes = [
   { pattern = "honsu.zakgong.com", custom_domain = true },
   { pattern = "vutyhon.com", custom_domain = true },
   { pattern = "www.vutyhon.com", custom_domain = true },
+  { pattern = "vutyhon.kr", custom_domain = true },
+  { pattern = "www.vutyhon.kr", custom_domain = true },
   { pattern = "zonsal.com", custom_domain = true },
   { pattern = "www.zonsal.com", custom_domain = true },
   { pattern = "zonsal.kr", custom_domain = true },
