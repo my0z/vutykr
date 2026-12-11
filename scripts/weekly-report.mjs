@@ -10,7 +10,7 @@ const get = async u => { try { return await (await fetch(u, { headers: { 'user-a
 const txt = async u => { try { return await (await fetch(u, { headers: { 'user-agent': 'Mozilla/5.0 Chrome/120' } })).text(); } catch (e) { return ''; } };
 const rows = [], tops = [];
 for (const [label, host, db] of SITES) {
-  const [cur] = await q(db, `SELECT SUM(type='view') v, COUNT(DISTINCT CASE WHEN type='view' THEN iph END) u, SUM(type='click') c FROM hits WHERE bot=0 AND ts>=${since}`);
+  const [cur] = await q(db, `SELECT SUM(type='view') v, COUNT(DISTINCT CASE WHEN type='view' THEN iph END) u, SUM(type='click') c, SUM(type='click' AND country='KR') kc FROM hits WHERE bot=0 AND ts>=${since}`);
   const [prev] = await q(db, `SELECT SUM(type='view') v, SUM(type='click') c FROM hits WHERE bot=0 AND ts>=${since2} AND ts<${since}`);
   const src = await q(db, `SELECT ${SRC} k, COUNT(*) n FROM hits WHERE bot=0 AND type='view' AND ts>=${since} GROUP BY k ORDER BY n DESC`);
   const kr = await q(db, `SELECT SUM(country='KR') k, COUNT(*) n FROM hits WHERE bot=0 AND type='view' AND ts>=${since}`);
@@ -22,7 +22,7 @@ for (const [label, host, db] of SITES) {
   const eng = src.filter(r => ['구글', '네이버', '다음', '빙'].includes(r.k)).reduce((a, r) => a + r.n, 0);
   const v = (cur && cur.v) || 0, c = (cur && cur.c) || 0, pv = (prev && prev.v) || 0, pc = (prev && prev.c) || 0;
   const d = (a, b) => (a === b ? '→' : a > b ? `▲${a - b}` : `▼${b - a}`);
-  rows.push(`| ${label} | ${v} (${d(v, pv)}) | ${(cur && cur.u) || 0} | ${c} (${d(c, pc)}) | ${eng} | ${kr[0] && kr[0].n ? Math.round(kr[0].k / kr[0].n * 100) : 0}% | ${p ? p.products.length : '?'} | ${(sm.match(/\/t\//g) || []).length} | ${(bots[0] && bots[0].n) || 0} |`);
+  rows.push(`| ${label} | ${v} (${d(v, pv)}) | ${(cur && cur.u) || 0} | ${c} (${d(c, pc)}) | ${(cur && cur.kc) || 0} | ${eng} | ${kr[0] && kr[0].n ? Math.round(kr[0].k / kr[0].n * 100) : 0}% | ${p ? p.products.length : '?'} | ${(sm.match(/\/t\//g) || []).length} | ${(bots[0] && bots[0].n) || 0} |`);
   const t1 = land.map(r => `${r.k} ${r.n}`).join(' / '), t2 = clk.map(r => `${String(r.k).slice(0, 24)} ${r.n}`).join(' / ');
   if (t1 || t2 || src.length) tops.push(`- **${label}** 유입: ${src.map(r => `${r.k} ${r.n}`).join(' · ') || '없음'}${t1 ? `\n  - 들어온 페이지: ${t1}` : ''}${t2 ? `\n  - 많이 누른 상품: ${t2}` : ''}`);
 }
@@ -73,8 +73,8 @@ const md = `## 주간 리포트 (${new Date(now + 9 * 36e5).toISOString().slice(
 
 사람 방문과 클릭만 센 값입니다. 괄호는 지난주와 비교입니다.
 
-| 사이트 | 방문 | 방문자 | 쿠팡 클릭 | 검색엔진 유입 | 한국 비율 | 상품 | 주제 페이지 | 걸러진 로봇 |
-|---|---|---|---|---|---|---|---|---|
+| 사이트 | 방문 | 방문자 | 쿠팡 클릭 | 한국 클릭 | 검색엔진 유입 | 한국 비율 | 상품 | 주제 페이지 | 걸러진 로봇 |
+|---|---|---|---|---|---|---|---|---|---|
 ${rows.join('\n')}
 
 ### 유입과 많이 본 페이지
