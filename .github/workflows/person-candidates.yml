@@ -13,27 +13,32 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: 후보 내려받기
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 후보 내려받기 (Pixabay API 가 허용한 webformatURL 만 쓴다)
         env:
           K: ${{ secrets.PIXABAY_API_KEY }}
           Q: ${{ inputs.q }}
         run: |
-          mkdir -p cand && : > cand/meta.txt
-          IFS='|' read -ra QS <<< "$Q"
-          for q in "${QS[@]}"; do
-            enc=$(python3 -c "import urllib.parse,sys;print(urllib.parse.quote(sys.argv[1]))" "$q")
-            curl -s "https://pixabay.com/api/?key=$K&q=$enc&image_type=photo&orientation=vertical&min_width=800&per_page=12&safesearch=true&lang=ko" > r.json
-            python3 - "$q" <<'P'
-          import json,sys,urllib.request
-          q=sys.argv[1]
-          d=json.load(open('r.json'))
-          for h in d.get('hits',[])[:8]:
-              n='cand/%s.jpg'%h['id']
-              try: urllib.request.urlretrieve(h['webformatURL'].replace('_640','_960') if False else h['largeImageURL'],n)
-              except Exception as e: print('fail',h['id'],e); continue
-              open('cand/meta.txt','a').write('%s\t%s\t%s\t%s\n'%(h['id'],q,h['tags'],h['pageURL']))
-          P
-          done
+          mkdir -p cand
+          node -e "
+          const fs=require('fs');
+          (async()=>{
+            let meta='';
+            for(const q of process.env.Q.split('|')){
+              const r=await fetch('https://pixabay.com/api/?key='+process.env.K+'&q='+encodeURIComponent(q)+'&image_type=photo&orientation=vertical&min_width=600&per_page=12&safesearch=true&lang=ko');
+              const d=await r.json();
+              for(const h of (d.hits||[]).slice(0,8)){
+                const i=await fetch(h.webformatURL);
+                if(!i.ok){console.log('fail',h.id,i.status);continue}
+                fs.writeFileSync('cand/'+h.id+'.jpg',Buffer.from(await i.arrayBuffer()));
+                meta+=h.id+'\t'+q+'\t'+h.tags+'\t'+h.pageURL+'\n';
+              }
+            }
+            fs.writeFileSync('cand/meta.txt',meta);
+          })();
+          "
           ls cand | wc -l
       - name: 올리기
         run: |
