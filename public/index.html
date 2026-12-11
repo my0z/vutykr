@@ -53,7 +53,7 @@ window.__d = window.__p ? Promise.resolve(window.__p) : Promise.all([
     window.__lv.then(function (L) {
       L = L.filter(function (o) { return o.host.indexOf(location.hostname) < 0 && used.indexOf(o.id) < 0; });
       if (!L.length || Math.random() > 0.95) return;
-      if (fav && PH) { var Q = L.filter(function (o) { return o.host.indexOf(PH) >= 0; }); if (Q.length) L = Q; }
+      if (fav && PH) { var Q = L.filter(function (o) { return o.host.indexOf(PH) >= 0; }); if (!Q.length) return; L = Q; } // 짝 사이트의 실시간 배너가 없으면 이미 고른 짝 사이트 배너를 그대로 둔다
       var V = L.filter(function (x) { return x.video; }); // 움직이는 배너를 더 자주 보여 준다
       if (V.length && Math.random() < 0.95) L = V;
       var o = L[Math.floor(Math.random() * L.length)];
