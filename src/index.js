@@ -161,7 +161,8 @@ export default {
       // 다른 사이트 평균 상품 수에 못 미치는 사이트는 그만큼 모자란 것으로 본다 (새 사이트가 평균까지 빨리 차오르게)
       const avg = stat.length > 1 ? stat.reduce((a, x) => a + x.n, 0) / stat.length : 0, goal = Math.max(40, Math.round(avg)); // 새 사이트는 평균 100% 까지 우선으로 채운다
       for (const x of stat) need.push({ id: x.id, lack: x.empty * 100 + x.thin * 40 + Math.max(0, goal - x.n), oldest: x.oldest, rot: (ids.indexOf(x.id) - (hour % ids.length) + ids.length) % ids.length });
-      need.sort((a, b) => (b.lack > 0) - (a.lack > 0) || b.lack - a.lack || a.oldest - b.oldest || a.rot - b.rot);
+      const OLD = Date.now() - 36 * 3600e3; // 36시간 넘게 갱신 안 된 사이트를 가장 먼저 (모자란 새 사이트가 자리를 독차지해 기존 사이트가 밀리는 것을 막는다)
+      need.sort((a, b) => (b.oldest < OLD) - (a.oldest < OLD) || (b.oldest < OLD && a.oldest < OLD ? a.oldest - b.oldest : 0) || (b.lack > 0) - (a.lack > 0) || b.lack - a.lack || a.oldest - b.oldest || a.rot - b.rot);
       const picks = need.slice(0, 2);
       ctx.waitUntil((async () => {
         for (const p of picks) {
