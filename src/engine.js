@@ -408,7 +408,7 @@ const handler = {
     if (path === '/api/feed') return feedApi(req, env, getProducts);
     if (path.startsWith('/api/fav/')) { const fr = await favApi(req, env, url); if (fr) return fr; }
     if (path === '/api/clicks') return new Response(JSON.stringify(await getClicks(env, ctx)), { headers: { 'content-type': 'application/json', 'cache-control': 'public,max-age=60,stale-while-revalidate=300' } });
-    if (/^\/api\/(posts|comments)(\/|$)/.test(path)) {
+    if (/^\/api\/(posts|comments|poll)(\/|$)/.test(path)) {
       if (!env.DB) return new Response('{"error":"db"}', { status: 500 });
       if (req.method === 'GET' && path === '/api/posts') { // 글 목록은 엣지에 30초 캐시
         const key = new Request(url.origin + url.pathname + url.search + (url.search ? '&' : '?') + 's=' + url.sid);

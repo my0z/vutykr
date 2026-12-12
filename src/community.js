@@ -12,6 +12,7 @@ function init(env) {
       env.DB.prepare('CREATE TABLE IF NOT EXISTS posts (id INTEGER PRIMARY KEY AUTOINCREMENT, board TEXT, title TEXT, body TEXT, nick TEXT, pwh TEXT, ts INTEGER, views INTEGER DEFAULT 0, likes INTEGER DEFAULT 0, ccount INTEGER DEFAULT 0, pinned INTEGER DEFAULT 0, hidden INTEGER DEFAULT 0, vid TEXT)'),
       env.DB.prepare('CREATE TABLE IF NOT EXISTS comments (id INTEGER PRIMARY KEY AUTOINCREMENT, pid INTEGER, body TEXT, nick TEXT, pwh TEXT, ts INTEGER, hidden INTEGER DEFAULT 0, vid TEXT)'),
       env.DB.prepare('CREATE TABLE IF NOT EXISTS likes (pid INTEGER, vid TEXT, PRIMARY KEY (pid, vid))'),
+      env.DB.prepare('CREATE TABLE IF NOT EXISTS poll_votes (pid TEXT, vid TEXT, opt INTEGER, ts INTEGER, PRIMARY KEY (pid, vid))'),
       env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_posts_board ON posts (board, hidden, ts)'),
       env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_comments_pid ON comments (pid)')
     ]);
@@ -51,6 +52,20 @@ async function handle(req, env, url, ctx) {
   const path = url.pathname;
   const m = req.method;
   let r;
+
+  if (path === '/api/poll') { // 오늘의 투표: 사이트마다 질문 묶음이 있고 하루에 하나씩 돌아가며 한 사람이 한 번만 고른다
+    const L = SITE.polls || [];
+    if (!L.length) return json({ q: '' });
+    const day = Math.floor((Date.now() + 9 * 36e5) / 864e5), P = L[day % L.length], pid = 'd' + day, vid = await who(req);
+    if (m === 'POST') {
+      const b = await req.json().catch(() => ({})), o = Number(b.o);
+      if (!Number.isInteger(o) || o < 0 || o >= P.o.length) return bad('선택지를 골라 주세요');
+      await env.DB.prepare('INSERT OR IGNORE INTO poll_votes (pid,vid,opt,ts) VALUES (?,?,?,?)').bind(pid, vid, o, Date.now()).run();
+    }
+    const rows = (await env.DB.prepare('SELECT opt, COUNT(*) n FROM poll_votes WHERE pid=? GROUP BY opt').bind(pid).all()).results || [];
+    const mine = await env.DB.prepare('SELECT opt FROM poll_votes WHERE pid=? AND vid=?').bind(pid, vid).first();
+    return json({ q: P.q, o: P.o, n: P.o.map((_, i) => (rows.find(x => x.opt === i) || {}).n || 0), mine: mine ? mine.opt : -1 });
+  }
 
   if (path === '/api/posts' && m === 'GET') {
     const board = url.searchParams.get('board') || '';

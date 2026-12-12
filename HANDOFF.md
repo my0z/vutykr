@@ -120,3 +120,4 @@
 - 메일 구독 띠 색을 사이트 대표색(theme.light.p1)에 맞춤: src/index.js 의 subCss 가 sub.js 앞에 style 을 붙임. 캐시 v=133
 - 상품 갱신 정렬 수정: 36시간 넘게 갱신 안 된 사이트를 먼저 처리 (src/index.js scheduled). 새 사이트가 모자라서 매시간 두 자리를 독차지하면 기존 8곳이 4일 넘게 밀렸음
 - 주간 리포트에 한국 클릭 열 추가 (해외 직접 접속 클릭을 걸러 보려고). 쿠팡 집계의 subId 가 비어 사이트별 수익 구분이 안 됨: 파트너스 사이트에서 채널 ID 등록이 필요해 보임(확인 필요)
+- 오늘의 투표 추가(사이트마다 질문 7개가 하루에 하나씩 돌아감): sites/polls.js 에 질문 src/community.js 의 /api/poll 와 public/app.js 의 loadPoll 와 style.css 의 .poll. 한 사람(IP+UA 해시)이 하루 한 번 투표하고 투표하면 결과가 보임. 가짜 숫자는 넣지 않음. 캐시 v=134

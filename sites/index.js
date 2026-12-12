@@ -25,6 +25,7 @@ import guideMogun from './guides/mogun.js';
 import guideMohyo from './guides/mohyo.js';
 import guideMohon from './guides/mohon.js';
 import guideHonsu from './guides/honsu.js';
+import polls from './polls.js';
 import moreVuty from './guides/vuty-more.js';
 import moreBodcar from './guides/bodcar-more.js';
 import moreSeareal from './guides/seareal-more.js';
@@ -59,6 +60,7 @@ mohon.theme.extra = bright({ a: '#ffd9e5', b: '#fff1b5', c: '#cdf3ea', base: '#f
 
 for (const [k, v] of Object.entries({ vuty, bodcar, seareal, zakgong, pemily, bebepong, noridong, moban, mogun, mohyo, mohon, honsu })) v.theme.skin = skins[k];
 export const SITES = { vuty, bodcar, seareal, zakgong, pemily, bebepong, noridong, moban, mogun, mohyo, mohon, honsu };
+for (const [id, l] of Object.entries(polls)) if (SITES[id]) SITES[id].polls = l; // 사이트별 오늘의 투표 질문
 // 광고 (승인받은 뒤 ID만 넣으면 켜진다 · 비어 있으면 아무것도 나오지 않는다)
 // adsense: 'ca-pub-숫자' 한 개로 모든 사이트 · adfit: 사이트마다 광고 단위 'DAN-...' (PC용 728x90 · 모바일용 320x100)
 export const ADS = { adsense: 'ca-pub-2288471568694039', adfit: { vuty: {}, bodcar: {}, seareal: {}, zakgong: {}, pemily: {}, bebepong: {}, noridong: {}, moban: {}, mogun: {}, mohyo: {}, mohon: {}, honsu: {} } };

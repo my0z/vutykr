@@ -150,6 +150,7 @@
       <section class="sec"><div class="sh"><h2>🔥 실시간 <em>BEST 랭킹</em></h2><a href="/all">전체보기 ›</a></div><div class="railw"><button class="rb l" aria-label="이전">‹</button><div class="rail" id="rail">${railP.map((p, i) => card(p, i, { rank: 1 })).join('') || '<p class="empty">상품을 준비 중이에요</p>'}</div><button class="rb r" aria-label="다음">›</button></div></section>
       ${(() => { const h = r.filter(p => p.price >= 100000).slice(0, 8); return h.length >= 4 ? `<section class="sec"><div class="sh"><h2>💎 10만원 이상 <em>프리미엄 인기템</em></h2><a href="/all">전체보기 ›</a></div><div class="pg">${h.map((p, i) => card(p, i)).join('')}</div></section>` : ''; })()}
       ${cats.map((x, ci) => `${ci === Math.ceil(cats.length / 2) ? PROMO2 : ''}<section class="sec"><div class="sh"><h2>${ICONS[x.c]} ${esc(x.c)} <em>BEST</em></h2><a href="/c/${encodeURIComponent(x.c)}">더보기 ›</a></div><div class="pg">${x.l.map((p, i) => card(p, i)).join('')}</div></section>`).join('')}${cats.length < 2 ? PROMO2 : ''}
+      <section class="band poll" id="poll" hidden></section>
       <section class="band"><div class="sh"><h2>💬 수다방 <em>새 글</em></h2><a href="#/talk">더보기 ›</a></div><div class="posts" id="posts"><p class="hint">불러오는 중</p></div><a class="btn main" style="margin-top:14px" href="#/write">✏️ 글쓰기</a></section>${faqHtml()}`;
     // 캐러셀
     const car = $('car'), sl = [...car.querySelectorAll('.slide')];
@@ -192,6 +193,17 @@
     window.addEventListener('pointerup', () => { if (!drag) return; drag = false; rail.style.scrollSnapType = ''; rail.style.cursor = ''; });
     rail.addEventListener('click', e => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
     rail.addEventListener('dragstart', e => e.preventDefault());
+    const loadPoll = async () => { // 오늘의 투표: 고르면 바로 결과가 보인다 (질문이 없는 사이트는 그대로 숨김)
+      const box = $('poll'); if (!box) return;
+      const draw = d => {
+        if (!d || !d.q) return; const tot = d.n.reduce((a, b) => a + b, 0), done = d.mine >= 0;
+        box.hidden = false;
+        box.innerHTML = `<div class="sh"><h2>🗳 오늘의 투표</h2><span class="hint">${done ? '참여 ' + tot + '명' : '하나만 골라 보세요'}</span></div><p class="pq">${esc(d.q)}</p><div class="po">${d.o.map((t, i) => done ? `<div class="pr${i === d.mine ? ' me' : ''}"><i style="width:${tot ? Math.round(d.n[i] / tot * 100) : 0}%"></i><span>${esc(t)}</span><b>${tot ? Math.round(d.n[i] / tot * 100) : 0}%</b></div>` : `<button type="button" class="pb" data-o="${i}">${esc(t)}</button>`).join('')}</div>`;
+        if (!done) box.querySelectorAll('.pb').forEach(b => b.onclick = () => api('/api/poll', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ o: +b.dataset.o }) }).then(draw).catch(e => toast(e.message)));
+      };
+      try { draw(await api('/api/poll')); } catch (e) {}
+    };
+    loadPoll();
     const loadPosts = () => api('/api/posts?sort=new').then(d => { $('posts').innerHTML = d.posts.slice(0, 3).map(p => `<a class="pt" href="#/p/${p.id}"><span class="bd ${p.board}">${NAME[p.board] || ''}</span><h4>${esc(p.title)}</h4><p>${esc(p.ex)}</p></a>`).join('') || '<p class="hint">아직 글이 없어요</p>'; }).catch(() => {});
     if (io) { const po = new IntersectionObserver(es => { if (es[0].isIntersecting) { po.disconnect(); loadPosts(); } }, { rootMargin: '300px' }); po.observe($('posts')); } else loadPosts();
     };
