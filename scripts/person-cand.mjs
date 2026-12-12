@@ -18,7 +18,7 @@ for (const [id, qs] of Object.entries(Q)) {
   mkdirSync(`cand/${id}`, { recursive: true });
   const meta = [];
   for (const q of qs) {
-    const r = await fetch(`https://api.pexels.com/v1/search?query=${encodeURIComponent(q)}&per_page=14&orientation=portrait`, { headers: { Authorization: K } });
+    let r; for (let t = 0; t < 45; t++) { r = await fetch(`https://api.pexels.com/v1/search?query=${encodeURIComponent(q)}&per_page=14&orientation=portrait`, { headers: { Authorization: K } }); if (r.status !== 429) break; await new Promise(z => setTimeout(z, 90000)); } // 시간당 호출 한도에 걸리면 기다렸다 다시 한다
     if (!r.ok) { console.log(id, q, 'api', r.status); continue; }
     for (const h of (await r.json()).photos || []) {
       if (meta.some(m => m.id === h.id)) continue;
