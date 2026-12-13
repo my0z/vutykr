@@ -1,4 +1,4 @@
-name: person-cand
+name: person-hi
 on: workflow_dispatch
 permissions:
   contents: write
@@ -12,7 +12,7 @@ jobs:
         with: { node-version: 20 }
       - env:
           UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
-        run: node scripts/person-cand.mjs
+        run: node scripts/person-hi.mjs
       - run: |
           git config user.name bot && git config user.email bot@users.noreply.github.com
-          git checkout -b person-cand11 && git add -f cand && git commit -qm cand && git push -q origin person-cand11
+          git checkout -b person-hi3 && git add -f hi && git commit -qm "noridong hi-res" && git push -q origin person-hi3
