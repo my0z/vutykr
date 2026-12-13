@@ -15,4 +15,4 @@ jobs:
         run: node scripts/person-cand.mjs
       - run: |
           git config user.name bot && git config user.email bot@users.noreply.github.com
-          git checkout -b person-cand7 && git add -f cand && git commit -qm "person candidates 7" && git push -q origin person-cand6
+          git checkout -b person-cand7 && git add -f cand && git commit -qm "person candidates 7" && git push -q origin person-cand7
