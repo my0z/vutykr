@@ -125,3 +125,4 @@
 - 2026-12-13 인물 실사진 교체 시작: pemily seareal 는 Pixabay 사진 누끼로 교체 (v=136). 나머지 9곳은 Pexels 키 429 로 후보 수집 실패와 Pixabay 에 한국인 사진 부족으로 AI 인물 유지
 - 2026-12-13 인물 실사진 교체 2차: vuty bebepong mohyo 도 Pixabay 사진 누끼로 교체 (v=137). 누적 5/11. 남은 bodcar zakgong noridong moban mogun mohon 은 Pixabay 에 한국인 일반 인물 사진이 없어 AI 인물 유지
 - 규칙(사용자 지시 2026-12-13): 사용자에게 어디에 무엇을 넣으라고 안내할 때는 항목마다 복사 버튼을 같이 낸다 (Artifact 페이지로 복사 버튼 제공).
+- 2026-12-13 인물 실사진 교체 완료 11/11: bodcar zakgong mogun moban mohon noridong 은 Unsplash 사진 누끼로 교체 (v=138). 임시 person-cand 스크립트와 워크플로 삭제. 후보 브랜치 person-cand person-cand2 3 5 6 7 은 사용자가 수동 삭제
