@@ -2,13 +2,14 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 const K = process.env.UNSPLASH_ACCESS_KEY;
 const Q = {
-  seareal: ['ocean waves blue sea', 'blue sea horizon sky', 'turquoise sea beach waves', 'sea waves aerial']
+  zakgong: ['asian construction worker', 'korean construction worker helmet', 'asian worker tools', 'asian carpenter working', 'asian welder working', 'asian man repairing', 'asian craftsman workshop'],
+  mogun: ['asian middle aged man running', 'asian man 50 jogging', 'asian middle aged man gym', 'korean man hiking']
 };
 for (const [id, qs] of Object.entries(Q)) {
   mkdirSync(`cand/${id}`, { recursive: true });
   const meta = [];
   for (const q of qs) {
-    const r = await fetch(`https://api.unsplash.com/search/photos?query=${encodeURIComponent(q)}&per_page=20&orientation=squarish&content_filter=high`, { headers: { Authorization: `Client-ID ${K}`, 'Accept-Version': 'v1' } });
+    const r = await fetch(`https://api.unsplash.com/search/photos?query=${encodeURIComponent(q)}&per_page=20&orientation=portrait&content_filter=high`, { headers: { Authorization: `Client-ID ${K}`, 'Accept-Version': 'v1' } });
     if (!r.ok) { console.log(id, q, 'api', r.status, r.headers.get('x-ratelimit-remaining')); continue; }
     for (const h of (await r.json()).results || []) {
       if (meta.some(m => m.id === h.id)) continue;
