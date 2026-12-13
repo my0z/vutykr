@@ -133,8 +133,9 @@ for (const k of Object.keys(skins)) skins[k] += `.head .logo{display:inline-flex
 const ring = (r, c) => Array.from({ length: 16 }, (_, i) => `${(Math.cos(i * Math.PI / 8) * r).toFixed(1)}px ${(Math.sin(i * Math.PI / 8) * r).toFixed(1)}px 0 ${c}`).join(',');
 const RING = { bebepong: '#7c5cfc', bodcar: '#0c5cfc', moban: '#e44c2c', mogun: '#0c948c', mohon: '#fc5484', mohyo: '#dc2c74', noridong: '#fc7c44', pemily: '#10a048', seareal: '#0080c8', vuty: '#d97aa0', zakgong: '#ec5c0c', honsu: '#9a6b4f' };
 // 모든 사이트 공통: 인물 사진 1.5배(레이아웃 간격은 그대로 transform) 로고 글자 1.5배와 이중 테두리(안쪽 흰색 바깥 사이트색) 윗줄 안내 문구는 오른쪽으로
-for (const k of Object.keys(skins)) skins[k] += `.head .logo::before{transform:scale(1.5);transform-origin:40% 100%}.head .logo .nm{position:relative;z-index:2;font-size:1.5em;text-shadow:${ring(2, '#fff')},${ring(4.5, RING[k] || '#334')}}.topbar .in{justify-content:flex-end;gap:24px}` + (k === 'seareal' ? '' : '@media(max-width:760px){.head .logo .nm{font-size:1.3em}}');
+for (const k of Object.keys(skins)) skins[k] += `.head .logo::before{transform:scale(1.5);transform-origin:40% 100%}.head .logo .nm{position:relative;z-index:2;font-size:1.5em;text-shadow:${ring(2, '#fff')},${ring(4.5, RING[k] || '#334')}}.topbar .in{justify-content:flex-end;gap:24px}` + (k === 'seareal' ? '' : '@media(max-width:760px){.head .logo .nm{font-size:1.1em}}');
 skins.seareal += `.head .logo::before{-webkit-mask-image:none;mask-image:none}`; // seareal 은 바다 사진 원형이라 아래쪽 투명 그라데이션을 끈다
 
 // 좁은 화면에서는 모든 사이트가 메인 배너를 한 줄로 쌓는다 (위의 배치 변경이 모바일을 깨지 않게)
 for (const k of Object.keys(skins)) skins[k] += '@media(max-width:1000px){.hero{grid-template-columns:1fr!important}.tiles{order:0!important;grid-template-columns:1fr 1fr!important}.tile{min-height:96px!important}}';
+skins.moban += `.head .logo .nm{font-size:1.15em}`;

@@ -138,3 +138,4 @@
 - 2026-12-13 seareal 일렁임 방식 변경: SVG 필터를 빼고 public/people/seareal.webp 를 24프레임 애니메이션으로 만들어 원형 테두리는 고정하고 사진 속 파란 바다만 일렁임 (108KB) (v=148)
 - 2026-12-13 seareal 에서 쓰던 인물 1.5배 확대와 로고 글자 1.5배 이중 테두리와 윗줄 문구 오른쪽 이동을 12개 사이트 모두에 적용 (일렁임은 seareal 만) 모바일 글자는 1.3배 (v=149)
 - 인물 사진 고화질화: Unsplash regular 1080 과 Pixabay large 1280 원본으로 다시 컷아웃 (높이 576px, seareal 은 440px 24프레임 애니 webp). Unsplash 사진은 download_location 호출 완료. v=150. 임시 브랜치 person-hi 도 사용자가 지워야 함
+- 모바일 로고 글자 1.1배 moban 은 1.15배로 줄여 수다방 아이콘과 검색창 줄바꿈 해결 v=151
