@@ -123,3 +123,4 @@
 - 오늘의 투표 추가(사이트마다 질문 7개가 하루에 하나씩 돌아감): sites/polls.js 에 질문 src/community.js 의 /api/poll 와 public/app.js 의 loadPoll 와 style.css 의 .poll. 한 사람(IP+UA 해시)이 하루 한 번 투표하고 투표하면 결과가 보임. 가짜 숫자는 넣지 않음. 캐시 v=134
 - 하단 쿠팡 파트너스 문구(footer .disc) 삭제: 상단 feebar 한 곳만 남김 (법적고지 페이지와 /go 안내에는 그대로 있음). 캐시 v=135
 - 2026-12-13 인물 실사진 교체 시작: pemily seareal 는 Pixabay 사진 누끼로 교체 (v=136). 나머지 9곳은 Pexels 키 429 로 후보 수집 실패와 Pixabay 에 한국인 사진 부족으로 AI 인물 유지
+- 2026-12-13 인물 실사진 교체 2차: vuty bebepong mohyo 도 Pixabay 사진 누끼로 교체 (v=137). 누적 5/11. 남은 bodcar zakgong noridong moban mogun mohon 은 Pixabay 에 한국인 일반 인물 사진이 없어 AI 인물 유지
