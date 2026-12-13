@@ -4,13 +4,6 @@
   // 사이트 이름과 분야와 아이콘과 문구는 서버가 HTML에 넣어 준 사이트 설정(sites/*.js)에서 읽는다
   const SITE = window.__site || { cats: [], icons: {}, empty: '🛍', tiles: [], heroEmpty: { small: '', text: '인기템을 준비하고 있어요' } };
   const CATS = SITE.cats;
-  if (/(^|\.)seareal\.kr$/.test(location.hostname)) { // seareal 로고 옆 바다 사진이 일렁이는 효과 (SVG 노이즈 왜곡을 천천히 움직인다)
-    const d = document.createElement('div');
-    d.setAttribute('aria-hidden', 'true');
-    d.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
-    d.innerHTML = '<svg width="0" height="0"><filter id="searip" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.03" numOctaves="2" seed="3" result="n"><animate attributeName="baseFrequency" dur="9s" values="0.012 0.03;0.02 0.045;0.012 0.03" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="9" xChannelSelector="R" yChannelSelector="G"/></filter></svg>';
-    document.body.appendChild(d);
-  }
   let clicks = {};
   const NAME = { notice: '공지', review: '후기', qna: '질문', tip: '꿀팁', free: '자유' };
   let products = { products: [], categories: ['전체'] };
