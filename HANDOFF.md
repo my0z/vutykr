@@ -134,3 +134,4 @@
 - 2026-12-13 seareal 바다 원형 사진만 1.5배 확대 (transform scale 1.5 origin 40% 100% 라 레이아웃 간격은 그대로) (v=144)
 - 2026-12-13 seareal 확대한 사진이 글자(SEAREAL) 앞글자를 가려서 글자를 사진 위로 올림 (z-index 2) (v=145)
 - 2026-12-13 seareal: 로고 글자 1.5배와 이중 테두리(안쪽 흰색 바깥 파랑) 윗줄(topbar) 문구를 오른쪽으로 (v=146)
+- 2026-12-13 seareal 바다 사진 일렁이는 효과: public/app.js 가 seareal.kr 에서만 SVG feTurbulence+feDisplacementMap 필터(#searip)를 넣고 skins.js 가 ::before 에 적용 (v=147)
