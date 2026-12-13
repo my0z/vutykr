@@ -4,15 +4,15 @@ permissions:
   contents: write
 jobs:
   go:
-    timeout-minutes: 150
+    timeout-minutes: 30
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
       - env:
-          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
         run: node scripts/person-cand.mjs
       - run: |
           git config user.name bot && git config user.email bot@users.noreply.github.com
-          git checkout -b person-cand4 && git add -f cand && git commit -qm "person candidates 4" && git push -q origin person-cand4
+          git checkout -b person-cand5 && git add -f cand && git commit -qm "person candidates 5" && git push -q origin person-cand5
