@@ -127,3 +127,4 @@
 - 규칙(사용자 지시 2026-12-13): 사용자에게 어디에 무엇을 넣으라고 안내할 때는 항목마다 복사 버튼을 같이 낸다 (Artifact 페이지로 복사 버튼 제공).
 - 2026-12-13 인물 실사진 교체 완료 11/11: bodcar zakgong mogun moban mohon noridong 은 Unsplash 사진 누끼로 교체 (v=138). 임시 person-cand 스크립트와 워크플로 삭제. 후보 브랜치 person-cand person-cand2 3 5 6 7 은 사용자가 수동 삭제
 - 2026-12-13 사용자 요청: mogun 은 운동하는 중년(조깅) 사진 zakgong 은 작업하는 사람 seareal 은 바다 사진(원형)으로 교체 (v=139). seareal 은 sites/skins.js 에서 마스크를 꺼서 원이 잘리지 않게 한다. 임시 person-cand 파일 삭제. 남은 후보 브랜치 person-cand8 9 10 은 사용자가 삭제
+- 2026-12-13 seareal 바다 사진은 원형을 없애고 네 변 모두 가장자리로 갈수록 투명해지는 사각 사진으로 변경 (v=140). skins.js 에서 마스크와 그림자 필터를 끈다
