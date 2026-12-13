@@ -139,7 +139,7 @@
     }
     let top3 = take(pool, 4);
     if (!top3.length) top3 = take(r, 1);
-    const slides = top3.map((p, i) => `<a class="slide s${i % 4}" ${ilink(p)}><div class="bg">${img(p, i === 0, 'main', i > 0)}</div><div class="tx"><small>${SITE.empty} 오늘의 추천</small><h2>${esc(p.name)}</h2><div class="pr">${won(p.price)}</div><span class="go">상품보기 →</span></div></a>`).join('');
+    const slides = top3.map((p, i) => `<a class="slide s${i % 4}" ${ilink(p)}><div class="bg">${img(p, i === 0, 'main', i > 0)}</div><div class="tx"><small>${SITE.empty} 오늘의 추천</small><h2>${esc(p.name)}</h2><div class="pr">${won(p.price)}</div></div></a>`).join('');
     const cats = CATS.map(c => ({ c, l: take(r.filter(p => p.category === c), 5) })).filter(x => x.l.length);
     view.innerHTML = `
       <section class="hero"><div class="car" id="car">${slides || `<div class="slide s0 on"><div class="tx"><small>${esc(SITE.heroEmpty.small)}</small><h2>${esc(SITE.heroEmpty.text)}</h2></div></div>`}<button class="cb l" aria-label="이전">‹</button><button class="cb r" aria-label="다음">›</button><div class="dots" id="dots"></div></div><div class="tiles">${SITE.tiles.map(t => `<a class="tile ${t.cls}" href="${esc(encodeURI(t.href))}"><b>${esc(t.title)}</b><span>${esc(t.sub)}</span></a>`).join('')}</div></section>`;
@@ -232,7 +232,7 @@
     draw();
   }
 
-  const adCard = p => `<a class="ad" ${link(p)}><div class="th">${img(p)}</div><div class="tx"><small>추천 상품</small><h4>${esc(p.name)}</h4><b>${won(p.price)}</b></div><span class="go">상품보기</span></a>`;
+  const adCard = p => `<a class="ad" ${link(p)}><div class="th">${img(p)}</div><div class="tx"><small>추천 상품</small><h4>${esc(p.name)}</h4><b>${won(p.price)}</b></div></a>`;
   const item = (p, i) => `<a class="item ${p.pinned ? 'pin' : ''}" href="#/p/${p.id}" style="animation-delay:${Math.min(i, 10) * 35}ms">
     <span class="bd ${p.board}">${NAME[p.board] || ''}</span>${p.pinned ? '📌' : ''}<h2>${esc(p.title)}</h2><p class="ex">${esc(p.ex)}</p>
     <div class="meta"><b>${esc(p.nick)}</b><span>${ago(p.ts)}</span><span>👁 ${p.views}</span><span>❤ ${p.likes}</span><span>💬 ${p.ccount}</span></div></a>`;
