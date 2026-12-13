@@ -139,3 +139,4 @@ skins.seareal += `.head .logo::before{-webkit-mask-image:none;mask-image:none}`;
 // 좁은 화면에서는 모든 사이트가 메인 배너를 한 줄로 쌓는다 (위의 배치 변경이 모바일을 깨지 않게)
 for (const k of Object.keys(skins)) skins[k] += '@media(max-width:1000px){.hero{grid-template-columns:1fr!important}.tiles{order:0!important;grid-template-columns:1fr 1fr!important}.tile{min-height:96px!important}}';
 skins.moban += `.head .logo .nm{font-size:1.15em}`;
+skins.moban += `@media(min-width:761px){.head .in{flex-direction:row;flex-wrap:nowrap;text-align:left;gap:24px}.head .sw{flex:1;min-width:0;margin:0}}`;
