@@ -136,3 +136,4 @@
 - 2026-12-13 seareal: 로고 글자 1.5배와 이중 테두리(안쪽 흰색 바깥 파랑) 윗줄(topbar) 문구를 오른쪽으로 (v=146)
 - 2026-12-13 seareal 바다 사진 일렁이는 효과: public/app.js 가 seareal.kr 에서만 SVG feTurbulence+feDisplacementMap 필터(#searip)를 넣고 skins.js 가 ::before 에 적용 (v=147)
 - 2026-12-13 seareal 일렁임 방식 변경: SVG 필터를 빼고 public/people/seareal.webp 를 24프레임 애니메이션으로 만들어 원형 테두리는 고정하고 사진 속 파란 바다만 일렁임 (108KB) (v=148)
+- 2026-12-13 seareal 에서 쓰던 인물 1.5배 확대와 로고 글자 1.5배 이중 테두리와 윗줄 문구 오른쪽 이동을 12개 사이트 모두에 적용 (일렁임은 seareal 만) 모바일 글자는 1.3배 (v=149)
