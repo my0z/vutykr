@@ -140,3 +140,4 @@
 - 인물 사진 고화질화: Unsplash regular 1080 과 Pixabay large 1280 원본으로 다시 컷아웃 (높이 576px, seareal 은 440px 24프레임 애니 webp). Unsplash 사진은 download_location 호출 완료. v=150. 임시 브랜치 person-hi 도 사용자가 지워야 함
 - 모바일 로고 글자 1.1배 moban 은 1.15배로 줄여 수다방 아이콘과 검색창 줄바꿈 해결 v=151
 - moban 데스크톱 헤더를 한 줄 가로 배치로 변경 v=152
+- noridong 분야 반려로봇 추가 (분류 규칙 맨 앞 + cats 첫 항목 + 추천검색어 앞 2개) v=153. 상품은 다음 갱신 때 담김
