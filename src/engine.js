@@ -5,6 +5,11 @@ import { goPage } from './go.js';
 import { favApi, favShare } from './fav.js';
 import { feedApi } from './feed.js';
 import { pingIndexNow } from './indexnow.js';
+// 쿠팡 파트너스 채널 ID 는 도메인(vuty.kr 처럼)으로 등록되어 있어서 subId 도 도메인으로 보낸다
+const subOf = S => String(S.host || S.id).replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/.*$/, '');
+// 이미 만들어 둔 링크는 이동할 때 subid 값을 도메인으로 바꿔 준다
+const reSub = (u, S) => /[?&]subid=/i.test(u) ? u.replace(/([?&]subid=)[^&]*/i, '$1' + encodeURIComponent(subOf(S))) : u;
+
 const HOST = 'https://api-gateway.coupang.com';
 const BASE = '/v2/providers/affiliate_open_api/apis/openapi/v1/products';
 
@@ -67,7 +72,7 @@ const searchUrl = q => `https://www.coupang.com/np/search?component=&q=${encodeU
 async function searchLink(env, q) {
   const target = searchUrl(q);
   if (!env.COUPANG_ACCESS_KEY || !env.COUPANG_SECRET_KEY) return target;
-  const cache = caches.default, key = new Request('https://deeplink.local/' + encodeURIComponent(q));
+  const cache = caches.default, key = new Request('https://deeplink.local/d/' + encodeURIComponent(q));
   const hit = await cache.match(key);
   if (hit) return hit.text();
   const G = env.G || env.DATA, hour = Math.floor(Date.now() / 3600e3);
@@ -79,7 +84,7 @@ async function searchLink(env, q) {
   await G.put('dlq', JSON.stringify(o), { expirationTtl: 3700 });
   try {
     const path = '/v2/providers/affiliate_open_api/apis/openapi/v1/deeplink';
-    const res = await fetch(HOST + path, { method: 'POST', headers: { Authorization: await sign('POST', path, '', env), 'Content-Type': 'application/json;charset=UTF-8' }, body: JSON.stringify({ coupangUrls: [target], subId: SITE.id }), signal: AbortSignal.timeout(8000) });
+    const res = await fetch(HOST + path, { method: 'POST', headers: { Authorization: await sign('POST', path, '', env), 'Content-Type': 'application/json;charset=UTF-8' }, body: JSON.stringify({ coupangUrls: [target], subId: subOf(SITE) }), signal: AbortSignal.timeout(8000) });
     if (!res.ok) return target;
     const link = ((await res.json()).data || [])[0];
     if (!link || !link.shortenUrl) return target;
@@ -284,7 +289,7 @@ async function refresh(env, opts = {}) {
     if (pool[k] && Date.now() - pool[k].t < BEST_TTL) continue;
     try {
       if (!(await allowSearch(env))) { errors.push('best ' + b.id + ': 시간당 호출 한도 보호로 건너뜀'); continue; }
-      pool[k] = { t: Date.now(), items: (await call(`${BASE}/bestcategories/${b.id}`, { limit: b.limit || 12, subId: SITE.id }, env)).map(slim) };
+      pool[k] = { t: Date.now(), items: (await call(`${BASE}/bestcategories/${b.id}`, { limit: b.limit || 12, subId: subOf(SITE) }, env)).map(slim) };
     } catch (e) { console.error('best', b.id, e.message); errors.push('best ' + b.id + ': ' + e.message); }
   }
   // 최근 30일 쿠팡 클릭이 많은 분야는 검색어를 더 일찍 갱신한다 (하루에 한 번만 D1 에서 집계해 pool 에 보관)
@@ -307,7 +312,7 @@ async function refresh(env, opts = {}) {
     if (done >= (opts.perRun || PER_RUN)) break; // 한 시간에 두 사이트를 돌릴 때는 검색 횟수를 나눠 쓴다
     try {
       if (!(await allowSearch(env, SITE.provider ? 'apiq_' + SITE.id : 'apiq', SITE.provider ? 40 : 9))) { errors.push('search ' + kw + ': 시간당 호출 한도 보호로 건너뜀'); break; }
-      pool[kw] = { t: Date.now(), cat, items: (SITE.provider ? await providerSearch(SITE, env, kw, PER_KEYWORD * 2) : await call(`${BASE}/search`, { keyword: kw, limit: PER_KEYWORD, subId: SITE.id }, env)).map(slim) };
+      pool[kw] = { t: Date.now(), cat, items: (SITE.provider ? await providerSearch(SITE, env, kw, PER_KEYWORD * 2) : await call(`${BASE}/search`, { keyword: kw, limit: PER_KEYWORD, subId: subOf(SITE) }, env)).map(slim) };
       done++;
     } catch (e) { console.error('search', kw, e.message); errors.push('search ' + kw + ': ' + e.message); }
   }
@@ -433,7 +438,7 @@ const handler = {
       const code = 's/' + encodeURIComponent(q);
       if (g) {
         if (g !== 'a') ctx.waitUntil(track(env, req, { type: 'click', code, pid: 'search', name: q + ' (검색)' }));
-        return new Response(null, { status: 302, headers: { Location: await searchLink(env, q), 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' } });
+        return new Response(null, { status: 302, headers: { Location: reSub(await searchLink(env, q), SITE), 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' } });
       }
       const dd = await getProducts(env).catch(() => null);
       return goPage(SITE, code, { name: `"${q}" 쿠팡 검색 결과` }, recsOf(dd && dd.products));
@@ -443,7 +448,7 @@ const handler = {
       const link = (await getLinks(env))[path.slice(1, 5)];
       if (link) {
         const code = path.slice(1, 5);
-        const direct = () => new Response(null, { status: 302, headers: { Location: link.u, 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' } });
+        const direct = () => new Response(null, { status: 302, headers: { Location: reSub(link.u, SITE), 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' } });
         const g = url.searchParams.get('go');
         if (g === 'a') return direct(); // 관리자가 통계에서 누른 링크는 세지 않고 바로 보낸다
         if (isAuto(req) && !shr) return noGo(); // 로봇과 데이터센터 접속은 쿠팡으로 보내지 않는다 (공유 주소는 쿠팡으로 보내지 않는 안내 페이지라 미리보기를 만드는 로봇에게도 보여 준다)
