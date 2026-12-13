@@ -448,8 +448,7 @@ function build(r, list) {
 // 데이터가 HTML에 들어 있으니 스크립트보다 먼저 같은 규칙으로 첫 배너 상품을 뽑아 이미지를 바로 받기 시작한다 (app.js가 같은 상품을 쓴다).
 const HERO_JS = `(function(){try{var d=window.__p[0].products,c=window.__p[1]||{},u={},n=0,k=function(p){return 'n:'+String(p.name).toLowerCase().replace(/\\s+/g,'')};
 var r=d.map(function(p,i){return{p:p,i:i}}).sort(function(a,b){return(c[b.p.id]||0)-(c[a.p.id]||0)||a.i-b.i}).map(function(x){return x.p});
-for(var i=0;i<r.length&&n<12;i++){var p=r[i];if(u[p.id]||u[k(p)])continue;u[p.id]=u[k(p)]=1;n++}
-var e=r.filter(function(p){return p.image&&!u[p.id]&&!u[k(p)]});if(!e.length)return;var h=e[Math.floor(Math.random()*e.length)];window.__h=h.id;
+var e=r.filter(function(p){return p.image});if(!e.length)return;var h=e[0];window.__h=h.id;
 var s=String(h.image).replace(/^http:/,'https:').replace(/^https:\\/\\/(?:image\\d+|img\\d+[a-z]?|static)\\.coupangcdn\\.com(\\/image\\/)/,'https://image1.coupangcdn.com$1').replace(/^https:\\/\\/image1\\.coupangcdn\\.com\\/image\\//,'https://thumbnail1.coupangcdn.com/thumbnails/remote/500x500ex/image/');
 var l=document.createElement('link');l.rel='preload';l.as='image';l.href=s;l.setAttribute('fetchpriority','high');l.referrerPolicy='no-referrer';document.head.appendChild(l)}catch(e){}})();`;
 
@@ -570,7 +569,7 @@ async function seo(req, env, url, ctx, h = {}) {
     const r = route(p);
     if (!r) return null;
     const cache = caches.default;
-    const key = new Request(url.origin + url.pathname + '?v=161&s=' + SITE.id);
+    const key = new Request(url.origin + url.pathname + '?v=162&s=' + SITE.id);
     let miss = false; // 상품 목록은 읽었는데 이 상품만 없을 때
     const gone = () => new Response('<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>상품이 목록에서 빠졌어요</title><body style="font-family:sans-serif;padding:40px;line-height:1.7"><h1>이 상품은 더 이상 목록에 없어요</h1><p>판매가 끝났거나 인기 목록에서 빠진 상품입니다.</p><p><a href="/all">전체 상품 보기</a></p>', { status: 410, headers: { 'content-type': 'text/html;charset=utf-8', 'cache-control': 'public,max-age=3600', 'x-robots-tag': 'noindex' } });
     const gen = async () => {

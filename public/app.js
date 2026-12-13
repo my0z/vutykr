@@ -131,13 +131,12 @@
     const railP = take(r, 12);
     // 메인 배너는 홈을 불러올 때마다 이미지가 있는 상품 중 4개를 무작위로 뽑는다 (BEST 랭킹에 나온 상품은 제외) — 작업: 2026-11-17 18:09
     const pool = r.filter(p => p.image);
-    for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
     if (window.__h) { // HTML이 미리 이미지를 받기 시작한 상품을 첫 슬라이드로 쓴다
       const k = pool.findIndex(p => p.id === window.__h);
       if (k > 0) pool.unshift(pool.splice(k, 1)[0]);
       window.__h = null;
     }
-    let top3 = take(pool, 4);
+    const hs = new Set(); let top3 = pool.filter(p => { const k = nk(p); if (hs.has(k)) return false; hs.add(k); return true; }).slice(0, 4); // 히어로는 인기순 상위 4개로 고정 (BEST 랭킹과 같은 순위)
     if (!top3.length) top3 = take(r, 1);
     const slides = top3.map((p, i) => `<a class="slide s${i % 4}" ${ilink(p)}><div class="bg">${img(p, i === 0, 'main', i > 0)}</div><div class="tx"><small>${SITE.empty} 오늘의 추천</small><h2>${esc(p.name)}</h2><div class="pr">${won(p.price)}</div></div></a>`).join('');
     const cats = CATS.map(c => ({ c, l: take(r.filter(p => p.category === c), 5) })).filter(x => x.l.length);
