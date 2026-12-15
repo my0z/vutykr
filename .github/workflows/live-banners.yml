@@ -6,8 +6,8 @@ on:
   workflow_dispatch:
     inputs:
       count:
-        description: '만들 장수'
-        default: '1'
+        description: '만들 사진 장수 (영상 우선 규칙으로 기본 0)'
+        default: '0'
       only:
         description: '이 사이트만 (예 bebepong)'
         default: ''
