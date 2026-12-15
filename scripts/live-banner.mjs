@@ -281,6 +281,15 @@ for (let k = 0; k < COUNT; k++) {
   if (!ok) { console.log('관련 사진을 못 찾음', id); failed.img.add(id); if (!process.env.ONLY && ++imgTry < siteIds.length) k--; } // 못 찾으면 다른 사이트로 다시 시도한다
 }
 
+// 영상 검색어 넓히기: 'a seamless sports bra' → 'sports bra' → 'bra'
+const widen = (q, pass) => {
+  if (!pass) return q;
+  const w = String(q).toLowerCase().replace(/\b(a|an|the|pair|pack|set|of|folded|on|hanger|white|black|beige|small|compact|mini|women's|womens|men's|mens|leather|wooden|gold|pearl)\b/g, ' ').replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(Boolean);
+  if (!w.length) return q;
+  if (pass === 1) return w.slice(-2).join(' ');
+  const last = w[w.length - 1]; return /^(bottle|tube|jar|set|pump|case|cover|box)$/.test(last) && w.length > 1 ? w[w.length - 2] : last;
+};
+
 let vidTry = 0, noPex = false, noCov = false;
 for (let k = 0; k < VIDEOS; k++) { // 움직이는 배너
   const id = pickSite('vid'); // 한 사이트가 평균보다 많이 쌓이면 건너뛴다 (맞는 영상을 잘 찾는 사이트만 계속 늘어나는 쏠림 방지)
@@ -293,7 +302,7 @@ for (let k = 0; k < VIDEOS; k++) { // 움직이는 배너
     const cat = cats[t % cats.length];
     const kws = (EN[id] && EN[id][cat]) || [];
     if (!kws.length) continue;
-    let q = kws[Math.floor(t / cats.length) % kws.length];
+    let q = widen(kws[Math.floor(t / cats.length) % kws.length], Math.floor(t / cats.length)); // 첫 바퀴는 원래 검색어 둘째 바퀴는 두 단어 셋째 바퀴는 마지막 한 단어 (맞는 영상을 더 잘 찾도록 넓힌다)
     try {
       const useCov = Boolean(COVERR) && !noCov && Math.random() < 0.4; // 키가 있으면 열에 넷은 Coverr 에서 찾는다
       const usePex = !useCov && Boolean(PEXELS) && !noPex && Math.random() < 0.5; // 키가 있으면 절반은 Pexels 에서 찾는다 (한도에 걸리면 이번 실행에서는 더 쓰지 않는다)
