@@ -282,12 +282,10 @@ for (let k = 0; k < COUNT; k++) {
 }
 
 // 영상 검색어 넓히기: 'a seamless sports bra' → 'sports bra' → 'bra'
-const widen = (q, pass) => {
-  if (!pass) return q;
-  const w = String(q).toLowerCase().replace(/\b(a|an|the|pair|pack|set|of|folded|on|hanger|white|black|beige|small|compact|mini|women's|womens|men's|mens|leather|wooden|gold|pearl)\b/g, ' ').replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(Boolean);
-  if (!w.length) return q;
-  if (pass === 1) return w.slice(-2).join(' ');
-  const last = w[w.length - 1]; return /^(bottle|tube|jar|set|pump|case|cover|box)$/.test(last) && w.length > 1 ? w[w.length - 2] : last;
+const widen = (q, pass) => { // 단어를 지나치게 줄이면 엉뚱한 영상(맥주 바와 연꽃잎 등)이 나오므로 두 단어 이상일 때만 줄이고 한 단어로는 줄이지 않는다
+  if (pass !== 1) return q;
+  const w = String(q).toLowerCase().replace(/\b(a|an|the|pair|pack|set|of|in|on|with|and|for|folded|hanger|white|black|beige|small|compact|mini|women's|womens|men's|mens|leather|wooden|gold|pearl)\b/g, ' ').replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(x => x.length > 2);
+  return w.length >= 2 ? w.slice(-2).join(' ') : q;
 };
 
 let vidTry = 0, noPex = false, noCov = false;
