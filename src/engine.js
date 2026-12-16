@@ -200,7 +200,7 @@ let prodCache = { t: 0, v: null };
 async function getProducts(env) {
   if (Date.now() - prodCache.t < 60000 && prodCache.v) return prodCache.v;
   const v = JSON.parse((await env.DATA.get('products', { cacheTtl: 60 })) || 'null');
-  if (v && v.products) { const ids = new Set(); v.products = v.products.map(p => ({ ...p, category: fitCat(p.category, p.name) })).filter(p => p.category && !ids.has(p.id) && ids.add(p.id)); } // 저장된 목록에 중복이 있어도 한 번만 보여 준다 // 이미 저장된 엉뚱한 상품은 알맞은 분야로 옮기거나 숨긴다
+  if (v && v.products) { const ids = new Set(); v.products = v.products.map(p => ({ ...p, category: fitCat(p.category, p.name) })).filter(p => p.category && (p.category in CATEGORIES) && !ids.has(p.id) && ids.add(p.id)); } // 저장된 목록에 중복이 있어도 한 번만 보여 준다 // 이미 저장된 엉뚱한 상품은 알맞은 분야로 옮기거나 숨긴다
   prodCache = { t: Date.now(), v };
   return v;
 }
