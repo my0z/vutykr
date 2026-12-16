@@ -8,6 +8,7 @@ export default {
   ], // 시기별 모음 페이지 (/t/시즌/이름): 이름에 낱말이 든 상품이 6개 이상일 때만 만든다
   strict: true, // 분류 규칙이 있는 분야는 상품 이름에 그 단어가 있을 때만 담는다
   domains: ['moban.kr', 'www.moban.kr'],
+  verify: { naver: '6237768a589de10ed9fdcbe5e4374a6d09220cbc' },
   host: 'https://moban.kr',
   redirects: ['moban.co.kr', 'www.moban.co.kr'], // 이 주소로 들어오면 대표 주소(.kr)로 옮겨 준다
   name: '모두의 반찬',
