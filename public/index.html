@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="/style.css?v=32">
 <style id="theme">{{THEME_CSS}}</style>
 <script>window.__site={{SITE_JSON}}</script>
-<script>try{var s=window.__site&&window.__site.id;if(s){var n=Math.floor(Math.random()*6);if(n)document.documentElement.style.setProperty('--pp','url("/people/'+s+'-'+n+'.webp")')}}catch(e){}</script>
+<script>try{var s=window.__site&&window.__site.id;if(s){var n=Math.floor(Math.random()*(({pemily:14,zakgong:15})[s]||16));if(n)document.documentElement.style.setProperty('--pp','url("/people/'+s+'-'+n+'.webp")')}}catch(e){}</script>
 <script>
 // 스크립트 로딩과 동시에 상품 데이터를 먼저 요청
 window.__d = window.__p ? Promise.resolve(window.__p) : Promise.all([
