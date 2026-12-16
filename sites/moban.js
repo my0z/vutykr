@@ -10,6 +10,7 @@ export default {
   domains: ['moban.kr', 'www.moban.kr'],
   verify: { naver: '6237768a589de10ed9fdcbe5e4374a6d09220cbc' },
   host: 'https://moban.kr',
+  subId: 'mobankr', // 시험: 점 없는 쿠팡 subId (쿠팡 집계에 사이트 구분이 잡히는지 확인용 · 2026-12-16)
   redirects: ['moban.co.kr', 'www.moban.co.kr'], // 이 주소로 들어오면 대표 주소(.kr)로 옮겨 준다
   name: '모두의 반찬',
   mark: '🍱',

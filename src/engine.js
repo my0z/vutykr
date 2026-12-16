@@ -6,7 +6,7 @@ import { favApi, favShare } from './fav.js';
 import { feedApi } from './feed.js';
 import { pingIndexNow } from './indexnow.js';
 // 쿠팡 파트너스 채널 ID 는 도메인(vuty.kr 처럼)으로 등록되어 있어서 subId 도 도메인으로 보낸다
-const subOf = S => String(S.host || S.id).replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/.*$/, '');
+const subOf = S => String(S.subId || S.host || S.id).replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/.*$/, '');
 // 이미 만들어 둔 링크는 이동할 때 subid 값을 도메인으로 바꿔 준다
 const reSub = (u, S) => /[?&]subid=/i.test(u) ? u.replace(/([?&]subid=)[^&]*/i, '$1' + encodeURIComponent(subOf(S))) : u;
 
