@@ -163,3 +163,5 @@
 - 2026-12-16 고가 상품 비교 페이지 /premium 추가 (src/seo.js buildPremium: 10만원 이상 상품을 비싼 순 표와 인기 순위와 분야별 고가 목록과 FAQ. 10만원 이상이 6개 미만인 사이트는 가격 높은 상위 30개로 대체). 홈 SSR 본문 nav 사이트맵에 링크 SPA 프리미엄 섹션 링크도 /premium 으로. app.js v=50 캐시 키 v=172
 - 2026-12-16 SSR 전용 페이지(/premium /deals /log /t/..)가 사람 브라우저에서 홈으로 덮어써지던 문제 수정 (public/app.js route 정규식에 추가) app.js v=51 캐시 키 v=173. 새 SSR 전용 경로를 만들면 이 정규식에도 넣을 것
 - 2026-12-16 bodcar 베스트 상품이 분야 목록에 없는 '차량용품' 으로 담겨 상품 페이지 30개가 404 였던 것을 best 에 classify:true 로 고침 (못 나눈 상품은 뺌). 새 best 항목은 cat 대신 classify 를 쓰거나 cat 이 sites/*.js cats 에 있는지 확인
+
+- 2026-12-16 사진 배너 보충: mogun moban mohyo 가 사진을 거의 못 찾아(검색어가 알약 정제 단백질 같은 차단 낱말에 걸림) product-en.mjs 에 음식과 일상 물건 검색어를 추가하고 live-banner.mjs 는 ONLY 지정 때 검색 바퀴를 6으로 늘림. 각 12장 생성. 결과 mogun 11→23 mohyo 36→48 moban 새 12장 추가(색인 합계는 25 로 같아 오래된 것이 정리된 것으로 보임). ONLY 실행은 동시에 둘 이상 걸면 대기 하나만 남고 나머지는 취소됨(하나씩 걸 것).
