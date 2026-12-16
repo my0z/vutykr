@@ -242,7 +242,7 @@ for (let k = 0; k < COUNT; k++) {
   const cats = catsFor(id, site);
   let ok = false;
   for (const srcName of (process.env.FORCE_OV ? ['ov'] : ['pixabay', 'ov'])) { // Pixabay 에서 못 찾으면 Openverse(CC0)를 쓴다
-    for (let t = 0; t < cats.length * 3 && !ok; t++) {
+    for (let t = 0; t < cats.length * (process.env.ONLY ? 6 : 3) && !ok; t++) {
       const cat = cats[t % cats.length];
       const kws = (EN[id] && EN[id][cat]) || [];
       if (!kws.length) continue;
@@ -296,7 +296,7 @@ for (let k = 0; k < VIDEOS; k++) { // 움직이는 배너
   const cats = catsFor(id, site);
   let ok = false;
   const dir = mkdtempSync(join(tmpdir(), 'vb-'));
-  for (let t = 0; t < cats.length * 3 && !ok; t++) {
+  for (let t = 0; t < cats.length * (process.env.ONLY ? 6 : 3) && !ok; t++) {
     const cat = cats[t % cats.length];
     const kws = (EN[id] && EN[id][cat]) || [];
     if (!kws.length) continue;
