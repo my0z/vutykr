@@ -1,6 +1,7 @@
 // 존살 사이트 설정 — 이 파일 하나만 고치면 이 사이트의 이름과 분야와 검색어와 색상이 바뀝니다
 export default {
   "id": "mohon",
+  "verify": { "naver": "ccf8bf059bf90ebf7bac98468b7422fe802980bc" },
   "seasons": [
     {
       "k": "새 학기 자취 준비",
