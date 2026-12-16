@@ -162,3 +162,4 @@
 - 2026-12-16 로고 옆 인물을 사이트마다 5장씩 더 만들어 방문할 때마다 무작위로 보여 줌 (public/people/<사이트>-1..5.webp 는 Workers AI 로 만든 한국인 사진을 mediapipe 로 누끼 따고 사이트색 테두리를 입힘. seareal 은 제주 바다 원형 5장). public/index.html 인라인 스크립트가 0~5 중 무작위로 --pp 변수를 정하고 sites/skins.js 가 background:var(--pp,기본) 로 씀. 새 인물을 추가하려면 같은 이름 규칙으로 올리고 index.html 의 16 (사이트별 예외는 pemily 14 zakgong 15) 을 개수+1 로. 사이트당 15장으로 확장 (v=171). 캐시 키 v=170
 - 2026-12-16 고가 상품 비교 페이지 /premium 추가 (src/seo.js buildPremium: 10만원 이상 상품을 비싼 순 표와 인기 순위와 분야별 고가 목록과 FAQ. 10만원 이상이 6개 미만인 사이트는 가격 높은 상위 30개로 대체). 홈 SSR 본문 nav 사이트맵에 링크 SPA 프리미엄 섹션 링크도 /premium 으로. app.js v=50 캐시 키 v=172
 - 2026-12-16 SSR 전용 페이지(/premium /deals /log /t/..)가 사람 브라우저에서 홈으로 덮어써지던 문제 수정 (public/app.js route 정규식에 추가) app.js v=51 캐시 키 v=173. 새 SSR 전용 경로를 만들면 이 정규식에도 넣을 것
+- 2026-12-16 bodcar 베스트 상품이 분야 목록에 없는 '차량용품' 으로 담겨 상품 페이지 30개가 404 였던 것을 best 에 classify:true 로 고침 (못 나눈 상품은 뺌). 새 best 항목은 cat 대신 classify 를 쓰거나 cat 이 sites/*.js cats 에 있는지 확인
