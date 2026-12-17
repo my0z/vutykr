@@ -389,7 +389,7 @@ async function refresh(env, opts = {}) {
       const fresh = all.filter(p => !had.has(p.id));
       if (fresh.length) {
         const cats = [...new Set(fresh.map(p => p.category))].map(c => `${SITE.host}/c/${encodeURIComponent(c)}`);
-        console.log('indexnow', await pingIndexNow(SITE, [`${SITE.host}/`, `${SITE.host}/all`, ...cats, ...fresh.slice(0, 90).map(p => `${SITE.host}/item/${p.id}`)]));
+        console.log('indexnow', await pingIndexNow(SITE, [`${SITE.host}/`, `${SITE.host}/all`, `${SITE.host}/premium`, ...[30000, 50000, 100000].map(m => `${SITE.host}/under/${m}`), ...cats, ...fresh.slice(0, 90).map(p => `${SITE.host}/item/${p.id}`)]));
       }
     } catch (e) { console.error('indexnow', e.message); }
   }
