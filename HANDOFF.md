@@ -171,3 +171,5 @@
 - 2026-12-16 쿠팡 subId 시험(사용자 승인 · 통합관리 세션 요청): moban 만 subId 를 `mobankr`(점 없음)로 보냄(sites/moban.js 의 subId → engine.js subOf). 12월 18일 이후 쿠팡 집계에서 moban 분만 subId 가 잡히는지 확인. 잡히면 점 때문 안 잡히면 채널 등록 문제. 시험이 끝나면 sites/moban.js 의 subId 줄을 되돌린다. 또 revenue.js 가 같은 날 클릭 주문 상세를 하나로 덮어쓰던 문제를 고침(상세 행에 번호를 붙이고 수집 기간의 옛 행을 지운 뒤 다시 쌓음 · 400개씩 나눠 쓰기). 다음 수집(20시간 뒤 이내)부터 반영.
 
 - 2026-12-17 가격대별 인기 상품 페이지: `/under/30000` `/under/50000` `/under/100000` (src/seo.js buildUnder · UNDER 배열). 상품 6개 이상일 때만 생성 · 홈 SSR 본문과 사이트맵에 링크 · app.js SSR 전용 경로에 추가(app.js?v=52) · 캐시 키 v=175. 12개 사이트 모두 200 확인. 주문이 3~15만원대 가전에서 나와서 선물 검색 의도에 맞춘 롱테일 페이지.
+
+- 2026-12-17 `/gadgets` 가전 디지털 인기 상품 페이지 추가(seo.js buildGroup 으로 /under 와 공통화 · GADGET 정규식 · 해당 상품 6개 이상인 사이트만 생성 · 홈 링크와 사이트맵 포함 · app.js?v=53 · 캐시 키 v=176). 생성: bodcar zakgong pemily bbping mohh zonsal vutyhon. 404(상품 부족): vuty seareal noridong moban mogun.
