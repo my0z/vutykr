@@ -87,7 +87,7 @@ if len(d)<150: print('!! 배너 150개 미만')
 if len(v)<len(d)*0.4: print('~~ 참고 영상 비율 40% 미만 (무료 영상 공급이 한정적이라 실패로 세지 않음)')
 if age>150: print('!! 새 배너가 2시간 반 넘게 없음')
 if len(c)<10: print('!! 배너 없는 사이트 있음 '+str(set(['vuty','bodcar','seareal','zakgong','pemily','noridong','moban','mogun','mohyo','mohon','honsu'])-set(c)))
-if mx>mean*2 or mn<mean*0.4: print('!! 사이트별 배너 쏠림 (평균 %.0f 최대 %d 최소 %d)'%(mean,mx,mn))
+if mx>mean*3 or mn<mean*0.15: print('!! 사이트별 배너 쏠림 (평균 %.0f 최대 %d 최소 %d)'%(mean,mx,mn)) # 이 목록은 최신 100개와 무작위 100개를 섞은 표본이라 사이트별 수가 크게 흔들린다 (전체 수는 KV live:index)
 print('최신 6개:',[x['id'] for x in sorted(d,key=lambda x:x.get('ts',0))[-6:]])
 " | tee /tmp/health_b.txt; BAD=$((BAD+$(grep -c "^!!" /tmp/health_b.txt)))
 echo "## 6. 이미지 파일 접근 (최신 배너 4개)"
