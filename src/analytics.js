@@ -38,7 +38,7 @@ async function sha(s) {
   return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
 }
 
-const HOSTING = /amazon|aws|google|microsoft|azure|digitalocean|ovh|hetzner|linode|vultr|oracle|alibaba|tencent|choopa|leaseweb|contabo|scaleway|datacamp|m247|packet|cherry|kamatera|hostinger|godaddy|rackspace|equinix|colocrossing|psychz|quadranet|cogent|zenlayer|ucloud|huawei|baidu|serverius|stark industries|data center|datacenter|hosting|vps/i;
+const HOSTING = /amazon|aws|google|microsoft|azure|digitalocean|ovh|hetzner|linode|vultr|oracle|alibaba|tencent|choopa|leaseweb|contabo|scaleway|datacamp|m247|packet|cherry|kamatera|hostinger|godaddy|rackspace|equinix|colocrossing|psychz|quadranet|cogent|zenlayer|ucloud|huawei|baidu|serverius|stark industries|code200|rackdog|gtt communications|truview|byteplus|ntt america|b2 net|zerodesktop|frantech|buyvm|cloudflare london|data center|datacenter|hosting|vps/i;
 
 function parseUA(ua) {
   const bot = /bot|crawl|spider|slurp|facebookexternalhit|preview|monitor|curl|wget|python|headless|lighthouse|go-http|axios|uptime/i.test(ua) ? 1 : 0;
@@ -89,6 +89,8 @@ async function track(env, req, ev) {
     const lang = (req.headers.get('accept-language') || '').split(',')[0].slice(0, 12);
     // 사람처럼 보이는 자동화 트래픽 걸러내기: 호스팅 회사 망과 언어 헤더 없음과 비문서 요청과 짧은 시간의 연속 클릭
     if (HOSTING.test(String(cf.asOrganization || '')) || !lang) bot = 1;
+    // 한국어 쇼핑 사이트라서 해외에서 유입 경로 없이 한국어 아닌 언어로 들어온 방문과 해외 클릭은 자동 접속으로 센다 (2026-12 해외 봇 급증 대응)
+    if (cf.country && cf.country !== 'KR' && !/^ko/i.test(lang) && (ev.type === 'click' || !ref)) bot = 1;
     if (ev.type === 'click') {
       const dest = req.headers.get('sec-fetch-dest');
       if (dest && dest !== 'document') bot = 1;
