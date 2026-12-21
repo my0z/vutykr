@@ -65,10 +65,17 @@ function parseUA(ua) {
   return { bot, device, browser, os };
 }
 
+// 기록하지 않고 넘긴 접속을 사유별로 센다 (쿠팡 클릭 수와 우리 기록 차이를 맞춰 보기 위한 용도)
+async function skip(env, why, ev, cf) {
+  try {
+    await env.DB.prepare('CREATE TABLE IF NOT EXISTS skips (ts INTEGER, site TEXT, why TEXT, type TEXT, country TEXT)').run();
+    await env.DB.prepare('INSERT INTO skips (ts,site,why,type,country) VALUES (?,?,?,?,?)').bind(Date.now(), SITE.id, why, ev.type || '', (cf && cf.country) || '').run();
+  } catch (e) {}
+}
 async function track(env, req, ev) {
   try {
     if (!env.DB) return;
-    if (await overBudget(env)) return; // 오늘 요청 한도에 가까우면 기록 쓰기를 멈춘다
+    if (await overBudget(env)) { if (ev.type === 'click') await skip(env, 'budget', ev, req.cf); return; } // 오늘 요청 한도에 가까우면 기록 쓰기를 멈춘다
     await init(env);
     const ua = req.headers.get('user-agent') || '';
     let { bot, device, browser, os } = parseUA(ua);
@@ -100,14 +107,14 @@ async function track(env, req, ev) {
         const burst = await env.DB.prepare("SELECT COUNT(*) n FROM hits WHERE type='click' AND iph=? AND ts>?").bind(iph, Date.now() - 60e3).first();
         if (burst && burst.n >= 5) bot = 1;
         const dup = await env.DB.prepare("SELECT 1 x FROM hits WHERE type='click' AND iph=? AND pid=? AND ts>? LIMIT 1").bind(iph, String(ev.pid || ''), Date.now() - 10 * 60e3).first();
-        if (dup) return; // 같은 사람이 같은 상품을 10분 안에 다시 누른 것은 한 번만 센다
+        if (dup) { await skip(env, 'dup10m', ev, cf); return; } // 같은 사람이 같은 상품을 10분 안에 다시 누른 것은 한 번만 센다
       }
     }
     if (!siteCol.has(env.DB)) { siteCol.add(env.DB); try { await env.DB.prepare('ALTER TABLE hits ADD COLUMN site TEXT').run(); } catch (e) {} } // 접속한 사이트 (쿠팡 리포트 꼬리표가 비어 있어 자체로 사이트별 집계)
     if (!asnCol.has(env.DB)) { asnCol.add(env.DB); try { await env.DB.prepare('ALTER TABLE hits ADD COLUMN asn TEXT').run(); } catch (e) {} } // 접속한 망 이름 (데이터센터 로봇 확인용)
     await env.DB.prepare('INSERT INTO hits (ts,type,code,pid,name,country,city,device,browser,os,ref,lang,vid,bot,iph,ipm,asn,site) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
       .bind(Date.now(), ev.type, ev.code || '', ev.pid || '', ev.name || '', cf.country || '', cf.city || '', device, browser, os, ref, lang, vid, bot ? 1 : 0, iph, ipm, String(cf.asOrganization || '').slice(0, 60), SITE.id).run();
-  } catch (e) { console.error('track', e.message); }
+  } catch (e) { console.error('track', e.message); if (ev && ev.type === 'click') await skip(env, 'error', ev, req.cf); }
 }
 
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -221,7 +228,7 @@ async function admin(req, env, url) {
   const SRC = "CASE WHEN ref='' THEN '직접 접속' WHEN ref LIKE '%google.%' THEN '구글' WHEN ref LIKE '%naver.%' THEN '네이버' WHEN ref LIKE '%daum.%' OR ref LIKE '%kakao.%' THEN '다음 카카오' WHEN ref LIKE '%bing.%' THEN '빙' WHEN ref LIKE '%threads.%' THEN '스레드' WHEN ref LIKE '%instagram.%' THEN '인스타그램' WHEN ref LIKE '%facebook.%' OR ref LIKE '%fb.%' THEN '페이스북' WHEN ref LIKE '%youtube.%' THEN '유튜브' ELSE '기타 사이트' END";
   const PT = "CASE WHEN name LIKE '/item/%' THEN '상품 페이지' WHEN name LIKE '/guide/%' THEN '구매 가이드' WHEN name LIKE '/t/%' THEN '주제 모음' WHEN name LIKE '/c/%' THEN '분야 랭킹' WHEN name='/all' THEN '전체 상품' ELSE '홈' END";
   const sf = p => p.catch(() => []);
-  const [land, ptype, srcg, krg, bsplit, basn, sq, siteSp] = await Promise.all([
+  const [land, ptype, srcg, krg, bsplit, basn, sq, siteSp, skipSp] = await Promise.all([
     sf(q(env, `SELECT name k, COUNT(*) c FROM hits ${W} AND type='view' AND code='page' GROUP BY name ORDER BY c DESC LIMIT 15`, since)),
     sf(q(env, `SELECT ${PT} k, COUNT(*) c FROM hits ${W} AND type='view' GROUP BY k ORDER BY c DESC`, since)),
     sf(q(env, `SELECT ${SRC} k, COUNT(*) c FROM hits ${W} AND type='view' GROUP BY k ORDER BY c DESC`, since)),
@@ -229,7 +236,8 @@ async function admin(req, env, url) {
     sf(q(env, `SELECT bot k, COUNT(*) c FROM hits WHERE ts>=? GROUP BY bot`, since)),
     sf(q(env, `SELECT CASE WHEN asn IS NULL OR asn='' THEN '(망 정보 없음)' ELSE asn END k, COUNT(*) c FROM hits WHERE bot=1 AND ts>=? GROUP BY k ORDER BY c DESC LIMIT 8`, since)),
     sf(q(env, `SELECT name k, COUNT(*) c FROM hits ${W} AND type='click' AND pid='search' GROUP BY name ORDER BY c DESC LIMIT 10`, since)),
-    sf(q(env, `SELECT CASE WHEN site IS NULL OR site='' THEN '(이전 기록)' ELSE site END k, SUM(type='view') v, SUM(type='click') c FROM hits ${W} GROUP BY k ORDER BY c DESC`, since))
+    sf(q(env, `SELECT CASE WHEN site IS NULL OR site='' THEN '(이전 기록)' ELSE site END k, SUM(type='view') v, SUM(type='click') c FROM hits ${W} GROUP BY k ORDER BY c DESC`, since)),
+    sf(q(env, `SELECT why k, COUNT(*) c FROM skips WHERE ts>=? GROUP BY why ORDER BY c DESC`, since))
   ]);
   const kr = Object.fromEntries(krg.map(r => [r.k, r]));
   const krV = (kr['한국'] || {}).v || 0, krC = (kr['한국'] || {}).c || 0, allV = krg.reduce((a, r) => a + (r.v || 0), 0);
@@ -264,6 +272,7 @@ async function admin(req, env, url) {
 <div class="wrap"><table><tr><th>사이트 꼬리표</th><th>클릭</th><th>주문</th><th>수수료</th></tr>${rvSub.map(r => `<tr><td>${esc(r.s || '(꼬리표 없음 · 이전 링크)')}</td><td>${num(r.click)}</td><td>${num(r.ord)}</td><td>${won(r.comm)}</td></tr>`).join('') || '<tr><td colspan="4" class="mute">수집된 수익이 없습니다</td></tr>'}</table></div>
 <h2 style="margin-top:14px">사이트별 방문과 클릭 (자체 집계 · 봇 제외 · ${ranges[d]})</h2>
 <div class="wrap"><table><tr><th>사이트</th><th>방문</th><th>클릭</th></tr>${siteSp.map(r => `<tr><td>${esc(r.k)}</td><td>${num(r.v)}</td><td>${num(r.c)}</td></tr>`).join('') || '<tr><td colspan="3" class="mute">집계된 기록이 없습니다</td></tr>'}</table></div>
+<p class="mute">기록하지 않고 넘긴 클릭 (${ranges[d]}): ${skipSp.map(r => esc(r.k) + ' ' + num(r.c)).join(' · ') || '없음'} (budget 은 하루 요청 한도 · dup10m 은 같은 상품 10분 중복 · error 는 기록 실패)</p>
 <p class="mute">쿠팡 보고서 기준이라 하루 늦게 반영되고 주문 취소는 빠질 수 있습니다. 사이트별 꼬리표는 12월 2일부터 붙었습니다.</p></section>`;
   // 네이버 검색 순위 (VM 이 매주 월요일에 KV 'rank' 에 쌓는다)
   let rk = []; try { rk = JSON.parse((await env.DATA.get('rank')) || '[]'); } catch (e) {}
