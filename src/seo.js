@@ -630,8 +630,14 @@ async function seo(req, env, url, ctx, h = {}) {
     if (p === '/ads.txt' && ADS.adsense) return new Response(`google.com, ${ADS.adsense.replace(/^ca-/, '')}, DIRECT, f08c47fec0942fa0\n`, { headers: headers('text/plain;charset=utf-8') });
     if (p === '/api/drops') { // 가격 내림 구독 메일이 가져가는 오늘의 내린 상품 (usb.kr 의 발송기가 부른다)
       const d = await load(env), list = rfirst((d && d.products) || []);
-      const pk = list.filter(x => x.image).slice(0, 3).map(x => ({ name: x.name.slice(0, 40), price: x.price || 0, image: x.image, url: abs('/item/' + x.id) })); // 메일 상단 추천 상품
-      const dr = (await getDrops(env, list)).slice(0, 5).map(x => ({ name: x.p.name.slice(0, 60), old: x.old, cur: x.cur, pct: x.pct, rocket: x.p.rocket === 1, url: abs('/item/' + x.p.id) }));
+      const dall = (await getDrops(env, list)).slice(0, 5);
+      const dids = new Set(dall.map(x => String(x.p.id))), dcats = [...new Set(dall.map(x => x.p.category).filter(Boolean))];
+      // 메일 상단 추천 상품: 내려간 상품과 같은 분야에서 분야마다 하나씩 먼저 고르고 모자라면 인기순으로 채운다 (4개)
+      const cand = list.filter(x => x.image && !dids.has(String(x.id))), pickd = [];
+      for (const c of dcats) { const f = cand.find(x => x.category === c && !pickd.includes(x)); if (f && pickd.length < 4) pickd.push(f); }
+      for (const x of cand) { if (pickd.length >= 4) break; if (!pickd.includes(x)) pickd.push(x); }
+      const pk = pickd.map(x => ({ name: x.name.slice(0, 40), price: x.price || 0, image: x.image, url: abs('/item/' + x.id) }));
+      const dr = dall.map(x => ({ name: x.p.name.slice(0, 60), old: x.old, cur: x.cur, pct: x.pct, rocket: x.p.rocket === 1, image: x.p.image || '', url: abs('/item/' + x.p.id) }));
       return new Response(JSON.stringify({ site: SITE.id, name: SITE.name, host: SITE.host, drops: dr, picks: pk, theme: { p1: SITE.theme.light.p1, p2: SITE.theme.light.p2, soft: SITE.theme.light.soft || SITE.theme.light.bg, ink: SITE.theme.light.ink, bg: SITE.theme.light.line } }), { headers: { 'content-type': 'application/json', 'cache-control': 'public,max-age=900', 'access-control-allow-origin': '*' } });
     }
     if (p === '/sitemap.xml') return await sitemap(env);
