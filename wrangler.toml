@@ -182,12 +182,12 @@ binding = "CF_VERSION_METADATA"
 
 [observability]
 enabled = true
-head_sampling_rate = 0.25
+head_sampling_rate = 0.1
 redact_query_string = false
 
 [observability.logs]
 enabled = true
-head_sampling_rate = 0.25
+head_sampling_rate = 0.1
 invocation_logs = true
 persist = true
 
