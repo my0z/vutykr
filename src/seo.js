@@ -217,7 +217,7 @@ function buildDeals(drops, list) {
 function buildPremium(list) {
   const priced = list.filter(p => p.price);
   let items = priced.filter(p => p.price >= 100000), hi = true;
-  if (items.length < TMIN) { items = [...priced].sort((a, b) => b.price - a.price).slice(0, 40); hi = false; }
+  if (items.length < TMIN) { items = [...priced].sort((a, b) => b.price - a.price).slice(0, 30); hi = false; }
   else items = [...items].sort((a, b) => b.price - a.price).slice(0, 40);
   if (items.length < TMIN) return null;
   const rank = new Map(list.map((p, i) => [p.id, i + 1]));
