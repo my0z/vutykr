@@ -36,7 +36,9 @@ for (const rid of (process.env.REMOVE || '').split(/[\s,]+/).filter(Boolean)) { 
 }
 try { for (const b of JSON.parse((await kvGet('shorts:block')) || '[]')) used.add(b); } catch (e) {}
 
+let reqs = 0; const MAX_REQ = Number(process.env.MAX_REQ || 110); // Pexels 무료 한도(시간당 200회)를 배너 작업과 나눠 쓰므로 한 번에 쓰는 요청 수를 제한한다
 async function searchPex(q, orientation) {
+  if (++reqs > MAX_REQ) throw new Error('요청 예산 소진 (429)');
   const r = await fetch(`https://api.pexels.com/videos/search?query=${encodeURIComponent(words(q).filter(w => !['a', 'an', 'the'].includes(w)).join(' '))}&per_page=40&orientation=${orientation}`, { headers: { authorization: PEXELS, 'user-agent': 'shorts-bot/1.0' } });
   if (r.status === 429) throw new Error('Pexels 요청 한도 (429)');
   if (!r.ok) throw new Error('Pexels ' + r.status);
@@ -64,7 +66,7 @@ function compose(dir, src, text1, text2) {
   return readFileSync(out);
 }
 
-const ids = Object.keys(SITES).filter(id => (!ONLY || id === ONLY) && EN[id]);
+const ids = Object.keys(SITES).filter(id => (!ONLY || id === ONLY) && EN[id]).sort((a, b) => (index.filter(x => x.site === a).length - index.filter(x => x.site === b).length) || (Math.random() - 0.5)); // 영상이 적은 사이트부터
 const count = (id, cat) => index.filter(x => x.site === id && x.cat === cat).length;
 let made = 0, noPex = false;
 for (const id of ids) {
