@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { SITES } from '../sites/index.js';
 import { EN } from './product-en.mjs';
 
-const PEXELS = process.env.PEXELS_API_KEY, TOKEN = process.env.CLOUDFLARE_API_TOKEN;
+const PIXABAY = process.env.PIXABAY_API_KEY || '', PEXELS = process.env.PEXELS_API_KEY, TOKEN = process.env.CLOUDFLARE_API_TOKEN;
 const ACCT = process.env.CLOUDFLARE_ACCOUNT_ID || '709dcc6af36c8ee7b6d3d99e7a9fe422', NS = process.env.KV_NAMESPACE_ID || '8bdd6ff58a6248e0b310bf0d2e5235c6';
 if (!PEXELS || !TOKEN) { console.log('PEXELS_API_KEY 또는 CLOUDFLARE_API_TOKEN 없음'); process.exit(1); }
 const PER = Number(process.env.PER_SITE || 1), KEEP = Number(process.env.KEEP || 14), ONLY = process.env.ONLY || '', DRY = !!process.env.DRY;
@@ -44,6 +44,22 @@ async function searchPex(q, orientation) {
   if (!r.ok) throw new Error('Pexels ' + r.status);
   return (await r.json()).videos || [];
 }
+
+// Pixabay 동영상: Pexels 한도(429)에 걸리면 이쪽에서 찾는다. 태그 앞쪽에 상품 낱말이 모두 있어야 쓴다 (가로 영상은 가운데를 세로로 자른다)
+async function searchPix(q) {
+  if (!PIXABAY) return [];
+  if (++reqs > MAX_REQ + 40) throw new Error('요청 예산 소진 (Pixabay)');
+  const r = await fetch(`https://pixabay.com/api/videos/?key=${PIXABAY}&q=${encodeURIComponent(words(q).filter(w => !['a', 'an', 'the'].includes(w)).join(' '))}&lang=en&safesearch=true&per_page=30`);
+  if (r.status === 429) throw new Error('Pixabay 요청 한도 (Pixabay 429)');
+  if (!r.ok) throw new Error('Pixabay ' + r.status);
+  const kt = keys(q);
+  return ((await r.json()).hits || []).map(h => {
+    const tags = String(h.tags || '').toLowerCase().split(',').map(t => t.trim()).filter(Boolean), all = tags.join(' '), head = ', ' + tags.slice(0, 4).join(', ') + ', ';
+    const v = h.videos || {}, f = ['medium', 'small', 'large'].map(k => v[k]).filter(x => x && x.url && Number(x.height) >= 720 && Number(x.size) < 30e6).sort((a, b) => a.width * a.height - b.width * b.height)[0];
+    const ok = f && !used.has('pixabayv:' + h.id) && Number(h.duration) >= 4 && Number(h.duration) <= 60 && !BAD.test(all) && !ART.test(all) && !PEOPLE.test(all.replace(new RegExp('\\b(' + words(q).join('|') + ')\\b', 'g'), '')) && kt.length > 0 && kt.every(t => new RegExp('\\b' + t + 's?\\b').test(head));
+    return ok ? { id: h.id, src: 'pixabayv:' + h.id, link: f.url, portrait: Number(f.height) > Number(f.width) } : null;
+  }).filter(Boolean);
+}
 function fileOf(v, portrait) { // 세로 영상은 폭 720 이상 중 가장 작은 mp4 · 가로 영상은 높이 720 이상 중 가장 작은 mp4
   const f = (v.video_files || []).filter(x => x.file_type === 'video/mp4' && (portrait ? Number(x.height) > Number(x.width) && Number(x.width) >= 720 && Number(x.width) <= 1440 : Number(x.height) >= 720 && Number(x.height) <= 1440 && Number(x.width) > Number(x.height))).sort((a, b) => a.width * a.height - b.width * b.height);
   return f.length ? f[0].link : null;
@@ -56,9 +72,9 @@ function relevant(v, q) {
   const kt = keys(q), noun = kt[kt.length - 1];
   return !!noun && kt.every(t => new RegExp('\\b' + t + 's?\\b').test(slug)) && new RegExp('\\b' + noun + 's?\\b').test(slug.split(/\s+/).slice(0, 10).join(' '));
 }
-function compose(dir, src, text1, text2) {
+function compose(dir, src, text1, text2, credit) {
   const t1 = join(dir, 't1.txt'), t2 = join(dir, 't2.txt'), t3 = join(dir, 't3.txt'), out = join(dir, 'out.mp4');
-  writeFileSync(t1, text1); writeFileSync(t2, text2); writeFileSync(t3, 'Video: Pexels');
+  writeFileSync(t1, text1); writeFileSync(t2, text2); writeFileSync(t3, credit);
   const dt = (f, size, x, y, extra = '') => `drawtext=fontfile=${FONT}:textfile=${f}:fontsize=${size}:fontcolor=white:x=${x}:y=${y}:shadowcolor=black@0.7:shadowx=2:shadowy=2${extra}`;
   const vf = ['scale=720:1280:force_original_aspect_ratio=increase', 'crop=720:1280', 'fps=24', 'format=yuv420p', 'drawbox=x=0:y=ih-420:w=iw:h=420:color=black@0.45:t=fill', dt(t1, 36, 40, 70), dt(t2, 70, 40, 'h-330'), dt(t3, 22, 'w-tw-24', 'h-44')].join(',');
   const a = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-stream_loop', '-1', '-i', src, '-t', '8', '-vf', vf, '-an', '-c:v', 'libx264', '-crf', '29', '-preset', 'veryfast', '-movflags', '+faststart', out], { encoding: 'utf8' });
@@ -68,39 +84,44 @@ function compose(dir, src, text1, text2) {
 
 const ids = Object.keys(SITES).filter(id => (!ONLY || id === ONLY) && EN[id]).sort((a, b) => (index.filter(x => x.site === a).length - index.filter(x => x.site === b).length) || (Math.random() - 0.5)); // 영상이 적은 사이트부터
 const count = (id, cat) => index.filter(x => x.site === id && x.cat === cat).length;
-let made = 0, noPex = false;
+let made = 0, noPex = false, stopAll = false;
 for (const id of ids) {
   const site = SITES[id];
-  for (let n = 0; n < PER && !noPex; n++) {
+  for (let n = 0; n < PER && !stopAll; n++) {
     const cats = Object.keys(site.cats).filter(c => (EN[id][c] || []).length).sort((a, b) => (count(id, a) - count(id, b)) || (Math.random() - 0.5));
     let ok = false;
-    for (let pass = 0; pass < 2 && !ok && !noPex; pass++) {
+    for (let pass = 0; pass < 2 && !ok && !stopAll; pass++) {
       for (const cat of cats.slice(0, 8)) {
-        if (ok || noPex) break;
+        if (ok || stopAll) break;
         for (const kw of EN[id][cat]) {
           let q = kw;
           if (pass === 1) { const w = keys(kw); if (w.length < 2) continue; q = w.slice(-2).join(' '); }
           try {
-            let hits = [], portrait = true;
-            hits = (await searchPex(q, 'portrait')).filter(v => relevant(v, q) && fileOf(v, true)); await sleep(600);
-            if (!hits.length) { portrait = false; hits = (await searchPex(q, 'landscape')).filter(v => relevant(v, q) && fileOf(v, false)); await sleep(600); }
+            let hits = [];
+            if (!noPex) {
+              try {
+                hits = (await searchPex(q, 'portrait')).filter(v => relevant(v, q) && fileOf(v, true)).map(v => ({ id: v.id, src: 'pexelsv:' + v.id, link: fileOf(v, true), portrait: true })); await sleep(600);
+                if (!hits.length) { hits = (await searchPex(q, 'landscape')).filter(v => relevant(v, q) && fileOf(v, false)).map(v => ({ id: v.id, src: 'pexelsv:' + v.id, link: fileOf(v, false), portrait: false })); await sleep(600); }
+              } catch (e) { if (/429/.test(e.message)) { noPex = true; console.log('Pexels 한도 → Pixabay 로 전환'); } else throw e; }
+            }
+            if (!hits.length && noPex) { hits = await searchPix(q); await sleep(700); }
             if (!hits.length) continue;
-            const hit = hits[Math.floor(Math.random() * Math.min(hits.length, 5))];
+            const hit = hits[Math.floor(Math.random() * Math.min(hits.length, 5))], portrait = hit.portrait;
             const dir = mkdtempSync(join(tmpdir(), 'sh-'));
             try {
-              const vr = await fetch(fileOf(hit, portrait), { signal: AbortSignal.timeout(60000) });
+              const vr = await fetch(hit.link, { signal: AbortSignal.timeout(60000) });
               if (!vr.ok) throw new Error('내려받기 ' + vr.status);
               const src = join(dir, 'src.mp4'); writeFileSync(src, Buffer.from(await vr.arrayBuffer()));
-              const mp4 = compose(dir, src, site.name, `${cat} 인기템`);
+              const mp4 = compose(dir, src, site.name, `${cat} 인기템`, hit.src.startsWith('pixabay') ? 'Video: Pixabay' : 'Video: Pexels');
               if (mp4.length > 6e6) throw new Error('용량 큼 ' + mp4.length);
               const sid = `${id}${Date.now().toString(36)}${hit.id}`;
-              const item = { id: sid, site: id, cat, q, src: 'pexelsv:' + hit.id, ts: Date.now(), bytes: mp4.length };
+              const item = { id: sid, site: id, cat, q, src: hit.src, ts: Date.now(), bytes: mp4.length };
               if (!DRY) { await kvPut(`shorts:vid:${sid}`, mp4); index.push(item); used.add(item.src); }
               made++; ok = true;
               console.log(DRY ? 'DRY' : '만듦', sid, cat, '|', q, '|', portrait ? '세로' : '가로', '|', Math.round(mp4.length / 1024) + 'KB');
             } finally { rmSync(dir, { recursive: true, force: true }); }
             break;
-          } catch (e) { console.log('실패', id, cat, q, e.message); if (/429/.test(e.message)) { noPex = true; break; } }
+          } catch (e) { console.log('실패', id, cat, q, e.message); if (/Pixabay/.test(e.message) && /429|소진/.test(e.message)) { stopAll = true; break; } }
         }
       }
     }
