@@ -27,14 +27,17 @@ const STOP = new Set(['a', 'an', 'the', 'pair', 'pack', 'set', 'of', 'in', 'on',
 const keys = q => words(q).filter(w => w.length >= 3 && !STOP.has(w));
 
 let index = []; try { index = JSON.parse((await kvGet('shorts:index')) || '[]'); } catch (e) {}
-const used = new Set(index.map(x => x.src));
+const cnt = new Map(); for (const x of index) cnt.set(x.src, (cnt.get(x.src) || 0) + 1);
+const VARIANTS = 3; // 같은 원본 영상을 문구만 바꿔 최대 3번까지 쓴다
+const blocked = new Set();
+const used = { has: k => blocked.has(k) || (cnt.get(k) || 0) >= VARIANTS, add: k => cnt.set(k, (cnt.get(k) || 0) + 1) };
 for (const rid of (process.env.REMOVE || '').split(/[\s,]+/).filter(Boolean)) { // 어울리지 않는 영상을 지운다 (원본은 다시 쓰지 않게 차단 목록에 둔다)
   const hit = index.find(x => x.id === rid); if (!hit) continue;
   await kvDel(`shorts:vid:${rid}`); index = index.filter(x => x.id !== rid);
   let blk = []; try { blk = JSON.parse((await kvGet('shorts:block')) || '[]'); } catch (e) {} blk.push(hit.src); await kvPut('shorts:block', JSON.stringify(blk.slice(-3000)));
   console.log('지운 영상', rid);
 }
-try { for (const b of JSON.parse((await kvGet('shorts:block')) || '[]')) used.add(b); } catch (e) {}
+try { for (const b of JSON.parse((await kvGet('shorts:block')) || '[]')) blocked.add(b); } catch (e) {}
 
 let reqs = 0; const MAX_REQ = Number(process.env.MAX_REQ || 110); // Pexels 무료 한도(시간당 200회)를 배너 작업과 나눠 쓰므로 한 번에 쓰는 요청 수를 제한한다
 async function searchPex(q, orientation) {
@@ -122,7 +125,7 @@ for (const id of ids) {
               if (!vr.ok) throw new Error('내려받기 ' + vr.status);
               const src = join(dir, 'src.mp4'); writeFileSync(src, Buffer.from(await vr.arrayBuffer()));
               if (badLook(src)) throw new Error('화면이 어둡거나 한 색뿐');
-              const mp4 = compose(dir, src, site.name, `${cat} 인기템`, hit.src.startsWith('pixabay') ? 'Video: Pixabay' : 'Video: Pexels');
+              const mp4 = compose(dir, src, site.name, [`${cat} 인기템`, `요즘 많이 찾는 ${cat}`, `${cat} 이번 주 추천`][(cnt.get(hit.src) || 0) % 3], hit.src.startsWith('pixabay') ? 'Video: Pixabay' : 'Video: Pexels');
               if (mp4.length > 6e6) throw new Error('용량 큼 ' + mp4.length);
               const sid = `${id}${Date.now().toString(36)}${hit.id}`;
               const item = { id: sid, site: id, cat, q, src: hit.src, ts: Date.now(), bytes: mp4.length };
