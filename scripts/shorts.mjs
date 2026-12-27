@@ -144,6 +144,11 @@ if (!DRY) {
     const mine = index.filter(x => x.site === id).sort((a, b) => a.ts - b.ts);
     for (const old of mine.slice(0, Math.max(0, mine.length - KEEP))) { await kvDel(`shorts:vid:${old.id}`); index = index.filter(x => x.id !== old.id); console.log('지움', old.id); }
   }
+  // 전체 용량 상한: 숏폼은 KV 에서 배너와 저장소를 나눠 쓰므로 합계가 SHORTS_MB(기본 250MB)를 넘으면 오래된 것부터 지운다
+  const CAP = Number(process.env.SHORTS_MB || 250) * 1e6;
+  let tot = index.reduce((a, x) => a + (x.bytes || 600000), 0);
+  for (const old of [...index].sort((a, b) => a.ts - b.ts)) { if (tot <= CAP) break; await kvDel(`shorts:vid:${old.id}`); index = index.filter(x => x.id !== old.id); tot -= old.bytes || 600000; console.log('용량 초과로 지움', old.id); }
+  console.log('숏폼 합계', Math.round(tot / 1e6) + 'MB');
   await kvPut('shorts:index', JSON.stringify(index));
 }
 console.log('완료 새로 만든 영상', made, '전체', index.length);
