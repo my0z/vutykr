@@ -345,6 +345,20 @@ const shareLink = p => /^\/[a-z0-9]{4}$/.test(p.url || '') ? abs(p.url + 's') : 
 const bandUrl = p => 'https://band.us/plugin/share?body=' + encodeURIComponent(`${String(p.name).slice(0, 80)}${p.price ? ' ' + p.price + '원' : ''}\n${shareLink(p)}`) + '&route=' + encodeURIComponent(shareLink(p));
 const shareUrl = p => 'https://www.threads.net/intent/post?text=' + encodeURIComponent(`${String(p.name).slice(0, 100)}${p.price ? ' ' + p.price + '원' : ''}\n${shareLink(p)}\n\n${DISC}`);
 
+// 상품마다 검색에 쓰일 태그를 이름과 분야와 가격에서 뽑는다 (3개 이상 8개까지)
+function tagsOf(p) {
+  const cat = p.category, nm = String(p.name || ''), flat = nm.replace(/\s+/g, '').toLowerCase(), out = [];
+  const add = t => { t = String(t || '').trim(); if (t && t.length >= 2 && !out.includes(t)) out.push(t); };
+  const br = brandOf(nm); if (isBrand(cat, br)) add(br);
+  for (const k of ((SITE.cats[cat] && SITE.cats[cat].kw) || [])) { const f = k.replace(/\s+/g, '').toLowerCase(); if (f.length >= 2 && flat.includes(f)) add(k); }
+  add(cat);
+  const m = nm.match(/(\d{1,4}(?:\.\d)?)\s?(ml|mL|ML|l|L|g|kg|KG|mg|cm|mm|인치|매|롤|켤레|팩|구|입)(?![a-z가-힣])/);
+  if (m) add(`${cat} ${m[1]}${m[2]}`);
+  if (p.price) add(p.price >= 10000 ? `${Math.floor(p.price / 10000)}만원대 ${cat}` : `${Math.max(1, Math.floor(p.price / 1000))}천원대 ${cat}`);
+  if (p.rocket) add(`${cat} 로켓배송`);
+  add(`${cat} 추천`); add(`${cat} 인기상품`); add(`${cat} 가격비교`); add(`${SITE.name} ${cat}`);
+  return out.slice(0, 8);
+}
 function buildItem(p, list, hist) {
   const cat = p.category;
   const same = list.filter(x => x.category === cat);
@@ -376,6 +390,7 @@ function buildItem(p, list, hist) {
     unit ? ['단위 가격', unit + ' 상품명의 용량 기준 추정'] : null,
     idx >= 0 ? ['같은 카테고리 가격 순위', `${byPrice.length}개 중 ${idx + 1}번째로 저렴 (이 사이트에 담긴 상품 기준)`] : null
   ].filter(Boolean);
+  const tags = tagsOf(p);
   const title = `${p.name} 가격 정보 | ${SITE.name}`;
   const desc = `${p.name} ${cat} 상품의 쿠팡 판매가${p.price ? ' ' + p.price + '원' : ''}과 가격 변화와 같은 카테고리 가격 비교와 고르는 법을 정리했습니다`.slice(0, 150);
   const tip = (GUIDE[cat] || []).map(t => `<li>${esc(t)}</li>`).join('');
@@ -394,6 +409,7 @@ function buildItem(p, list, hist) {
 <div class="ip-sh" role="group" aria-label="공유하기"><button type="button" class="kk" data-sh="kakao" data-p="${esc(p.id)}" data-u="${esc(shareLink(p))}" data-t="${esc(String(p.name).slice(0, 80) + (p.price ? ' ' + fmt(p.price) + '원' : ''))}">💬 카카오톡 공유</button><button type="button" data-sh="copy" data-p="${esc(p.id)}" data-u="${esc(shareLink(p))}">🔗 링크 복사</button><a class="bd2" data-sh="band" data-p="${esc(p.id)}" href="${esc(bandUrl(p))}" target="_blank" rel="noopener nofollow">밴드 공유</a></div>
 <a class="ip-share" href="${esc(shareUrl(p))}" target="_blank" rel="noopener nofollow">스레드에 올리기</a>
 </div></div>
+<section><h2>관련 태그</h2><ul class="ip-tags">${tags.map(t => `<li>${t === cat ? `<a href="${catUrl(cat)}">${esc(t)}</a>` : esc(t)}</li>`).join('')}</ul></section>
 <section><h2>상품 한눈에 보기</h2><table class="ip-table"><tbody>${facts.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table></section>
 <section><h2>가격 변화</h2>${spark(hist)}${trend}<p class="ip-note">쿠팡 파트너스 데이터를 불러온 시점의 가격이 바뀐 경우만 기록한 값이며 상품마다 불러오는 시점이 다릅니다.</p></section>
 <section><h2>${esc(cat)} 가격 비교</h2><table class="ip-table cmp"><thead><tr><th>상품</th><th>쿠팡 판매가</th></tr></thead><tbody>${near.map(x => `<tr class="${x.id === p.id ? 'me' : ''}"><td><a href="/item/${esc(x.id)}">${esc(x.name)}</a></td><td>${fmt(x.price)}원</td></tr>`).join('')}</tbody></table></section>
@@ -406,7 +422,7 @@ ${similar.length ? `<section><h2>같은 카테고리의 다른 상품</h2><div c
     title, desc, canonical: abs('/item/' + p.id), body,
     ld: [
       crumbs([['홈', '/'], [cat, catUrl(cat)], [p.name, '/item/' + p.id]]),
-      ld({ ...product(p), '@id': abs('/item/' + p.id), url: abs('/item/' + p.id), description: desc, offers: p.price ? { '@type': 'Offer', priceCurrency: 'KRW', price: p.price, url: abs('/item/' + p.id), availability: 'https://schema.org/InStock' } : undefined }),
+      ld({ ...product(p), keywords: tags.join(' '), '@id': abs('/item/' + p.id), url: abs('/item/' + p.id), description: desc, offers: p.price ? { '@type': 'Offer', priceCurrency: 'KRW', price: p.price, url: abs('/item/' + p.id), availability: 'https://schema.org/InStock' } : undefined }),
       faqLd(faq)
     ]
   };
@@ -698,7 +714,7 @@ async function seo(req, env, url, ctx, h = {}) {
     const r = isStudio ? (p === '/' ? { t: 'studio' } : null) : route(p);
     if (!r) return null;
     const cache = caches.default;
-    const key = new Request(url.origin + url.pathname + '?v=185&s=' + SITE.id);
+    const key = new Request(url.origin + url.pathname + '?v=186&s=' + SITE.id);
     let miss = false; // 상품 목록은 읽었는데 이 상품만 없을 때
     const gone = () => new Response('<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>상품이 목록에서 빠졌어요</title><body style="font-family:sans-serif;padding:40px;line-height:1.7"><h1>이 상품은 더 이상 목록에 없어요</h1><p>판매가 끝났거나 인기 목록에서 빠진 상품입니다.</p><p><a href="/all">전체 상품 보기</a></p>', { status: 410, headers: { 'content-type': 'text/html;charset=utf-8', 'cache-control': 'public,max-age=3600', 'x-robots-tag': 'noindex' } });
     const gen = async () => {

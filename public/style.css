@@ -211,3 +211,4 @@ footer .disc{color:var(--ink);max-width:720px;margin:12px auto}
 .hero .vsh{grid-column:1/-1;margin:0}
 @media(max-width:1000px){.hero .car{order:1}.hero .vsh{order:2}.hero .tiles{order:3}}
 .vh{display:flex;justify-content:space-between;align-items:baseline;margin:6px 2px 8px}.vh h3{margin:0;font-size:17px;color:var(--ink,#222);text-shadow:none}.vh em{font-style:normal;color:var(--pt,#d6537f)}.vh a{font-size:13px;color:inherit;opacity:.75}
+.ip-tags{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin:6px 0}.ip-tags li{background:rgba(127,127,127,.12);border-radius:99px;padding:3px 11px;font-size:13px}.ip-tags a{color:inherit;text-decoration:none;font-weight:700}
