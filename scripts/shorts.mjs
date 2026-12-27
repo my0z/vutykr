@@ -1,0 +1,109 @@
+// 사이트별 숏폼(세로 영상)을 만들어 KV 에 올린다: Pexels 무료 영상을 분야별 영어 상품 이름으로 찾아 세로로 자르고 사이트 이름과 분야 글자를 입힌다
+// 가격은 영상에 넣지 않고 페이지에서 실시간으로 이어 붙인다. 필요: PEXELS_API_KEY CLOUDFLARE_API_TOKEN ffmpeg 그리고 fonts-noto-cjk
+import { writeFileSync, mkdtempSync, rmSync, readFileSync, existsSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { SITES } from '../sites/index.js';
+import { EN } from './product-en.mjs';
+
+const PEXELS = process.env.PEXELS_API_KEY, TOKEN = process.env.CLOUDFLARE_API_TOKEN;
+const ACCT = process.env.CLOUDFLARE_ACCOUNT_ID || '709dcc6af36c8ee7b6d3d99e7a9fe422', NS = process.env.KV_NAMESPACE_ID || '8bdd6ff58a6248e0b310bf0d2e5235c6';
+if (!PEXELS || !TOKEN) { console.log('PEXELS_API_KEY 또는 CLOUDFLARE_API_TOKEN 없음'); process.exit(1); }
+const PER = Number(process.env.PER_SITE || 1), KEEP = Number(process.env.KEEP || 14), ONLY = process.env.ONLY || '', DRY = !!process.env.DRY;
+const kvUrl = k => `https://api.cloudflare.com/client/v4/accounts/${ACCT}/storage/kv/namespaces/${NS}/values/${encodeURIComponent(k)}`;
+const kvGet = async k => { const r = await fetch(kvUrl(k), { headers: { authorization: `Bearer ${TOKEN}` } }); return r.ok ? r.text() : null; };
+const kvPut = async (k, body) => { const r = await fetch(kvUrl(k), { method: 'PUT', headers: { authorization: `Bearer ${TOKEN}` }, body }); if (!r.ok) throw new Error('KV 쓰기 ' + r.status); };
+const kvDel = k => fetch(kvUrl(k), { method: 'DELETE', headers: { authorization: `Bearer ${TOKEN}` } });
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const FONT = ['/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc', '/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc'].find(existsSync);
+if (!FONT) { console.log('한글 글꼴 없음'); process.exit(1); }
+
+const BAD = /\b(pill|pills|tablet|tablets|medicine|medication|drug|drugs|capsule|capsules|syringe|injection|whey|protein|bodybuilding|gym|workout|muscle|steroid)\b/i;
+const PEOPLE = /\b(girl|boy|woman|women|man|men|child|children|kid|kids|people|person|portrait|face|model|couple|family|mother|father|toddler|newborn)\b/i;
+const ART = /\b(art|artwork|painting|drawing|illustration|3d|render|cartoon|anime|green screen|greenscreen|candle|birthday|party|halloween|christmas)\b/i;
+const words = q => String(q).toLowerCase().replace(/'s\b/g, 's').replace(/[^a-z ]/g, ' ').split(/\s+/).filter(Boolean);
+const STOP = new Set(['a', 'an', 'the', 'pair', 'pack', 'set', 'of', 'in', 'on', 'with', 'and', 'for', 'folded', 'hanger', 'white', 'black', 'beige', 'small', 'compact', 'mini', 'womens', 'women', 'mens', 'men', 'leather', 'wooden', 'gold', 'pearl', 'baby', 'box', 'bag', 'bottle', 'jar', 'tube']);
+const keys = q => words(q).filter(w => w.length >= 3 && !STOP.has(w));
+
+let index = []; try { index = JSON.parse((await kvGet('shorts:index')) || '[]'); } catch (e) {}
+const used = new Set(index.map(x => x.src));
+
+async function searchPex(q, orientation) {
+  const r = await fetch(`https://api.pexels.com/videos/search?query=${encodeURIComponent(words(q).filter(w => !['a', 'an', 'the'].includes(w)).join(' '))}&per_page=40&orientation=${orientation}`, { headers: { authorization: PEXELS, 'user-agent': 'shorts-bot/1.0' } });
+  if (r.status === 429) throw new Error('Pexels 요청 한도 (429)');
+  if (!r.ok) throw new Error('Pexels ' + r.status);
+  return (await r.json()).videos || [];
+}
+function fileOf(v, portrait) { // 세로 영상은 폭 720 이상 중 가장 작은 mp4 · 가로 영상은 높이 720 이상 중 가장 작은 mp4
+  const f = (v.video_files || []).filter(x => x.file_type === 'video/mp4' && (portrait ? Number(x.height) > Number(x.width) && Number(x.width) >= 720 && Number(x.width) <= 1440 : Number(x.height) >= 720 && Number(x.height) <= 1440 && Number(x.width) > Number(x.height))).sort((a, b) => a.width * a.height - b.width * b.height);
+  return f.length ? f[0].link : null;
+}
+function relevant(v, q) {
+  const slug = String(v.url || '').replace(/^.*\/video\//, '').replace(/[-\/\d]+/g, ' ').trim().toLowerCase();
+  if (used.has('pexelsv:' + v.id) || Number(v.duration) < 4 || Number(v.duration) > 60) return false;
+  if (BAD.test(slug) || ART.test(slug)) return false;
+  if (PEOPLE.test(slug.replace(new RegExp('\\b(' + words(q).join('|') + ')\\b', 'g'), ''))) return false;
+  const kt = keys(q), noun = kt[kt.length - 1];
+  return !!noun && kt.every(t => new RegExp('\\b' + t + 's?\\b').test(slug)) && new RegExp('\\b' + noun + 's?\\b').test(slug.split(/\s+/).slice(0, 10).join(' '));
+}
+function compose(dir, src, text1, text2) {
+  const t1 = join(dir, 't1.txt'), t2 = join(dir, 't2.txt'), t3 = join(dir, 't3.txt'), out = join(dir, 'out.mp4');
+  writeFileSync(t1, text1); writeFileSync(t2, text2); writeFileSync(t3, 'Video: Pexels');
+  const dt = (f, size, x, y, extra = '') => `drawtext=fontfile=${FONT}:textfile=${f}:fontsize=${size}:fontcolor=white:x=${x}:y=${y}:shadowcolor=black@0.7:shadowx=2:shadowy=2${extra}`;
+  const vf = ['scale=720:1280:force_original_aspect_ratio=increase', 'crop=720:1280', 'fps=24', 'format=yuv420p', 'drawbox=x=0:y=ih-420:w=iw:h=420:color=black@0.45:t=fill', dt(t1, 36, 40, 70), dt(t2, 70, 40, 'h-330'), dt(t3, 22, 'w-tw-24', 'h-44')].join(',');
+  const a = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-stream_loop', '-1', '-i', src, '-t', '8', '-vf', vf, '-an', '-c:v', 'libx264', '-crf', '29', '-preset', 'veryfast', '-movflags', '+faststart', out], { encoding: 'utf8' });
+  if (a.status !== 0) throw new Error('ffmpeg ' + String(a.stderr).slice(0, 300));
+  return readFileSync(out);
+}
+
+const ids = Object.keys(SITES).filter(id => (!ONLY || id === ONLY) && EN[id]);
+const count = (id, cat) => index.filter(x => x.site === id && x.cat === cat).length;
+let made = 0, noPex = false;
+for (const id of ids) {
+  const site = SITES[id];
+  for (let n = 0; n < PER && !noPex; n++) {
+    const cats = Object.keys(site.cats).filter(c => (EN[id][c] || []).length).sort((a, b) => (count(id, a) - count(id, b)) || (Math.random() - 0.5));
+    let ok = false;
+    for (let pass = 0; pass < 2 && !ok && !noPex; pass++) {
+      for (const cat of cats.slice(0, 8)) {
+        if (ok || noPex) break;
+        for (const kw of EN[id][cat]) {
+          let q = kw;
+          if (pass === 1) { const w = keys(kw); if (w.length < 2) continue; q = w.slice(-2).join(' '); }
+          try {
+            let hits = [], portrait = true;
+            hits = (await searchPex(q, 'portrait')).filter(v => relevant(v, q) && fileOf(v, true)); await sleep(600);
+            if (!hits.length) { portrait = false; hits = (await searchPex(q, 'landscape')).filter(v => relevant(v, q) && fileOf(v, false)); await sleep(600); }
+            if (!hits.length) continue;
+            const hit = hits[Math.floor(Math.random() * Math.min(hits.length, 5))];
+            const dir = mkdtempSync(join(tmpdir(), 'sh-'));
+            try {
+              const vr = await fetch(fileOf(hit, portrait), { signal: AbortSignal.timeout(60000) });
+              if (!vr.ok) throw new Error('내려받기 ' + vr.status);
+              const src = join(dir, 'src.mp4'); writeFileSync(src, Buffer.from(await vr.arrayBuffer()));
+              const mp4 = compose(dir, src, site.name, `${cat} 인기템`);
+              if (mp4.length > 6e6) throw new Error('용량 큼 ' + mp4.length);
+              const sid = `${id}${Date.now().toString(36)}${hit.id}`;
+              const item = { id: sid, site: id, cat, q, src: 'pexelsv:' + hit.id, ts: Date.now(), bytes: mp4.length };
+              if (!DRY) { await kvPut(`shorts:vid:${sid}`, mp4); index.push(item); used.add(item.src); }
+              made++; ok = true;
+              console.log(DRY ? 'DRY' : '만듦', sid, cat, '|', q, '|', portrait ? '세로' : '가로', '|', Math.round(mp4.length / 1024) + 'KB');
+            } finally { rmSync(dir, { recursive: true, force: true }); }
+            break;
+          } catch (e) { console.log('실패', id, cat, q, e.message); if (/429/.test(e.message)) { noPex = true; break; } }
+        }
+      }
+    }
+    if (!ok) console.log('맞는 영상을 못 찾음', id);
+  }
+}
+// 사이트마다 KEEP 개를 넘으면 오래된 것부터 지운다
+if (!DRY) {
+  for (const id of Object.keys(SITES)) {
+    const mine = index.filter(x => x.site === id).sort((a, b) => a.ts - b.ts);
+    for (const old of mine.slice(0, Math.max(0, mine.length - KEEP))) { await kvDel(`shorts:vid:${old.id}`); index = index.filter(x => x.id !== old.id); console.log('지움', old.id); }
+  }
+  await kvPut('shorts:index', JSON.stringify(index));
+}
+console.log('완료 새로 만든 영상', made, '전체', index.length);

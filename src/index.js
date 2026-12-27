@@ -90,6 +90,7 @@ export default {
     const url = new URL(req.url);
     const sd = studioForHost(url.hostname); // 하위 주소의 제작 안내 페이지: 첫 화면과 로봇 파일만 열고 나머지는 대표 주소로 보낸다
     if (sd) {
+      if (url.pathname.startsWith('/shorts/')) { const lr = await liveRoute(url, env, req); if (lr) return secure(lr); }
       if (!['/', '/robots.txt', '/favicon.svg'].includes(url.pathname)) return secure(Response.redirect(sd.host + url.pathname + url.search, 301));
       const e = bind(env, sd);
       if (!e) return new Response('이 사이트의 저장소가 연결되지 않았습니다', { status: 503 });

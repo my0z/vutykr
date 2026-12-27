@@ -20,6 +20,19 @@ export async function liveRoute(url, env, req) {
     }
     return new Response(buf, { headers: head });
   }
+  const sm = url.pathname.match(/^\/shorts\/([A-Za-z0-9]+)\.mp4$/); // 숏폼 영상 (분야별 세로 영상)
+  if (sm) {
+    const buf = await kv.get(`shorts:vid:${sm[1]}`, 'arrayBuffer');
+    if (!buf) return new Response('없음', { status: 404 });
+    const head = { 'content-type': 'video/mp4', 'cache-control': 'public,max-age=86400,immutable', 'access-control-allow-origin': '*', 'accept-ranges': 'bytes' };
+    const rg = /^bytes=(\d*)-(\d*)$/.exec(req.headers.get('range') || '');
+    if (rg) {
+      const total = buf.byteLength, a = rg[1] === '' ? Math.max(0, total - Number(rg[2])) : Number(rg[1]), b = rg[1] === '' || rg[2] === '' ? total - 1 : Math.min(Number(rg[2]), total - 1);
+      if (a > b || a >= total) return new Response(null, { status: 416, headers: { 'content-range': `bytes */${total}` } });
+      return new Response(buf.slice(a, b + 1), { status: 206, headers: { ...head, 'content-range': `bytes ${a}-${b}/${total}`, 'content-length': String(b - a + 1) } });
+    }
+    return new Response(buf, { headers: head });
+  }
   if (url.pathname === '/api/live') {
     let idx = [];
     try { idx = JSON.parse((await kv.get('live:index')) || '[]'); } catch (e) {}

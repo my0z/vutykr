@@ -462,20 +462,22 @@ ${others.length ? `<section><h2>다른 글</h2><ul class="ip-tips">${others.map(
   return { title: `${post.title} | ${SITE.name}`, desc, canonical: abs(blogUrl(post.slug)), body, ld: [crumbs([['홈', '/'], ['블로그', '/blog'], [post.title, blogUrl(post.slug)]]), ld({ '@type': 'Article', headline: post.title, description: desc, inLanguage: 'ko-KR', datePublished: post.date, dateModified: post.date, image: img || undefined, author: { '@type': 'Organization', name: SITE.name }, publisher: { '@type': 'Organization', name: SITE.name }, mainEntityOfPage: abs(blogUrl(post.slug)) })] };
 }
 
-// 홈페이지와 영상 제작 안내 페이지 (하위 주소 · 쿠팡 인기 상품은 실시간 가격으로 이어진다)
-function buildStudio(list) {
+// 숏폼 영상 페이지 (하위 주소): 분야에 맞는 세로 영상과 그 분야 인기 상품의 실시간 가격을 함께 보여 준다
+function buildStudio(list, shorts) {
   const host = `${SITE.studio}.${new URL(SITE.host).hostname}`, self = `https://${host}/`;
-  const items = list.filter(p => p.image).slice(0, 8);
-  const others = Object.values(SITES).filter(x => x.id !== SITE.id && !x.draft && x.lang !== 'en').slice(0, 6);
-  const title = `홈페이지와 숏폼 영상 제작 | ${SITE.name} 스튜디오`;
-  const desc = `${SITE.name} 를 직접 운영하는 제작자가 홈페이지와 릴스 쇼츠 영상을 함께 만들어 드립니다.`;
-  const body = `<article class="ip gd ssr" data-studio="1"><section><h1>홈페이지와 숏폼 영상 제작</h1><p>${esc(desc)}</p><p><a href="${SITE.host}/">${esc(SITE.name)} 바로가기</a></p></section>
-<section><h2>제작 서비스</h2><ul class="ip-tips"><li><b>소개 홈페이지</b> 모바일에서 빠르게 열리고 검색에 잡히는 구조로 만듭니다.</li><li><b>릴스와 쇼츠 영상</b> 가게나 상품을 15초에서 30초 영상으로 만듭니다.</li><li><b>운영 대행</b> 글과 상품 정보를 주기적으로 올립니다.</li></ul></section>
-<section><h2>직접 운영하는 사이트</h2><ul class="ip-tips"><li><a href="${SITE.host}/">${esc(SITE.name)}</a> ${esc(SITE.tagline || '')}</li>${others.map(x => `<li><a href="${esc(x.host)}/">${esc(x.name)}</a> ${esc(x.tagline || '')}</li>`).join('')}</ul></section>
-${items.length ? `<section><h2>${esc(SITE.name)} 지금 인기 상품</h2><p>쿠팡 가격을 실시간으로 이어서 보여 드립니다.</p><ul class="ip-tips">${items.map(p => `<li><a href="${abs('/item/' + p.id)}">${esc(p.name)}</a> ${won(p.price)}</li>`).join('')}</ul><p><a href="${SITE.host}/">인기 랭킹 전체 보기</a></p></section>` : ''}
-<p class="ip-note">가격과 재고는 쿠팡에서 바뀔 수 있습니다. ${esc(SITE.name)} 사이트는 상품을 소개만 하는 사이트이며 판매 당사자가 아닙니다.</p></article>`;
-  const img = (items[0] || {}).image;
-  return { title, desc, canonical: self, body, ld: [ld({ '@type': 'ProfessionalService', name: `${SITE.name} 스튜디오`, url: self, description: desc, areaServed: 'KR', inLanguage: 'ko-KR' })] };
+  const vids = [...(shorts || [])].sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 14);
+  const title = `${SITE.name} 숏폼 | 지금 인기 있는 상품을 영상으로`;
+  const desc = `${SITE.name} 에서 인기 있는 상품을 짧은 세로 영상으로 보고 쿠팡 실시간 가격을 바로 확인하세요.`;
+  const card = v => {
+    const items = list.filter(p => p.category === v.cat && p.image).slice(0, 3);
+    return `<figure class="sh"><video src="/shorts/${esc(v.id)}.mp4" muted loop playsinline preload="metadata" aria-label="${esc(v.cat)} 인기템 영상"></video><figcaption><b>${esc(v.cat)} 인기템</b>${items.length ? `<ul>${items.map(p => `<li><a href="${abs('/item/' + p.id)}">${esc(p.name)}</a> <span>${won(p.price)}</span></li>`).join('')}</ul>` : ''}<a class="shb" href="${abs(catUrl(v.cat))}">${esc(v.cat)} 인기 랭킹 보기</a></figcaption></figure>`;
+  };
+  const css = '<style>.shg{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:14px 0}.sh{margin:0;border-radius:14px;overflow:hidden;background:#111;color:#fff}.sh video{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;background:#000}.sh figcaption{padding:10px 12px 14px;font-size:14px;line-height:1.5}.sh ul{list-style:none;margin:6px 0 8px;padding:0}.sh li{margin:3px 0}.sh a{color:#fff}.sh li span{opacity:.8}.sh .shb{display:inline-block;margin-top:4px;padding:6px 10px;border-radius:8px;background:rgba(255,255,255,.18);text-decoration:none}</style>';
+  const js = '<script>(function(){var v=[].slice.call(document.querySelectorAll(".sh video"));if(!("IntersectionObserver" in window)){return}var o=new IntersectionObserver(function(es){es.forEach(function(e){var x=e.target;if(e.isIntersecting){var p=x.play();if(p&&p.catch)p.catch(function(){})}else{x.pause()}})},{threshold:.6});v.forEach(function(x){o.observe(x)})})()</script>';
+  const body = `<article class="ip gd ssr" data-studio="1"><section><h1>${esc(SITE.name)} 숏폼</h1><p>${esc(desc)}</p><p><a href="${SITE.host}/">${esc(SITE.name)} 바로가기</a></p></section>
+${vids.length ? `<section>${css}<div class="shg">${vids.map(card).join('')}</div>${js}</section>` : `<section><p>숏폼 영상을 준비하고 있습니다. 먼저 인기 랭킹을 보세요.</p><ul class="ip-tips">${list.filter(p => p.image).slice(0, 8).map(p => `<li><a href="${abs('/item/' + p.id)}">${esc(p.name)}</a> ${won(p.price)}</li>`).join('')}</ul></section>`}
+<p class="ip-note">영상은 분위기를 보여 주는 참고용이며 실제 상품과 다를 수 있습니다. 가격과 재고는 쿠팡에서 바뀔 수 있습니다. ${esc(SITE.name)} 사이트는 상품을 소개만 하는 사이트이며 판매 당사자가 아닙니다.</p></article>`;
+  return { title, desc, canonical: self, body, ld: [] };
 }
 
 // 사이트마다 매일 올라오는 가격 소식 글 (KV 'logs' · 발행기가 쓴다). 허용한 태그만 남기고 나머지는 지운다
@@ -501,7 +503,7 @@ ${items.length ? `<section><h2>글에 나온 상품</h2><ul class="ip-tips">${it
 function build(r, list) {
   if (r.t === 'item') return buildItem(r.p, list, r.hist || []);
   if (r.t === 'guide') return buildGuide(r.c, list);
-  if (r.t === 'studio') return buildStudio(list);
+  if (r.t === 'studio') return buildStudio(list, r.shorts);
   if (r.t === 'blogs') return buildBlogs();
   if (r.t === 'blog') return buildBlog(r.post, list);
   if (r.t === 'logs') return buildLogs(r.logs || []);
@@ -527,7 +529,7 @@ function build(r, list) {
     { const t = topicList(list).filter(x => !/^p[0-3]$/.test(x.k)).slice(0, 24); if (t.length) body += `<h2>인기 추천 모음</h2><ul>${t.map(x => `<li><a href="${topicUrl(x.c, x.k)}">${esc(topicLabel(x.c, x.k))}</a></li>`).join('')}</ul>`; }
     { const o = Object.values(SITES).filter(x => x.id !== SITE.id && !x.draft && x.lang !== 'en'); if (o.length) body += `<h2>함께 보면 좋은 사이트</h2><ul>${o.map(x => `<li><a href="${esc(x.host)}/">${esc(x.name)}</a> ${esc(x.tagline || '')}</li>`).join('')}</ul>`; }
     if (SITE.types) body += `<h2>온수기 종류</h2><ul>${SITE.types.map(t => `<li><a href="${t.href}"><img src="${t.img}" alt="${esc(t.name)} 온수기 그림" width="160" height="110" loading="lazy"> ${esc(t.name)}</a> ${esc(t.text)}</li>`).join('')}</ul>`;
-    if (SITE.studio) body += `<h2>홈페이지와 영상 제작</h2><p><a href="https://${SITE.studio}.${new URL(SITE.host).hostname}/">직접 만든 사이트로 홈페이지와 숏폼 영상 제작 안내 보기</a></p>`;
+    if (SITE.studio) body += `<h2>인기템 숏폼 영상</h2><p><a href="https://${SITE.studio}.${new URL(SITE.host).hostname}/">분야별 인기 상품을 짧은 영상으로 보기</a></p>`;
     if (SITE.guides) body += `<h2>분야별 구매 가이드</h2><ul>${Object.keys(SITE.guides).map(c => `<li><a href="${guideUrl(c)}">${esc(c)} 구매 가이드</a></li>`).join('')}</ul>`;
     body += `</section>${faqHtml()}`;
     return {
@@ -696,7 +698,7 @@ async function seo(req, env, url, ctx, h = {}) {
     const r = isStudio ? (p === '/' ? { t: 'studio' } : null) : route(p);
     if (!r) return null;
     const cache = caches.default;
-    const key = new Request(url.origin + url.pathname + '?v=178&s=' + SITE.id);
+    const key = new Request(url.origin + url.pathname + '?v=179&s=' + SITE.id);
     let miss = false; // 상품 목록은 읽었는데 이 상품만 없을 때
     const gone = () => new Response('<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>상품이 목록에서 빠졌어요</title><body style="font-family:sans-serif;padding:40px;line-height:1.7"><h1>이 상품은 더 이상 목록에 없어요</h1><p>판매가 끝났거나 인기 목록에서 빠진 상품입니다.</p><p><a href="/all">전체 상품 보기</a></p>', { status: 410, headers: { 'content-type': 'text/html;charset=utf-8', 'cache-control': 'public,max-age=3600', 'x-robots-tag': 'noindex' } });
     const gen = async () => {
@@ -712,6 +714,7 @@ async function seo(req, env, url, ctx, h = {}) {
       const list = rfirst((d && d.products) || []);
       const rr = { ...r };
       if (r.t === 'deals' || r.t === 'home') rr.drops = await getDrops(env, list);
+      if (r.t === 'studio') { try { rr.shorts = JSON.parse((await env.G.get('shorts:index')) || '[]').filter(x => x.site === SITE.id); } catch (e) { rr.shorts = []; } }
       if (r.t === 'logs' || r.t === 'log') {
         let all = []; try { all = JSON.parse((await env.DATA.get('logs', { cacheTtl: 60 })) || '[]'); } catch (e) {}
         if (r.t === 'logs') rr.logs = all.slice(0, 60); else { rr.l = all.find(x => x.slug === r.slug); if (!rr.l) return null; }
