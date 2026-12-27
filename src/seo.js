@@ -59,7 +59,7 @@ const catFaq = c => {
     { q: `${c} 상품은 어디서 구매하나요`, a: `상품을 누르면 안내 페이지를 거쳐 쿠팡으로 이동하며 구매와 배송과 교환과 환불은 쿠팡에서 직접 처리합니다. ${SITE.name} 사이트는 상품을 소개만 하는 사이트입니다.` }
   ];
 };
-const nav = () => `<nav><a href="/">홈</a> <a href="/all">전체 상품</a> <a href="/log">가격 소식</a> <a href="/premium">고가 비교</a> ${Object.keys(SITE.cats).map(c => `<a href="${catUrl(c)}">${esc(c)}</a>`).join(' ')}</nav>`;
+const nav = () => `<nav><a href="/">홈</a> <a href="/all">전체 상품</a> <a href="/blog">블로그</a> <a href="/log">가격 소식</a> <a href="/premium">고가 비교</a> ${Object.keys(SITE.cats).map(c => `<a href="${catUrl(c)}">${esc(c)}</a>`).join(' ')}</nav>`;
 
 const guideUrl = c => '/guide/' + encodeURIComponent(c);
 const hasGuide = c => !!(SITE.guides && SITE.guides[c]);
@@ -284,6 +284,8 @@ function route(p) {
   if (p === '/premium') return { t: 'premium' };
   if (p === '/gadgets') return { t: 'gadgets' };
   { const um = p.match(/^\/under\/(\d+)$/); if (um && UNDER.includes(Number(um[1]))) return { t: 'under', max: Number(um[1]) }; }
+  if (p === '/blog') return (SITE.blog || []).length ? { t: 'blogs' } : null;
+  { const bm = p.match(/^\/blog\/([a-z0-9-]{1,80})$/); if (bm) { const post = (SITE.blog || []).find(x => x.slug === bm[1]); return post ? { t: 'blog', post } : null; } }
   if (p === '/log') return { t: 'logs' };
   { const lm = p.match(/^\/log\/([a-z0-9-]{1,80})$/); if (lm) return { t: 'log', slug: lm[1] }; }
   const im = p.match(/^\/item\/(\d{1,20})$/);
@@ -436,6 +438,30 @@ ${others.length ? `<section><h2>다른 분야 구매 가이드</h2><ul class="ip
   };
 }
 
+// 사이트별 블로그 (sites/blog/<사이트>.js · 직접 쓴 정보 글 · 글마다 분야와 이어진 상품을 아래에 붙인다)
+const blogUrl = slug => '/blog/' + slug;
+function buildBlogs() {
+  const posts = [...(SITE.blog || [])].sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  const title = `블로그 | ${SITE.name}`, desc = `${SITE.name} 블로그에서 고르는 방법과 쓰는 방법과 알아둘 점을 정리합니다.`;
+  const body = `<article class="ip gd ssr"><nav class="crumb"><a href="/">홈</a> › <span>블로그</span></nav><section><h1>${esc(SITE.name)} 블로그</h1><p>${esc(desc)}</p></section>
+<section><ul class="ip-tips">${posts.map(x => `<li><a href="${blogUrl(x.slug)}">${esc(x.title)}</a> <small>${esc(x.date)}</small><br>${esc(x.lead)}</li>`).join('')}</ul></section></article>`;
+  return { title, desc, canonical: abs('/blog'), body, ld: [crumbs([['홈', '/'], ['블로그', '/blog']])] };
+}
+function buildBlog(post, list) {
+  const items = list.filter(p => p.category === post.cat).slice(0, 6);
+  const others = (SITE.blog || []).filter(x => x.slug !== post.slug).slice(0, 6);
+  const desc = post.lead.slice(0, 150);
+  const body = `<article class="ip gd ssr" data-cat="${esc(post.cat)}"><nav class="crumb"><a href="/">홈</a> › <a href="/blog">블로그</a> › <span>${esc(post.title)}</span></nav>
+<section><h1>${esc(post.title)}</h1><p><small>${esc(post.date)}</small></p><p>${esc(post.lead)}</p></section>
+${post.sections.map(([h, t]) => `<section><h2>${esc(h)}</h2><p>${esc(t)}</p></section>`).join('')}
+${post.check && post.check.length ? `<section><h2>정리하면</h2><ul class="ip-tips">${post.check.map(x => `<li>${esc(x)}</li>`).join('')}</ul></section>` : ''}
+${items.length ? `<section><h2>${esc(post.cat)} 인기 상품</h2><ul class="ip-tips">${items.map(p => `<li><a href="${esc(p.url)}" target="_blank" rel="sponsored nofollow noopener">${esc(p.name)}</a> ${won(p.price)}</li>`).join('')}</ul><p><a href="${catUrl(post.cat)}">${esc(post.cat)} 인기 랭킹 전체 보기</a>${hasGuide(post.cat) ? ` · <a href="${guideUrl(post.cat)}">${esc(post.cat)} 구매 가이드</a>` : ''}</p></section>` : ''}
+${others.length ? `<section><h2>다른 글</h2><ul class="ip-tips">${others.map(x => `<li><a href="${blogUrl(x.slug)}">${esc(x.title)}</a></li>`).join('')}</ul></section>` : ''}
+<p class="ip-note"><a href="/blog">블로그 전체 보기</a> 가격과 재고는 쿠팡에서 바뀔 수 있습니다. ${esc(SITE.name)} 사이트는 상품을 소개만 하는 사이트이며 판매 당사자가 아닙니다.</p></article>`;
+  const img = (items.find(p => p.image) || {}).image;
+  return { title: `${post.title} | ${SITE.name}`, desc, canonical: abs(blogUrl(post.slug)), body, ld: [crumbs([['홈', '/'], ['블로그', '/blog'], [post.title, blogUrl(post.slug)]]), ld({ '@type': 'Article', headline: post.title, description: desc, inLanguage: 'ko-KR', datePublished: post.date, dateModified: post.date, image: img || undefined, author: { '@type': 'Organization', name: SITE.name }, publisher: { '@type': 'Organization', name: SITE.name }, mainEntityOfPage: abs(blogUrl(post.slug)) })] };
+}
+
 // 사이트마다 매일 올라오는 가격 소식 글 (KV 'logs' · 발행기가 쓴다). 허용한 태그만 남기고 나머지는 지운다
 const cleanHtml = h => String(h || '').replace(/<(\/?)([a-z0-9]+)[^>]*>/gi, (m, c, t) => /^(p|strong|ul|li|h2|h3|br)$/i.test(t) ? `<${c}${t.toLowerCase()}>` : '');
 const logUrl = slug => '/log/' + slug;
@@ -459,6 +485,8 @@ ${items.length ? `<section><h2>글에 나온 상품</h2><ul class="ip-tips">${it
 function build(r, list) {
   if (r.t === 'item') return buildItem(r.p, list, r.hist || []);
   if (r.t === 'guide') return buildGuide(r.c, list);
+  if (r.t === 'blogs') return buildBlogs();
+  if (r.t === 'blog') return buildBlog(r.post, list);
   if (r.t === 'logs') return buildLogs(r.logs || []);
   if (r.t === 'log') return r.l ? buildLog(r.l, list) : null;
   if (r.t === 'topic') return buildTopic(r.c, r.k, list);
@@ -573,7 +601,7 @@ async function logsOf(env) { try { return JSON.parse((await env.DATA.get('logs',
 async function sitemap(env) {
   const d = await load(env);
   const last = d && d.updatedAt ? String(d.updatedAt).slice(0, 10) : new Date().toISOString().slice(0, 10);
-  const urls = [['/', 1.0], ['/all', 0.8], ['/premium', 0.8], ...UNDER.filter(m => d && d.products && underItems(d.products, m).length >= TMIN).map(m => ['/under/' + m, 0.7]), ...(d && d.products && gadgetItems(d.products).length >= TMIN ? [['/gadgets', 0.7]] : []), ['/log', 0.6], ...(await logsOf(env)).slice(0, 60).map(l => [logUrl(l.slug), 0.6]), ...Object.keys(SITE.cats).map(c => [catUrl(c), 0.7]), ...Object.keys(SITE.guides || {}).map(c => [guideUrl(c), 0.8]), ...(d && d.products ? topicList(d.products).slice(0, 260).map(t => [topicUrl(t.c, t.k), t.c === '시즌' ? 0.8 : 0.6]) : []), ...((await getDrops(env, (d && d.products) || [])).length >= TMIN ? [['/deals', 0.8]] : []), ['/about', 0.3], ['/privacy', 0.2], ['/terms', 0.2], ...[...new Set(rfirst((d && d.products) || []).map(x => x.id))].slice(0, 150).map(id => ['/item/' + id, 0.5])];
+  const urls = [['/', 1.0], ['/all', 0.8], ['/premium', 0.8], ...UNDER.filter(m => d && d.products && underItems(d.products, m).length >= TMIN).map(m => ['/under/' + m, 0.7]), ...(d && d.products && gadgetItems(d.products).length >= TMIN ? [['/gadgets', 0.7]] : []), ...((SITE.blog || []).length ? [['/blog', 0.8], ...SITE.blog.map(x => [blogUrl(x.slug), 0.8])] : []), ['/log', 0.6], ...(await logsOf(env)).slice(0, 60).map(l => [logUrl(l.slug), 0.6]), ...Object.keys(SITE.cats).map(c => [catUrl(c), 0.7]), ...Object.keys(SITE.guides || {}).map(c => [guideUrl(c), 0.8]), ...(d && d.products ? topicList(d.products).slice(0, 260).map(t => [topicUrl(t.c, t.k), t.c === '시즌' ? 0.8 : 0.6]) : []), ...((await getDrops(env, (d && d.products) || [])).length >= TMIN ? [['/deals', 0.8]] : []), ['/about', 0.3], ['/privacy', 0.2], ['/terms', 0.2], ...[...new Set(rfirst((d && d.products) || []).map(x => x.id))].slice(0, 150).map(id => ['/item/' + id, 0.5])];
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([u, p]) => `<url><loc>${esc(abs(u))}</loc>${/^\/(about|privacy|terms)/.test(u) ? '' : `<lastmod>${last}</lastmod>`}<priority>${p}</priority></url>`).join('\n')}\n</urlset>\n`;
   return new Response(xml, { headers: headers('application/xml;charset=utf-8') });
 }
@@ -593,6 +621,7 @@ async function llms(env) {
   let t = `# ${SITE.name}\n\n> ${SITE.desc}\n\n${SITE.intro}\n\n## 주요 페이지\n\n- [홈](${abs('/')}): ${SITE.tagline} 실시간 BEST 랭킹\n- [전체 상품](${abs('/all')}): 전체 랭킹\n`;
   for (const [c, cfg] of Object.entries(SITE.cats)) t += `- [${c}](${abs(catUrl(c))}): ${cfg.intro}\n`;
   if (SITE.guides) t += `\n## 구매 가이드\n\n${Object.keys(SITE.guides).map(c => `- [${c} 구매 가이드](${abs(guideUrl(c))}): ${SITE.guides[c].lead}`).join('\n')}\n`;
+  if ((SITE.blog || []).length) t += `\n## 블로그\n\n${SITE.blog.map(x => `- [${x.title}](${abs(blogUrl(x.slug))}): ${x.lead}`).join('\n')}\n`;
   t += `\n## 자주 묻는 질문\n\n${SITE.faq.map(f => `### ${f.q}\n${f.a}\n`).join('\n')}`;
   if (list.length) t += `\n## 현재 인기 상품\n\n${list.slice(0, 10).map((p, i) => `${i + 1}. ${p.name} (${won(p.price)})`).join('\n')}\n`;
   t += `\n## 안내\n\n- ${DISC}\n- 상품 판매와 배송은 쿠팡에서 직접 처리하며 가격과 재고는 수시로 바뀝니다\n- 사이트맵: ${abs('/sitemap.xml')}\n`;
@@ -648,7 +677,7 @@ async function seo(req, env, url, ctx, h = {}) {
     const r = route(p);
     if (!r) return null;
     const cache = caches.default;
-    const key = new Request(url.origin + url.pathname + '?v=176&s=' + SITE.id);
+    const key = new Request(url.origin + url.pathname + '?v=177&s=' + SITE.id);
     let miss = false; // 상품 목록은 읽었는데 이 상품만 없을 때
     const gone = () => new Response('<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>상품이 목록에서 빠졌어요</title><body style="font-family:sans-serif;padding:40px;line-height:1.7"><h1>이 상품은 더 이상 목록에 없어요</h1><p>판매가 끝났거나 인기 목록에서 빠진 상품입니다.</p><p><a href="/all">전체 상품 보기</a></p>', { status: 410, headers: { 'content-type': 'text/html;charset=utf-8', 'cache-control': 'public,max-age=3600', 'x-robots-tag': 'noindex' } });
     const gen = async () => {

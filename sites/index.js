@@ -36,10 +36,25 @@ import moreMogun from './guides/mogun-more.js';
 import moreMohyo from './guides/mohyo-more.js';
 import zakgong from './zakgong.js';
 
+import blogVuty from './blog/vuty.js';
+import blogBodcar from './blog/bodcar.js';
+import blogSeareal from './blog/seareal.js';
+import blogZakgong from './blog/zakgong.js';
+import blogPemily from './blog/pemily.js';
+import blogBebepong from './blog/bebepong.js';
+import blogNoridong from './blog/noridong.js';
+import blogMoban from './blog/moban.js';
+import blogMogun from './blog/mogun.js';
+import blogMohyo from './blog/mohyo.js';
+import blogMohon from './blog/mohon.js';
+import blogHonsu from './blog/honsu.js';
+
 // 분야별 구매 가이드 글을 각 사이트 설정에 붙인다 (새 사이트는 sites/guides/<이름>.js 를 만들고 여기에 한 줄을 더한다)
 const withMore = (g, more) => { for (const [c, v] of Object.entries(g)) v.sections = [...v.sections, ...(more[c] || [])]; return g; };
 vuty.guides = withMore(guideVuty, moreVuty); bodcar.guides = withMore(guideBodcar, moreBodcar); seareal.guides = withMore(guideSeareal, moreSeareal); zakgong.guides = withMore(guideZakgong, moreZakgong); pemily.guides = guidePemily; bebepong.guides = guideBebepong; noridong.guides = withMore(guideNoridong, moreNoridong);
 moban.guides = withMore(guideMoban, moreMoban); mogun.guides = withMore(guideMogun, moreMogun); mohyo.guides = withMore(guideMohyo, moreMohyo); mohon.guides = guideMohon; honsu.guides = guideHonsu;
+
+vuty.blog = blogVuty; bodcar.blog = blogBodcar; seareal.blog = blogSeareal; zakgong.blog = blogZakgong; pemily.blog = blogPemily; bebepong.blog = blogBebepong; noridong.blog = blogNoridong; moban.blog = blogMoban; mogun.blog = blogMogun; mohyo.blog = blogMohyo; mohon.blog = blogMohon; honsu.blog = blogHonsu; // 사이트별 블로그 글 (sites/blog/<이름>.js)
 
 // 사이트마다 화사한 꾸밈 (쁘띠.끄는 자기 설정 파일에 있다)
 bodcar.theme.extra = bright({ a: '#cfe3ff', b: '#d0f1ff', c: '#e1dcff', base: '#f3f8ff', line: '#d3e3ff', soft: '#e8f1ff', g1: '#0b5fff', g2: '#2f9bff', g3: '#7c5cff', glow: '11,95,255' });

@@ -173,3 +173,4 @@
 - 2026-12-17 가격대별 인기 상품 페이지: `/under/30000` `/under/50000` `/under/100000` (src/seo.js buildUnder · UNDER 배열). 상품 6개 이상일 때만 생성 · 홈 SSR 본문과 사이트맵에 링크 · app.js SSR 전용 경로에 추가(app.js?v=52) · 캐시 키 v=175. 12개 사이트 모두 200 확인. 주문이 3~15만원대 가전에서 나와서 선물 검색 의도에 맞춘 롱테일 페이지.
 
 - 2026-12-17 `/gadgets` 가전 디지털 인기 상품 페이지 추가(seo.js buildGroup 으로 /under 와 공통화 · GADGET 정규식 · 해당 상품 6개 이상인 사이트만 생성 · 홈 링크와 사이트맵 포함 · app.js?v=53 · 캐시 키 v=176). 생성: bodcar zakgong pemily bbping mohh zonsal vutyhon. 404(상품 부족): vuty seareal noridong moban mogun.
+- 2026-12-27 사이트별 블로그(`/blog` `/blog/<slug>`): 직접 쓴 정보 글을 `sites/blog/<사이트>.js` 에 두고 `sites/index.js` 가 `SITE.blog` 로 붙인다. 글 형식 `{slug date cat title lead sections check}` (`cat` 은 그 사이트의 분야 이름 · 글 아래에 그 분야 인기 상품이 붙는다). 사이트맵과 llms.txt 와 SSR 내비와 푸터에 연결 · 캐시 키 v=177 · app.js v=54 (SSR 전용 경로 정규식에 blog 추가). 현재 12개 사이트 각 3편 총 36편 (글에는 쉼표와 효능 표현을 쓰지 않는다). 새 글은 파일에 객체만 더하면 된다.
