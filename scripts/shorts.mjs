@@ -21,13 +21,20 @@ if (!FONT) { console.log('한글 글꼴 없음'); process.exit(1); }
 
 const BAD = /\b(pill|pills|tablet|tablets|medicine|medication|drug|drugs|capsule|capsules|syringe|injection|whey|protein|bodybuilding|gym|workout|muscle|steroid)\b/i;
 const PEOPLE = /\b(girl|boy|woman|women|man|men|child|children|kid|kids|people|person|portrait|face|model|couple|family|mother|father|toddler|newborn)\b/i;
-const ART = /\b(art|artwork|painting|drawing|illustration|3d|render|cartoon|anime|green screen|greenscreen|candle|birthday|party|halloween|christmas)\b/i;
+const ART = /\b(stain|stains|stained|blood|bloody|dirty|dirt|mud|menstrual|period|spill|spilled|paint|painting|messy|trash|garbage|rotten|mold|moldy|art|artwork|painting|drawing|illustration|3d|render|cartoon|anime|green screen|greenscreen|candle|birthday|party|halloween|christmas)\b/i;
 const words = q => String(q).toLowerCase().replace(/'s\b/g, 's').replace(/[^a-z ]/g, ' ').split(/\s+/).filter(Boolean);
 const STOP = new Set(['a', 'an', 'the', 'pair', 'pack', 'set', 'of', 'in', 'on', 'with', 'and', 'for', 'folded', 'hanger', 'white', 'black', 'beige', 'small', 'compact', 'mini', 'womens', 'women', 'mens', 'men', 'leather', 'wooden', 'gold', 'pearl', 'baby', 'box', 'bag', 'bottle', 'jar', 'tube']);
 const keys = q => words(q).filter(w => w.length >= 3 && !STOP.has(w));
 
 let index = []; try { index = JSON.parse((await kvGet('shorts:index')) || '[]'); } catch (e) {}
 const used = new Set(index.map(x => x.src));
+for (const rid of (process.env.REMOVE || '').split(/[\s,]+/).filter(Boolean)) { // 어울리지 않는 영상을 지운다 (원본은 다시 쓰지 않게 차단 목록에 둔다)
+  const hit = index.find(x => x.id === rid); if (!hit) continue;
+  await kvDel(`shorts:vid:${rid}`); index = index.filter(x => x.id !== rid);
+  let blk = []; try { blk = JSON.parse((await kvGet('shorts:block')) || '[]'); } catch (e) {} blk.push(hit.src); await kvPut('shorts:block', JSON.stringify(blk.slice(-3000)));
+  console.log('지운 영상', rid);
+}
+try { for (const b of JSON.parse((await kvGet('shorts:block')) || '[]')) used.add(b); } catch (e) {}
 
 async function searchPex(q, orientation) {
   const r = await fetch(`https://api.pexels.com/videos/search?query=${encodeURIComponent(words(q).filter(w => !['a', 'an', 'the'].includes(w)).join(' '))}&per_page=40&orientation=${orientation}`, { headers: { authorization: PEXELS, 'user-agent': 'shorts-bot/1.0' } });

@@ -11,6 +11,9 @@ on:
       only:
         description: '이 사이트만 (예 vuty)'
         default: ''
+      remove:
+        description: '지울 영상 번호 (공백으로 구분)'
+        default: ''
       dry:
         description: '1 이면 올리지 않고 시험만'
         default: ''
@@ -38,4 +41,5 @@ jobs:
           PER_SITE: ${{ inputs.per_site || '1' }}
           ONLY: ${{ inputs.only }}
           DRY: ${{ inputs.dry }}
+          REMOVE: ${{ inputs.remove }}
         run: node scripts/shorts.mjs
