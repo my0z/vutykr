@@ -33,6 +33,11 @@ export async function liveRoute(url, env, req) {
     }
     return new Response(buf, { headers: head });
   }
+  if (url.pathname === '/api/shorts') { // 숏폼 영상 목록 (사이트와 분야와 번호)
+    let idx = [];
+    try { idx = JSON.parse((await kv.get('shorts:index')) || '[]'); } catch (e) {}
+    return json(idx.filter(b => SITES[b.site]).map(b => ({ id: b.id, site: b.site, cat: b.cat, ts: b.ts || 0 })), { 'cache-control': 'public,max-age=60' });
+  }
   if (url.pathname === '/api/live') {
     let idx = [];
     try { idx = JSON.parse((await kv.get('live:index')) || '[]'); } catch (e) {}
