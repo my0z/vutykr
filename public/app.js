@@ -141,7 +141,7 @@
     const slides = top3.map((p, i) => `<a class="slide s${i % 4}" ${ilink(p)}><div class="bg">${img(p, i === 0, 'main', i > 0)}</div><div class="tx"><small>${SITE.empty} 오늘의 추천</small><h2>${esc(p.name)}</h2><div class="pr">${won(p.price)}</div></div></a>`).join('');
     const cats = CATS.map(c => ({ c, l: take(r.filter(p => p.category === c), 5) })).filter(x => x.l.length);
     view.innerHTML = `
-      <section class="hero"><div class="car" id="car">${slides || `<div class="slide s0 on"><div class="tx"><small>${esc(SITE.heroEmpty.small)}</small><h2>${esc(SITE.heroEmpty.text)}</h2></div></div>`}<button class="cb l" aria-label="이전">‹</button><button class="cb r" aria-label="다음">›</button><div class="dots" id="dots"></div></div><div class="tiles">${SITE.tiles.map(t => `<a class="tile ${t.cls}" href="${esc(encodeURI(t.href))}"><b>${esc(t.title)}</b><span>${esc(t.sub)}</span></a>`).join('')}</div></section>`;
+      <section class="hero"><div class="car" id="car">${slides || `<div class="slide s0 on"><div class="tx"><small>${esc(SITE.heroEmpty.small)}</small><h2>${esc(SITE.heroEmpty.text)}</h2></div></div>`}<button class="cb l" aria-label="이전">‹</button><button class="cb r" aria-label="다음">›</button><div class="dots" id="dots"></div></div><div class="tiles">${SITE.tiles.map(t => `<a class="tile ${t.cls}" href="${esc(encodeURI(t.href))}"><b>${esc(t.title)}</b><span>${esc(t.sub)}</span></a>`).join('')}</div></section><section class="sec vsh" id="vsh" hidden></section>`;
     const restHtml = `
       <section class="sec"><div class="sh"><h2>🔥 실시간 <em>BEST 랭킹</em></h2><a href="/all">전체보기 ›</a></div><div class="railw"><button class="rb l" aria-label="이전">‹</button><div class="rail" id="rail">${railP.map((p, i) => card(p, i, { rank: 1 })).join('') || '<p class="empty">상품을 준비 중이에요</p>'}</div><button class="rb r" aria-label="다음">›</button></div></section>
       ${(() => { const h = r.filter(p => p.price >= 100000).slice(0, 8); return h.length >= 4 ? `<section class="sec"><div class="sh"><h2>💎 10만원 이상 <em>프리미엄 인기템</em></h2><a href="/premium">고가 비교 ›</a></div><div class="pg">${h.map((p, i) => card(p, i)).join('')}</div></section>` : ''; })()}
@@ -159,6 +159,18 @@
     const go = i => { cur = (i + sl.length) % sl.length; warm(cur); warm(cur + 1); sl.forEach((s, k) => s.classList.toggle('on', k === cur)); $('dots').querySelectorAll('i').forEach((d, k) => d.classList.toggle('on', k === cur)); };
     go(0);
     setTimeout(() => warm(1), 2500);
+    // 숏폼 영상: 이 사이트의 최신 영상을 히어로 바로 아래에 가로로 보여 준다
+    fetch('/api/shorts').then(x => x.json()).then(all => {
+      const box = $('vsh'); if (!box) return;
+      const v = all.filter(b => b.site === SITE.id).sort((a, b) => b.ts - a.ts).slice(0, 14); if (v.length < 3) return;
+      const more = SITE.studio ? `<a href="https://${SITE.studio}.${location.hostname.replace(/^www\./, '')}/">전체 영상 ›</a>` : '';
+      box.innerHTML = `<div class="sh"><h2>🎬 지금 인기템 <em>숏폼</em></h2>${more}</div><div class="vrail">${v.map(b => `<a class="vcard" href="/c/${encodeURIComponent(b.cat)}"><video src="/shorts/${b.id}.mp4" muted loop playsinline preload="none" aria-label="${esc(b.cat)} 인기템 영상"></video><span>${esc(b.cat)}</span></a>`).join('')}</div>`;
+      box.hidden = false;
+      const vs = [...box.querySelectorAll('video')];
+      if (!('IntersectionObserver' in window)) return;
+      const io = new IntersectionObserver(es => es.forEach(e => { const m = e.target; if (e.isIntersecting) { m.preload = 'auto'; const pr = m.play(); if (pr && pr.catch) pr.catch(() => {}); } else m.pause(); }), { threshold: 0.6 });
+      vs.forEach(m => io.observe(m));
+    }).catch(() => {});
     car.querySelector('.cb.l').onclick = () => go(cur - 1);
     car.querySelector('.cb.r').onclick = () => go(cur + 1);
     $('dots').onclick = e => { if (e.target.dataset.i) go(Number(e.target.dataset.i)); };

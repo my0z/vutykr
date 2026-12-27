@@ -27,7 +27,7 @@ const MOTION = `@media(prefers-reduced-motion:no-preference){.pi::after{content:
 // 브라우저 쪽 코드(app.js)가 쓰는 사이트 정보
 export function clientSite(site) {
   return {
-    id: site.id, name: site.name, empty: site.emptyIcon, heroEmpty: site.heroEmpty, tiles: site.tiles,
+    id: site.id, studio: site.studio || '', name: site.name, empty: site.emptyIcon, heroEmpty: site.heroEmpty, tiles: site.tiles,
     types: site.types || [], noBanner: !!site.noBanner, plain: !!site.plain, cats: Object.keys(site.cats), guides: Object.keys(site.guides || {}), icons: Object.fromEntries(Object.entries(site.cats).map(([c, v]) => [c, v.icon]))
   };
 }

@@ -202,3 +202,9 @@ footer .disc{color:var(--ink);max-width:720px;margin:12px auto}
 .poll .pb:hover{border-color:var(--p1);transform:translateY(-1px)}
 .poll .pr{position:relative;overflow:hidden;display:flex;justify-content:space-between;gap:10px;padding:13px 16px;border:1.5px solid var(--line);border-radius:14px;font-weight:700}
 .poll .pr i{position:absolute;inset:0 auto 0 0;background:var(--soft,#f3f3f8);z-index:0}.poll .pr span,.poll .pr b{position:relative;z-index:1}.poll .pr.me{border-color:var(--p1)}.poll .pr.me i{background:color-mix(in srgb,var(--p1) 22%,transparent)}
+.vsh[hidden]{display:none}
+.vrail{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:6px;-webkit-overflow-scrolling:touch}
+.vcard{position:relative;flex:0 0 132px;aspect-ratio:9/16;border-radius:12px;overflow:hidden;background:#111;scroll-snap-align:start;display:block}
+.vcard video{width:100%;height:100%;object-fit:cover;display:block}
+.vcard span{position:absolute;left:0;right:0;bottom:0;padding:18px 8px 7px;background:linear-gradient(transparent,rgba(0,0,0,.7));color:#fff;font-size:12px;font-weight:700}
+@media(min-width:700px){.vcard{flex-basis:150px}}
