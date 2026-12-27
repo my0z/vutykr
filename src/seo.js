@@ -465,7 +465,7 @@ ${others.length ? `<section><h2>다른 글</h2><ul class="ip-tips">${others.map(
 // 숏폼 영상 페이지 (하위 주소): 분야에 맞는 세로 영상과 그 분야 인기 상품의 실시간 가격을 함께 보여 준다
 function buildStudio(list, shorts) {
   const host = `${SITE.studio}.${new URL(SITE.host).hostname}`, self = `https://${host}/`;
-  const vids = [...(shorts || [])].sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 14);
+  const vids = [...(shorts || [])].sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 30);
   const title = `${SITE.name} 숏폼 | 지금 인기 있는 상품을 영상으로`;
   const desc = `${SITE.name} 에서 인기 있는 상품을 짧은 세로 영상으로 보고 쿠팡 실시간 가격을 바로 확인하세요.`;
   const card = v => {
@@ -698,7 +698,7 @@ async function seo(req, env, url, ctx, h = {}) {
     const r = isStudio ? (p === '/' ? { t: 'studio' } : null) : route(p);
     if (!r) return null;
     const cache = caches.default;
-    const key = new Request(url.origin + url.pathname + '?v=179&s=' + SITE.id);
+    const key = new Request(url.origin + url.pathname + '?v=180&s=' + SITE.id);
     let miss = false; // 상품 목록은 읽었는데 이 상품만 없을 때
     const gone = () => new Response('<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>상품이 목록에서 빠졌어요</title><body style="font-family:sans-serif;padding:40px;line-height:1.7"><h1>이 상품은 더 이상 목록에 없어요</h1><p>판매가 끝났거나 인기 목록에서 빠진 상품입니다.</p><p><a href="/all">전체 상품 보기</a></p>', { status: 410, headers: { 'content-type': 'text/html;charset=utf-8', 'cache-control': 'public,max-age=3600', 'x-robots-tag': 'noindex' } });
     const gen = async () => {

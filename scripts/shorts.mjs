@@ -10,7 +10,7 @@ import { EN } from './product-en.mjs';
 const PIXABAY = process.env.PIXABAY_API_KEY || '', PEXELS = process.env.PEXELS_API_KEY, TOKEN = process.env.CLOUDFLARE_API_TOKEN;
 const ACCT = process.env.CLOUDFLARE_ACCOUNT_ID || '709dcc6af36c8ee7b6d3d99e7a9fe422', NS = process.env.KV_NAMESPACE_ID || '8bdd6ff58a6248e0b310bf0d2e5235c6';
 if (!PEXELS || !TOKEN) { console.log('PEXELS_API_KEY 또는 CLOUDFLARE_API_TOKEN 없음'); process.exit(1); }
-const PER = Number(process.env.PER_SITE || 1), KEEP = Number(process.env.KEEP || 14), ONLY = process.env.ONLY || '', DRY = !!process.env.DRY;
+const PER = Number(process.env.PER_SITE || 1), KEEP = Number(process.env.KEEP || 30), ONLY = process.env.ONLY || '', DRY = !!process.env.DRY;
 const kvUrl = k => `https://api.cloudflare.com/client/v4/accounts/${ACCT}/storage/kv/namespaces/${NS}/values/${encodeURIComponent(k)}`;
 const kvGet = async k => { const r = await fetch(kvUrl(k), { headers: { authorization: `Bearer ${TOKEN}` } }); return r.ok ? r.text() : null; };
 const kvPut = async (k, body) => { const r = await fetch(kvUrl(k), { method: 'PUT', headers: { authorization: `Bearer ${TOKEN}` }, body }); if (!r.ok) throw new Error('KV 쓰기 ' + r.status); };

@@ -1,13 +1,13 @@
 name: shorts
-# 사이트마다 분야에 맞는 세로 숏폼 영상을 만들어 KV 에 올린다 (3시간마다 사이트당 1개 · 비용 0 · 커밋과 배포 없음)
+# 사이트마다 분야에 맞는 세로 숏폼 영상을 만들어 KV 에 올린다 (매시간 사이트당 2개 · 비용 0 · 커밋과 배포 없음)
 on:
   schedule:
-    - cron: '17 */3 * * *'
+    - cron: '17 * * * *'
   workflow_dispatch:
     inputs:
       per_site:
         description: '사이트마다 만들 개수'
-        default: '1'
+        default: '2'
       only:
         description: '이 사이트만 (예 vuty)'
         default: ''
@@ -39,7 +39,7 @@ jobs:
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          PER_SITE: ${{ inputs.per_site || '1' }}
+          PER_SITE: ${{ inputs.per_site || '2' }}
           ONLY: ${{ inputs.only }}
           DRY: ${{ inputs.dry }}
           REMOVE: ${{ inputs.remove }}
