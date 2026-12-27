@@ -1,5 +1,5 @@
 // 진입점: 방문한 주소로 어느 사이트인지 찾아 그 사이트의 설정과 저장소로 요청을 처리한다
-import { SITES, DEFAULT_SITE, siteForHost, redirectForHost, AUTO_PROMOS } from '../sites/index.js';
+import { SITES, DEFAULT_SITE, siteForHost, redirectForHost, studioForHost, AUTO_PROMOS } from '../sites/index.js';
 import { createCommunity } from './community.js';
 import { createAnalytics } from './analytics.js';
 import { createSeo } from './seo.js';
@@ -88,6 +88,13 @@ export default {
   },
   async handle(req, env, ctx) {
     const url = new URL(req.url);
+    const sd = studioForHost(url.hostname); // 하위 주소의 제작 안내 페이지: 첫 화면과 로봇 파일만 열고 나머지는 대표 주소로 보낸다
+    if (sd) {
+      if (!['/', '/robots.txt', '/favicon.svg'].includes(url.pathname)) return secure(Response.redirect(sd.host + url.pathname + url.search, 301));
+      const e = bind(env, sd);
+      if (!e) return new Response('이 사이트의 저장소가 연결되지 않았습니다', { status: 503 });
+      return secure(await engineFor(sd).fetch(req, e, ctx));
+    }
     const to = redirectForHost(url.hostname); // 다른 주소로 들어오면 경로와 검색어를 그대로 두고 대표 주소로 영구 이동
     if (to) return secure(Response.redirect(to + url.pathname + url.search, 301));
     const real = siteForHost(url.hostname);

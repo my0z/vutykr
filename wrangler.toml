@@ -3,6 +3,18 @@ main = "src/index.js"
 compatibility_date = "2026-11-15"
 
 routes = [
+  { pattern = "studio.vuty.kr", custom_domain = true },
+  { pattern = "garage.bodcar.com", custom_domain = true },
+  { pattern = "harbor.seareal.kr", custom_domain = true },
+  { pattern = "works.zakgong.com", custom_domain = true },
+  { pattern = "lab.pemily.kr", custom_domain = true },
+  { pattern = "nest.bbping.kr", custom_domain = true },
+  { pattern = "play.noridong.com", custom_domain = true },
+  { pattern = "table.moban.kr", custom_domain = true },
+  { pattern = "care.mogun.kr", custom_domain = true },
+  { pattern = "with.mohh.kr", custom_domain = true },
+  { pattern = "home.zonsal.com", custom_domain = true },
+  { pattern = "bride.vutyhon.com", custom_domain = true },
   { pattern = "vuty.kr", custom_domain = true },
   { pattern = "www.vuty.kr", custom_domain = true },
   { pattern = "bodcar.com", custom_domain = true },

@@ -462,6 +462,22 @@ ${others.length ? `<section><h2>다른 글</h2><ul class="ip-tips">${others.map(
   return { title: `${post.title} | ${SITE.name}`, desc, canonical: abs(blogUrl(post.slug)), body, ld: [crumbs([['홈', '/'], ['블로그', '/blog'], [post.title, blogUrl(post.slug)]]), ld({ '@type': 'Article', headline: post.title, description: desc, inLanguage: 'ko-KR', datePublished: post.date, dateModified: post.date, image: img || undefined, author: { '@type': 'Organization', name: SITE.name }, publisher: { '@type': 'Organization', name: SITE.name }, mainEntityOfPage: abs(blogUrl(post.slug)) })] };
 }
 
+// 홈페이지와 영상 제작 안내 페이지 (하위 주소 · 쿠팡 인기 상품은 실시간 가격으로 이어진다)
+function buildStudio(list) {
+  const host = `${SITE.studio}.${new URL(SITE.host).hostname}`, self = `https://${host}/`;
+  const items = list.filter(p => p.image).slice(0, 8);
+  const others = Object.values(SITES).filter(x => x.id !== SITE.id && !x.draft && x.lang !== 'en').slice(0, 6);
+  const title = `홈페이지와 숏폼 영상 제작 | ${SITE.name} 스튜디오`;
+  const desc = `${SITE.name} 를 직접 운영하는 제작자가 홈페이지와 릴스 쇼츠 영상을 함께 만들어 드립니다.`;
+  const body = `<article class="ip gd ssr" data-studio="1"><section><h1>홈페이지와 숏폼 영상 제작</h1><p>${esc(desc)}</p><p><a href="${SITE.host}/">${esc(SITE.name)} 바로가기</a></p></section>
+<section><h2>제작 서비스</h2><ul class="ip-tips"><li><b>소개 홈페이지</b> 모바일에서 빠르게 열리고 검색에 잡히는 구조로 만듭니다.</li><li><b>릴스와 쇼츠 영상</b> 가게나 상품을 15초에서 30초 영상으로 만듭니다.</li><li><b>운영 대행</b> 글과 상품 정보를 주기적으로 올립니다.</li></ul></section>
+<section><h2>직접 운영하는 사이트</h2><ul class="ip-tips"><li><a href="${SITE.host}/">${esc(SITE.name)}</a> ${esc(SITE.tagline || '')}</li>${others.map(x => `<li><a href="${esc(x.host)}/">${esc(x.name)}</a> ${esc(x.tagline || '')}</li>`).join('')}</ul></section>
+${items.length ? `<section><h2>${esc(SITE.name)} 지금 인기 상품</h2><p>쿠팡 가격을 실시간으로 이어서 보여 드립니다.</p><ul class="ip-tips">${items.map(p => `<li><a href="${abs('/item/' + p.id)}">${esc(p.name)}</a> ${won(p.price)}</li>`).join('')}</ul><p><a href="${SITE.host}/">인기 랭킹 전체 보기</a></p></section>` : ''}
+<p class="ip-note">가격과 재고는 쿠팡에서 바뀔 수 있습니다. ${esc(SITE.name)} 사이트는 상품을 소개만 하는 사이트이며 판매 당사자가 아닙니다.</p></article>`;
+  const img = (items[0] || {}).image;
+  return { title, desc, canonical: self, body, ld: [ld({ '@type': 'ProfessionalService', name: `${SITE.name} 스튜디오`, url: self, description: desc, areaServed: 'KR', inLanguage: 'ko-KR' })] };
+}
+
 // 사이트마다 매일 올라오는 가격 소식 글 (KV 'logs' · 발행기가 쓴다). 허용한 태그만 남기고 나머지는 지운다
 const cleanHtml = h => String(h || '').replace(/<(\/?)([a-z0-9]+)[^>]*>/gi, (m, c, t) => /^(p|strong|ul|li|h2|h3|br)$/i.test(t) ? `<${c}${t.toLowerCase()}>` : '');
 const logUrl = slug => '/log/' + slug;
@@ -485,6 +501,7 @@ ${items.length ? `<section><h2>글에 나온 상품</h2><ul class="ip-tips">${it
 function build(r, list) {
   if (r.t === 'item') return buildItem(r.p, list, r.hist || []);
   if (r.t === 'guide') return buildGuide(r.c, list);
+  if (r.t === 'studio') return buildStudio(list);
   if (r.t === 'blogs') return buildBlogs();
   if (r.t === 'blog') return buildBlog(r.post, list);
   if (r.t === 'logs') return buildLogs(r.logs || []);
@@ -510,6 +527,7 @@ function build(r, list) {
     { const t = topicList(list).filter(x => !/^p[0-3]$/.test(x.k)).slice(0, 24); if (t.length) body += `<h2>인기 추천 모음</h2><ul>${t.map(x => `<li><a href="${topicUrl(x.c, x.k)}">${esc(topicLabel(x.c, x.k))}</a></li>`).join('')}</ul>`; }
     { const o = Object.values(SITES).filter(x => x.id !== SITE.id && !x.draft && x.lang !== 'en'); if (o.length) body += `<h2>함께 보면 좋은 사이트</h2><ul>${o.map(x => `<li><a href="${esc(x.host)}/">${esc(x.name)}</a> ${esc(x.tagline || '')}</li>`).join('')}</ul>`; }
     if (SITE.types) body += `<h2>온수기 종류</h2><ul>${SITE.types.map(t => `<li><a href="${t.href}"><img src="${t.img}" alt="${esc(t.name)} 온수기 그림" width="160" height="110" loading="lazy"> ${esc(t.name)}</a> ${esc(t.text)}</li>`).join('')}</ul>`;
+    if (SITE.studio) body += `<h2>홈페이지와 영상 제작</h2><p><a href="https://${SITE.studio}.${new URL(SITE.host).hostname}/">직접 만든 사이트로 홈페이지와 숏폼 영상 제작 안내 보기</a></p>`;
     if (SITE.guides) body += `<h2>분야별 구매 가이드</h2><ul>${Object.keys(SITE.guides).map(c => `<li><a href="${guideUrl(c)}">${esc(c)} 구매 가이드</a></li>`).join('')}</ul>`;
     body += `</section>${faqHtml()}`;
     return {
@@ -654,8 +672,9 @@ async function seo(req, env, url, ctx, h = {}) {
   if (req.method !== 'GET' && req.method !== 'HEAD') return null;
   try {
     const p = url.pathname;
+    const isStudio = !!SITE.studio && url.hostname === `${SITE.studio}.${new URL(SITE.host).hostname}`;
     if (p === '/favicon.svg') return favicon();
-    if (p === '/robots.txt') return robots();
+    if (p === '/robots.txt') return isStudio ? new Response('User-agent: *\nAllow: /\n', { headers: headers('text/plain;charset=utf-8', 3600) }) : robots();
     if (p === '/ads.txt' && ADS.adsense) return new Response(`google.com, ${ADS.adsense.replace(/^ca-/, '')}, DIRECT, f08c47fec0942fa0\n`, { headers: headers('text/plain;charset=utf-8') });
     if (p === '/api/drops') { // 가격 내림 구독 메일이 가져가는 오늘의 내린 상품 (usb.kr 의 발송기가 부른다)
       const d = await load(env), list = rfirst((d && d.products) || []);
@@ -674,10 +693,10 @@ async function seo(req, env, url, ctx, h = {}) {
     if (p === '/llms.txt') return await llms(env);
     if (p === '/llms-full.txt') return await llmsFull(env);
     if (/^\/[0-9a-f]{32}\.txt$/.test(p) && p === `/${await indexNowKey(SITE)}.txt`) return new Response(p.slice(1, 33), { headers: { 'content-type': 'text/plain;charset=utf-8', 'cache-control': 'public,max-age=86400' } });
-    const r = route(p);
+    const r = isStudio ? (p === '/' ? { t: 'studio' } : null) : route(p);
     if (!r) return null;
     const cache = caches.default;
-    const key = new Request(url.origin + url.pathname + '?v=177&s=' + SITE.id);
+    const key = new Request(url.origin + url.pathname + '?v=178&s=' + SITE.id);
     let miss = false; // 상품 목록은 읽었는데 이 상품만 없을 때
     const gone = () => new Response('<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>상품이 목록에서 빠졌어요</title><body style="font-family:sans-serif;padding:40px;line-height:1.7"><h1>이 상품은 더 이상 목록에 없어요</h1><p>판매가 끝났거나 인기 목록에서 빠진 상품입니다.</p><p><a href="/all">전체 상품 보기</a></p>', { status: 410, headers: { 'content-type': 'text/html;charset=utf-8', 'cache-control': 'public,max-age=3600', 'x-robots-tag': 'noindex' } });
     const gen = async () => {

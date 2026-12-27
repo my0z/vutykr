@@ -80,6 +80,12 @@ for (const [id, l] of Object.entries(polls)) if (SITES[id]) SITES[id].polls = l;
 // adsense: 'ca-pub-숫자' 한 개로 모든 사이트 · adfit: 사이트마다 광고 단위 'DAN-...' (PC용 728x90 · 모바일용 320x100)
 export const ADS = { adsense: 'ca-pub-2288471568694039', adfit: { vuty: {}, bodcar: {}, seareal: {}, zakgong: {}, pemily: {}, bebepong: {}, noridong: {}, moban: {}, mogun: {}, mohyo: {}, mohon: {}, honsu: {} } };
 
+// 사이트마다 홈페이지와 영상 제작 안내 페이지를 하위 주소로 연다 (예: studio.vuty.kr)
+const STUDIO = { vuty: 'studio', bodcar: 'garage', seareal: 'harbor', zakgong: 'works', pemily: 'lab', bebepong: 'nest', noridong: 'play', moban: 'table', mogun: 'care', mohyo: 'with', mohon: 'home', honsu: 'bride' };
+for (const [id, w] of Object.entries(STUDIO)) SITES[id].studio = w;
+const STUDIO_BY_HOST = new Map(Object.values(SITES).filter(s => s.studio).map(s => [`${s.studio}.${new URL(s.host).hostname}`, s]));
+export const studioForHost = host => STUDIO_BY_HOST.get(String(host || '').toLowerCase()) || null;
+export const STUDIO_HOSTS = [...STUDIO_BY_HOST.keys()];
 export const DEFAULT_SITE = 'vuty'; // 등록되지 않은 주소(workers.dev 등)로 들어오면 보여 줄 사이트
 
 // 쿠팡 파트너스 경제적 이해관계 표시 문구 (공식 예시 문장과 같은 뜻으로 쉼표만 뺐다)

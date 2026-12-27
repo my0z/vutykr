@@ -398,6 +398,7 @@
   function route() {
     clearInterval(timer);
     let h = location.hash.replace(/^#/, '');
+    if (!h && document.querySelector('[data-studio]')) { narrow(false); nav(''); favFab(); return; }
     if (!h && /^\/(item\/\d+|guide\/[^/]+|about|privacy|terms|premium|gadgets|under\/\d+|deals|log|log\/[^/]+|blog|blog\/[^/]+|t\/[^/]+\/[^/]+)$/.test(location.pathname)) {
       narrow(false);
       const el = document.querySelector('[data-cat]');
