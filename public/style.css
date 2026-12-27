@@ -210,3 +210,4 @@ footer .disc{color:var(--ink);max-width:720px;margin:12px auto}
 @media(min-width:700px){.vcard{flex-basis:150px}}
 .hero .vsh{grid-column:1/-1;margin:0}
 @media(max-width:1000px){.hero .car{order:1}.hero .vsh{order:2}.hero .tiles{order:3}}
+.vh{display:flex;justify-content:space-between;align-items:baseline;margin:6px 2px 8px}.vh h3{margin:0;font-size:17px;color:var(--ink,#222);text-shadow:none}.vh em{font-style:normal;color:var(--pt,#d6537f)}.vh a{font-size:13px;color:inherit;opacity:.75}

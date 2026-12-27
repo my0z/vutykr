@@ -162,9 +162,9 @@
     // 숏폼 영상: 이 사이트의 최신 영상을 히어로 바로 아래에 가로로 보여 준다
     fetch('/api/shorts').then(x => x.json()).then(all => {
       const box = $('vsh'); if (!box) return;
-      const v = all.filter(b => b.site === SITE.id).sort((a, b) => b.ts - a.ts).slice(0, 14); if (v.length < 3) return;
+      const v = all.filter(b => b.site === SITE.id && b.cat !== '속옷').sort((a, b) => b.ts - a.ts).slice(0, 14); if (v.length < 3) return;
       const more = SITE.studio ? `<a href="https://${SITE.studio}.${location.hostname.replace(/^www\./, '')}/">전체 영상 ›</a>` : '';
-      box.innerHTML = `<div class="sh"><h2>🎬 지금 인기템 <em>숏폼</em></h2>${more}</div><div class="vrail">${v.map(b => `<a class="vcard" href="/c/${encodeURIComponent(b.cat)}"><video src="/shorts/${b.id}.mp4" muted loop playsinline preload="none" aria-label="${esc(b.cat)} 인기템 영상"></video><span>${esc(b.cat)}</span></a>`).join('')}</div>`;
+      box.innerHTML = `<div class="vh"><h3>🎬 지금 인기템 <em>숏폼</em></h3>${more}</div><div class="vrail">${v.map(b => `<a class="vcard" href="/c/${encodeURIComponent(b.cat)}"><video src="/shorts/${b.id}.mp4" muted loop playsinline preload="none" aria-label="${esc(b.cat)} 인기템 영상"></video></a>`).join('')}</div>`;
       box.hidden = false;
       const vs = [...box.querySelectorAll('video')];
       if (!('IntersectionObserver' in window)) return;

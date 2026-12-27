@@ -100,7 +100,7 @@ let made = 0, noPex = false, stopAll = false;
 for (const id of ids) {
   const site = SITES[id];
   for (let n = 0; n < PER && !stopAll; n++) {
-    const cats = Object.keys(site.cats).filter(c => (EN[id][c] || []).length).sort((a, b) => (count(id, a) - count(id, b)) || (Math.random() - 0.5));
+    const cats = Object.keys(site.cats).filter(c => (EN[id][c] || []).length && !(id === 'vuty' && c === '속옷')).sort((a, b) => (count(id, a) - count(id, b)) || (Math.random() - 0.5));
     let ok = false;
     for (let pass = 0; pass < 2 && !ok && !stopAll; pass++) {
       for (const cat of cats.slice(0, 8)) {
