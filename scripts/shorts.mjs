@@ -72,6 +72,15 @@ function relevant(v, q) {
   const kt = keys(q), noun = kt[kt.length - 1];
   return !!noun && kt.every(t => new RegExp('\\b' + t + 's?\\b').test(slug)) && new RegExp('\\b' + noun + 's?\\b').test(slug.split(/\s+/).slice(0, 10).join(' '));
 }
+
+// 정지 화면이 너무 어둡거나 한 가지 색뿐이면(검은 화면과 파란 화면 등) 쓰지 않는다
+function badLook(file) {
+  const r = spawnSync('ffmpeg', ['-nostdin', '-loglevel', 'error', '-ss', '2', '-i', file, '-frames:v', '1', '-vf', 'scale=160:90,format=gray', '-f', 'rawvideo', '-'], { encoding: 'buffer' });
+  const fr = r.stdout; if (!fr || fr.length !== 160 * 90) return false;
+  let sum = 0, sq = 0; for (let i = 0; i < fr.length; i++) { sum += fr[i]; sq += fr[i] * fr[i]; }
+  const mean = sum / fr.length, sd = Math.sqrt(sq / fr.length - mean * mean);
+  return mean < 40 || mean > 225 || sd < 22;
+}
 function compose(dir, src, text1, text2, credit) {
   const t1 = join(dir, 't1.txt'), t2 = join(dir, 't2.txt'), t3 = join(dir, 't3.txt'), out = join(dir, 'out.mp4');
   writeFileSync(t1, text1); writeFileSync(t2, text2); writeFileSync(t3, credit);
@@ -112,6 +121,7 @@ for (const id of ids) {
               const vr = await fetch(hit.link, { signal: AbortSignal.timeout(60000) });
               if (!vr.ok) throw new Error('내려받기 ' + vr.status);
               const src = join(dir, 'src.mp4'); writeFileSync(src, Buffer.from(await vr.arrayBuffer()));
+              if (badLook(src)) throw new Error('화면이 어둡거나 한 색뿐');
               const mp4 = compose(dir, src, site.name, `${cat} 인기템`, hit.src.startsWith('pixabay') ? 'Video: Pixabay' : 'Video: Pexels');
               if (mp4.length > 6e6) throw new Error('용량 큼 ' + mp4.length);
               const sid = `${id}${Date.now().toString(36)}${hit.id}`;
