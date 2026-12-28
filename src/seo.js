@@ -629,7 +629,7 @@ const headers = (type, ttl = 600) => ({ 'content-type': type, 'cache-control': `
 function robots() {
   if (SITE.plain) return new Response('User-agent: *\nDisallow: /\n', { headers: headers('text/plain;charset=utf-8') });
   const bots = ['*', 'Googlebot', 'Googlebot-Image', 'Bingbot', 'Yeti', 'Daumoa', 'GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-User', 'Claude-SearchBot', 'anthropic-ai', 'PerplexityBot', 'Perplexity-User', 'Google-Extended', 'Applebot', 'Applebot-Extended', 'Meta-ExternalAgent', 'Amazonbot', 'DuckAssistBot', 'CCBot'];
-  const txt = bots.map(b => `User-agent: ${b}\nAllow: /\nDisallow: /0\nDisallow: /api/\n`).join('\n') + `\nSitemap: ${abs('/sitemap.xml')}\n`;
+  const txt = bots.map(b => `User-agent: ${b}\nAllow: /\nDisallow: /0\nDisallow: /api/\n`).join('\n') + `\nUser-agent: Cloudflare-AI-Search\nDisallow: /\n\nSitemap: ${abs('/sitemap.xml')}\n`; // 클라우드플레어 AI Search 색인 로봇은 막는다 (읽은 양만큼 요금이 붙는다)
   return new Response(txt, { headers: headers('text/plain;charset=utf-8', 3600) });
 }
 
@@ -692,7 +692,7 @@ async function seo(req, env, url, ctx, h = {}) {
     const p = url.pathname;
     const isStudio = !!SITE.studio && url.hostname === `${SITE.studio}.${new URL(SITE.host).hostname}`;
     if (p === '/favicon.svg') return favicon();
-    if (p === '/robots.txt') return isStudio ? new Response('User-agent: *\nAllow: /\n', { headers: headers('text/plain;charset=utf-8', 3600) }) : robots();
+    if (p === '/robots.txt') return isStudio ? new Response('User-agent: Cloudflare-AI-Search\nDisallow: /\n\nUser-agent: *\nAllow: /\n', { headers: headers('text/plain;charset=utf-8', 3600) }) : robots();
     if (p === '/ads.txt' && ADS.adsense) return new Response(`google.com, ${ADS.adsense.replace(/^ca-/, '')}, DIRECT, f08c47fec0942fa0\n`, { headers: headers('text/plain;charset=utf-8') });
     if (p === '/api/drops') { // 가격 내림 구독 메일이 가져가는 오늘의 내린 상품 (usb.kr 의 발송기가 부른다)
       const d = await load(env), list = rfirst((d && d.products) || []);
@@ -714,7 +714,7 @@ async function seo(req, env, url, ctx, h = {}) {
     const r = isStudio ? (p === '/' ? { t: 'studio' } : null) : route(p);
     if (!r) return null;
     const cache = caches.default;
-    const key = new Request(url.origin + url.pathname + '?v=186&s=' + SITE.id);
+    const key = new Request(url.origin + url.pathname + '?v=187&s=' + SITE.id);
     let miss = false; // 상품 목록은 읽었는데 이 상품만 없을 때
     const gone = () => new Response('<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>상품이 목록에서 빠졌어요</title><body style="font-family:sans-serif;padding:40px;line-height:1.7"><h1>이 상품은 더 이상 목록에 없어요</h1><p>판매가 끝났거나 인기 목록에서 빠진 상품입니다.</p><p><a href="/all">전체 상품 보기</a></p>', { status: 410, headers: { 'content-type': 'text/html;charset=utf-8', 'cache-control': 'public,max-age=3600', 'x-robots-tag': 'noindex' } });
     const gen = async () => {
