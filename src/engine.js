@@ -224,8 +224,8 @@ async function image(req, url, ctx, env) {
   const buf = await up.arrayBuffer();
   let body = buf, type = up.headers.get('content-type') || 'image/jpeg';
   // 카드에 보이는 크기에 맞춰 줄이고 WebP로 바꿔 용량을 크게 줄인다 (실패하면 원본 그대로)
-  // 무료 한도(월 5000장)를 넘지 않도록 WebP 요청만 변환하고 월 4000장까지만 변환한다
-  if (env.IMAGES && webp && !(await overBudget(env)) && (await imgUsed(env)) < 4000) {
+  // 무료 한도(월 5000장)를 넘지 않도록 WebP 요청만 변환하고 사이트마다 월 350장까지만 변환한다 (12개 사이트 합계가 무료 5000장 안에 들도록)
+  if (env.IMAGES && webp && !(await overBudget(env)) && (await imgUsed(env)) < 350) {
     try {
       const out = await env.IMAGES.input(new Response(buf).body).transform({ width: 480, fit: 'scale-down' }).output({ format: 'image/webp', quality: 78 });
       const small = await out.response().arrayBuffer();
