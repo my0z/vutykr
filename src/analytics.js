@@ -1,6 +1,7 @@
 import { dcNet } from './dc.js';
 const asnCol = new WeakSet();
 const siteCol = new WeakSet();
+const srcCol = new WeakSet();
 // 접속 기록(D1)과 관리자 통계 페이지(/0) — 사이트 설정과 커뮤니티를 받아 그 사이트용으로 만든다
 import { PROMOS } from '../sites/index.js';
 import { bnData, bnPage } from './banner-stats.js';
@@ -86,9 +87,10 @@ async function track(env, req, ev) {
     const vid = (await sha(`${ip}|${ua}|${day}`)).slice(0, 16); // 원본 IP는 저장하지 않음
     const ipm = maskIp(ip); // 원본은 버리고 셋째 자리를 별표로 가린 값만 남긴다
     const iph = ip ? (await sha(`petit-ip|${ip}`)).slice(0, 16) : '';
-    // 같은 IP의 방문은 2시간에 한 번만 집계
+    if (!srcCol.has(env.DB)) { srcCol.add(env.DB); try { await env.DB.prepare('ALTER TABLE hits ADD COLUMN src TEXT').run(); } catch (e) {} } // 어디서 왔는지 (shorts = 숏폼)
+    // 작업: 2026-12-29 06:58 (KST) · 같은 IP의 방문은 2시간에 한 번만 집계 (숏폼에서 온 방문은 숏폼끼리만 따져 홈을 먼저 본 사람도 센다)
     if (ev.type === 'view' && iph) {
-      const seen = await env.DB.prepare("SELECT 1 x FROM hits WHERE type='view' AND iph=? AND ts>? LIMIT 1").bind(iph, Date.now() - 2 * 3600e3).first();
+      const seen = await env.DB.prepare(`SELECT 1 x FROM hits WHERE type='view' AND iph=? AND ts>?${ev.src ? ' AND src=?' : ''} LIMIT 1`).bind(iph, Date.now() - 2 * 3600e3, ...(ev.src ? [ev.src] : [])).first();
       if (seen) return;
     }
     let ref = '';
@@ -112,8 +114,8 @@ async function track(env, req, ev) {
     }
     if (!siteCol.has(env.DB)) { siteCol.add(env.DB); try { await env.DB.prepare('ALTER TABLE hits ADD COLUMN site TEXT').run(); } catch (e) {} } // 접속한 사이트 (쿠팡 리포트 꼬리표가 비어 있어 자체로 사이트별 집계)
     if (!asnCol.has(env.DB)) { asnCol.add(env.DB); try { await env.DB.prepare('ALTER TABLE hits ADD COLUMN asn TEXT').run(); } catch (e) {} } // 접속한 망 이름 (데이터센터 로봇 확인용)
-    await env.DB.prepare('INSERT INTO hits (ts,type,code,pid,name,country,city,device,browser,os,ref,lang,vid,bot,iph,ipm,asn,site) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
-      .bind(Date.now(), ev.type, ev.code || '', ev.pid || '', ev.name || '', cf.country || '', cf.city || '', device, browser, os, ref, lang, vid, bot ? 1 : 0, iph, ipm, String(cf.asOrganization || '').slice(0, 60), SITE.id).run();
+    await env.DB.prepare('INSERT INTO hits (ts,type,code,pid,name,country,city,device,browser,os,ref,lang,vid,bot,iph,ipm,asn,site,src) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
+      .bind(Date.now(), ev.type, ev.code || '', ev.pid || '', ev.name || '', cf.country || '', cf.city || '', device, browser, os, ref, lang, vid, bot ? 1 : 0, iph, ipm, String(cf.asOrganization || '').slice(0, 60), SITE.id, ev.src || '').run();
   } catch (e) { console.error('track', e.message); if (ev && ev.type === 'click') await skip(env, 'error', ev, req.cf); }
 }
 
@@ -226,7 +228,7 @@ async function admin(req, env, url) {
   const catRows = Object.entries(byCat).map(([k, c]) => ({ k, c })).sort((a, b) => b.c - a.c).slice(0, 12);
   // 새 통계: 들어온 페이지와 검색엔진 구분과 한국 비율과 로봇 현황과 내부 검색어
   const SRC = "CASE WHEN ref='' THEN '직접 접속' WHEN ref LIKE '%google.%' THEN '구글' WHEN ref LIKE '%naver.%' THEN '네이버' WHEN ref LIKE '%daum.%' OR ref LIKE '%kakao.%' THEN '다음 카카오' WHEN ref LIKE '%bing.%' THEN '빙' WHEN ref LIKE '%threads.%' THEN '스레드' WHEN ref LIKE '%instagram.%' THEN '인스타그램' WHEN ref LIKE '%facebook.%' OR ref LIKE '%fb.%' THEN '페이스북' WHEN ref LIKE '%youtube.%' THEN '유튜브' ELSE '기타 사이트' END";
-  const PT = "CASE WHEN name LIKE '/item/%' THEN '상품 페이지' WHEN name LIKE '/guide/%' THEN '구매 가이드' WHEN name LIKE '/t/%' THEN '주제 모음' WHEN name LIKE '/c/%' THEN '분야 랭킹' WHEN name='/all' THEN '전체 상품' ELSE '홈' END";
+  const PT = "CASE WHEN name='/shorts' THEN '숏폼 페이지' WHEN name LIKE '/item/%' THEN '상품 페이지' WHEN name LIKE '/guide/%' THEN '구매 가이드' WHEN name LIKE '/t/%' THEN '주제 모음' WHEN name LIKE '/c/%' THEN '분야 랭킹' WHEN name='/all' THEN '전체 상품' ELSE '홈' END";
   const sf = p => p.catch(() => []);
   const [land, ptype, srcg, krg, bsplit, basn, sq, siteSp, skipSp] = await Promise.all([
     sf(q(env, `SELECT name k, COUNT(*) c FROM hits ${W} AND type='view' AND code='page' GROUP BY name ORDER BY c DESC LIMIT 15`, since)),

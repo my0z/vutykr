@@ -435,6 +435,8 @@ const handler = {
       const dd = await getProducts(env).catch(() => null);
       return goPage(SITE, code, { name: `"${q}" 쿠팡 검색 결과` }, recsOf(dd && dd.products));
     }
+    // 작업: 2026-12-29 06:58 (KST) · 숏폼에서 온 접속 표시: 주소의 s=sh 또는 바로 앞 페이지 주소의 s=sh 로 알아본다
+    const src = (url.searchParams.get('s') === 'sh' || /[?&]s=sh(&|$)/.test(req.headers.get('referer') || '')) ? 'shorts' : '';
     if (/^\/[a-z0-9]{4}[bs]?$/.test(path)) { // 끝에 b 가 붙은 주소는 북마크용 단축 주소 (모양은 일반 단축 주소와 같고 안내 페이지 없이 바로 이동)
       const bkm = path.length === 6 && path[5] === 'b', shr = path.length === 6 && path[5] === 's'; // 끝에 s 가 붙은 주소는 공유용 (안내 페이지를 보여 주되 자동 이동은 하지 않는다)
       const link = (await getLinks(env))[path.slice(1, 5)];
@@ -446,16 +448,16 @@ const handler = {
         if (isAuto(req) && !shr) return noGo(); // 로봇과 데이터센터 접속은 쿠팡으로 보내지 않는다 (공유 주소는 쿠팡으로 보내지 않는 안내 페이지라 미리보기를 만드는 로봇에게도 보여 준다)
         if (SITE.lang === 'en') { ctx.waitUntil(track(env, req, { type: 'click', code, pid: link.i, name: link.n })); return direct(); } // 영어 사이트는 안내 페이지 없이 바로 보낸다 (무효 클릭 방지)
         if (bkm || url.searchParams.get('bk') === '1') { ctx.waitUntil(track(env, req, { type: 'click', code, pid: link.i, name: link.n })); return direct(); } // 북마크로 저장한 주소는 안내 페이지 없이 바로 보낸다 (북마크를 저장하는 화면에서 안내 문구를 이미 보여 줌)
-        if (g && !shr) { ctx.waitUntil(track(env, req, { type: 'click', code, pid: link.i, name: link.n })); return direct(); } // 안내 페이지에서 실제로 쿠팡으로 넘어갈 때 한 번 센다
+        if (g && !shr) { ctx.waitUntil(track(env, req, { type: 'click', code, pid: link.i, name: link.n, src })); return direct(); } // 안내 페이지에서 실제로 쿠팡으로 넘어갈 때 한 번 센다
         const d = await getProducts(env).catch(() => null);
         const cur = ((d && d.products) || []).find(x => x.id === link.i);
-        return goPage(SITE, code, cur, recsOf(d && d.products, cur), url.searchParams.get('bm') === '1', shr);
+        return goPage(SITE, code, cur, recsOf(d && d.products, cur), url.searchParams.get('bm') === '1', shr, src);
       }
     }
-    if (path === '/' || path === '/index.html') ctx.waitUntil(track(env, req, { type: 'view' }));
+    if (path === '/' || path === '/index.html') ctx.waitUntil(track(env, req, SITE.studio && url.hostname.startsWith(SITE.studio + '.') ? { type: 'view', code: 'page', name: '/shorts', src: 'shorts' } : { type: 'view' }));
     else if (req.method === 'GET' && /^\/(item\/\d+|guide\/.+|t\/.+|c\/.+|all)$/.test(path) && !isAuto(req)) { // 검색에서 바로 들어오는 상품과 가이드와 주제 페이지도 방문으로 센다 (그 전에는 홈만 셌다)
       let pn = path; try { pn = decodeURIComponent(path); } catch (e) {}
-      ctx.waitUntil(track(env, req, { type: 'view', code: 'page', name: pn.slice(0, 90) }));
+      ctx.waitUntil(track(env, req, { type: 'view', code: 'page', name: pn.slice(0, 90), src }));
     }
     { const sr = await seo(req, env, url, ctx, { products: getProducts, clicks: () => getClicks(env, ctx), hist: id => getHist(env, id) }); if (sr) return sr; }
     if (url.pathname === '/api/debug') {

@@ -486,7 +486,7 @@ function buildStudio(list, shorts) {
   const desc = `${SITE.name} 에서 인기 있는 상품을 짧은 세로 영상으로 보고 쿠팡 실시간 가격을 바로 확인하세요.`;
   const card = v => {
     const items = list.filter(p => p.category === v.cat && p.image).slice(0, 3);
-    return `<figure class="sh"><video src="/shorts/${esc(v.id)}.mp4" muted loop playsinline preload="metadata" aria-label="${esc(v.cat)} 인기템 영상"></video><figcaption><b>${esc(v.cat)} 인기템</b>${items.length ? `<ul>${items.map(p => `<li><a href="${abs('/item/' + p.id)}">${esc(p.name)}</a> <span>${won(p.price)}</span> <a class="shc" href="${esc(p.url)}" target="_blank" rel="sponsored nofollow noopener">쿠팡에서 보기</a></li>`).join('')}</ul>` : ''}<a class="shb" href="${abs(catUrl(v.cat))}">${esc(v.cat)} 인기 랭킹 보기</a></figcaption></figure>`;
+    return `<figure class="sh"><video src="/shorts/${esc(v.id)}.mp4" muted loop playsinline preload="metadata" aria-label="${esc(v.cat)} 인기템 영상"></video><figcaption><b>${esc(v.cat)} 인기템</b>${items.length ? `<ul>${items.map(p => `<li><a href="${abs('/item/' + p.id)}?s=sh">${esc(p.name)}</a> <span>${won(p.price)}</span> <a class="shc" href="${esc(p.url)}${/^\/[a-z0-9]{4}$/.test(p.url || '') ? '?s=sh' : ''}" target="_blank" rel="sponsored nofollow noopener">쿠팡에서 보기</a></li>`).join('')}</ul>` : ''}<a class="shb" href="${abs(catUrl(v.cat))}?s=sh">${esc(v.cat)} 인기 랭킹 보기</a></figcaption></figure>`;
   };
   const css = '<style>.shc{display:inline-block;margin-left:4px;padding:2px 8px;border-radius:99px;background:#ffd84d;color:#222!important;font-size:12px;font-weight:700;text-decoration:none}.shg{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:14px 0}.sh{margin:0;border-radius:14px;overflow:hidden;background:#111;color:#fff}.sh video{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;background:#000}.sh figcaption{padding:10px 12px 14px;font-size:14px;line-height:1.5}.sh ul{list-style:none;margin:6px 0 8px;padding:0}.sh li{margin:3px 0}.sh a{color:#fff}.sh li span{opacity:.8}.sh .shb{display:inline-block;margin-top:4px;padding:6px 10px;border-radius:8px;background:rgba(255,255,255,.18);text-decoration:none}</style>';
   const js = '<script>(function(){var v=[].slice.call(document.querySelectorAll(".sh video"));if(!("IntersectionObserver" in window)){return}var o=new IntersectionObserver(function(es){es.forEach(function(e){var x=e.target;if(e.isIntersecting){var p=x.play();if(p&&p.catch)p.catch(function(){})}else{x.pause()}})},{threshold:.6});v.forEach(function(x){o.observe(x)})})()</script>';
@@ -714,7 +714,7 @@ async function seo(req, env, url, ctx, h = {}) {
     const r = isStudio ? (p === '/' ? { t: 'studio' } : null) : route(p);
     if (!r) return null;
     const cache = caches.default;
-    const key = new Request(url.origin + url.pathname + '?v=187&s=' + SITE.id);
+    const key = new Request(url.origin + url.pathname + '?v=188&s=' + SITE.id);
     let miss = false; // 상품 목록은 읽었는데 이 상품만 없을 때
     const gone = () => new Response('<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>상품이 목록에서 빠졌어요</title><body style="font-family:sans-serif;padding:40px;line-height:1.7"><h1>이 상품은 더 이상 목록에 없어요</h1><p>판매가 끝났거나 인기 목록에서 빠진 상품입니다.</p><p><a href="/all">전체 상품 보기</a></p>', { status: 410, headers: { 'content-type': 'text/html;charset=utf-8', 'cache-control': 'public,max-age=3600', 'x-robots-tag': 'noindex' } });
     const gen = async () => {

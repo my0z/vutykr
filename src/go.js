@@ -5,8 +5,8 @@ import { themeCss, logoSvg } from './shell.js';
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const SECONDS = 17;
 
-export function goPage(site, code, p, recs = [], bm = false, share = false) {
-  const go = `/${code}?go=1`;
+export function goPage(site, code, p, recs = [], bm = false, share = false, src = '') {
+  const go = `/${code}?go=1${src === 'shorts' ? '&s=sh' : ''}`; // 숏폼에서 온 클릭 표시를 이어 준다
   const name = esc(site.name);
   const price = p && p.price ? `${Number(p.price).toLocaleString('ko-KR')}원` : '';
   const prod = p
