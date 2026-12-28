@@ -176,3 +176,19 @@
 - 2026-12-27 사이트별 블로그(`/blog` `/blog/<slug>`): 직접 쓴 정보 글을 `sites/blog/<사이트>.js` 에 두고 `sites/index.js` 가 `SITE.blog` 로 붙인다. 글 형식 `{slug date cat title lead sections check}` (`cat` 은 그 사이트의 분야 이름 · 글 아래에 그 분야 인기 상품이 붙는다). 사이트맵과 llms.txt 와 SSR 내비와 푸터에 연결 · 캐시 키 v=177 · app.js v=54 (SSR 전용 경로 정규식에 blog 추가). 현재 12개 사이트 각 6편 총 72편 (3일마다 예약 작업이 사이트당 1편씩 추가) (글에는 쉼표와 효능 표현을 쓰지 않는다). 새 글은 파일에 객체만 더하면 된다.
 - 2026-12-27 숏폼 페이지: 사이트마다 하위 주소(studio.vuty.kr garage.bodcar.com harbor.seareal.kr works.zakgong.com lab.pemily.kr nest.bbping.kr play.noridong.com table.moban.kr care.mogun.kr with.mohh.kr home.zonsal.com bride.vutyhon.com)에 분야별 세로 영상(720x1280 8초)과 그 분야 인기 상품 실시간 가격을 보여 준다. 목적은 남의 홈페이지 제작 판매가 아니라 우리 쿠팡 수익을 올리는 것(사용자 정정). 영상은 scripts/shorts.mjs 가 Pexels 에서 분야별 영어 이름으로 찾아 만들어 KV 기본 저장소에 올린다(shorts:vid:<id> · shorts:index · shorts:block). 워크플로 shorts.yml 이 매시간 사이트당 2개 · 사이트당 30개를 넘으면 오래된 것부터 지움 · 지울 영상은 입력 remove 에 번호를 적는다. 목록 확인은 /api/shorts. Pexels 무료 한도(시간당 200회)를 live-banners 와 나눠 쓰므로 MAX_REQ 로 제한함. 어울리지 않는 영상(예: 속옷에 얼룩) 주의: 낱말 거르기 ART 정규식을 넓혀 가며 쓴다. 캐시 키 v=179.
 - 2026-12-27 사용자 지시: 광고배너 만들기는 잠시 멈추고 상품 영상(숏폼)에 집중. 워크플로 live-banners banners stock-banners 를 GitHub 에서 비활성화함(다시 켜려면 `gh api -X PUT repos/my0z/vutykr/actions/workflows/<이름>.yml/enable`). 이미 만든 배너는 그대로 보임.
+
+## 12월 28일 비용 절감 기록
+청구서 기준 약 11달러 중 대부분이 아래 네 가지였다. 로그나 KV나 숏폼 저장은 비용이 아니었다.
+- AI Search 인제스트 6.75달러: 대시보드의 Search for Agents 기능이 moban.kr 전체를 매일 색인했다. 사용자가 인스턴스를 삭제했다. 12개 사이트 robots.txt 에 Cloudflare-AI-Search 차단을 넣어 다시 켜져도 읽지 못하게 했다 (src/seo.js robots 와 스튜디오 robots).
+- Workers AI 2.31달러: usb.new 저장소 src/index.js 의 judgeKeyword 가 검색마다 AI 를 불렀다. 하루 30번 상한(환경변수 JUDGE_DAILY)과 봇 제외를 넣었다.
+- 이미지 변환 1.50달러: vutykr src/engine.js 의 IMAGES 변환과 usb.kr proxyImage 의 cf image 옵션을 모두 제거해 쿠팡 원본을 그대로 낸다. 되살리지 말 것. 사이트 12곳이 각자 월 4000장을 세어 무료 5000장을 넘었다.
+- Workers CPU 0.46달러: 페이지 엣지 캐시 재생성 주기를 5분에서 1시간으로 늘렸다 (src/seo.js age 3600000). 추적 로그 표본 0.01.
+- dou 저장소(비공개) deploy.yml 은 src 와 wrangler.toml 이 바뀔 때만 돈다.
+다음 달 청구서에서 AI Search 와 Images Transformed 가 0달러인지 확인한다. AI Search 화면에 새 search-for-agents 인스턴스가 생기면 즉시 삭제한다.
+
+## 12월 28일 숏폼 기록
+- scripts/shorts.mjs 는 Pexels 우선 Pixabay 보조이고 원본 영상을 3번까지 다른 문구로 재사용한다. vuty 속옷 분야는 제외한다.
+- GitHub 예약 실행이 거의 안 돌아서 이 세션에 묶은 예약 작업이 3시간마다 shorts.yml 을 per_site 6 으로 dispatch 한다. 새 세션에서는 저장소 접근이 없어 실패하니 같은 방식으로 다시 묶어야 한다.
+- 상품 태그: src/seo.js tagsOf 가 상품마다 관련 태그를 만들어 본문과 JSON-LD keywords 에 넣는다.
+- vuty classify 규칙(선케어 클렌징 메이크업 바디헤어 스킨케어)을 추가해 엉뚱한 상품을 걸러낸다.
+- 홈 첫 화면에 숏폼 띠가 있고 스튜디오 서브도메인 영상 아래에 쿠팡 링크 버튼이 있다.
