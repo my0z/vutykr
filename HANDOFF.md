@@ -202,3 +202,12 @@
 - 없는 서브도메인은 scsi.kr 로 302 이동한다. 와일드카드 *.scsi.kr 레코드는 프록시 켜기와 주소 192.0.2.1 이다.
 - 구독 입력칸은 일단 숨겼다 (src/index.js 의 SCSI_SUB 를 true 로 하면 켜진다).
 - 남은 일: 배포용 API 토큰에 scsi.kr 영역의 Workers 경로 편집 권한을 추가한다 (지금 usb.new 배포가 경로 동기화에서 빨간색으로 끝나지만 코드는 올라간다). 권한이 생기면 wrangler.jsonc 에 { "pattern": "*.scsi.kr/*", "zone_name": "scsi.kr" } 를 넣는다. 그 뒤 iwinv 를 백업하고 해지하며 해지할 때 와일드카드 옛 A 레코드가 남아 있지 않은지 본다.
+
+## 12월 28일 scsi.kr 운영 기능 (코드는 my0z/usb.new)
+- 새 글: scsi.kr/write (관리자 키 쿠키 pk) 에서 유튜브 주소를 한 줄에 하나씩 최대 20개 넣고 하루 공개 개수를 정하면 예약 공개된다. 글 번호는 glr 200부터 youngstoryzero 100부터. D1 표 scsi_posts. 글 틀은 public/scsi/_post.tpl 이고 src/lib/scsi-posts.js 가 그린다. 공개 시각 전에는 목록과 사이트맵과 글 주소에서 숨는다.
+- 자동 채우기: 워커 비밀값 YT_API_KEY (유튜브 Data API v3 키) 가 있어야 켜진다. 사용자가 키 만들기가 어렵다며 일단 보류했다. 키가 들어가면 매일 01시 UTC 에 3개를 예약 공개한다. 선택 변수 AUTO_PER_DAY AUTO_TOPICS AUTO_BOARD.
+- 글 아래 쿠팡 파트너스 버튼: src/lib/scsi-shop.js (제목 규칙으로 상품 3개). 눌림은 scsi.kr/shop?q= 가 딥링크로 보낸다. 옛 글은 머리말(canonical og 영상 구조화 정보)도 보정한다.
+- 맨 아래 방문자 수: 옛 누적 228316 에서 이어 D1 표 scsi_visits 로 센다 (src/lib/scsi-visits.js). 사람의 글 열람만 센다.
+- 소개와 개인정보처리방침과 ads.txt 가 있다. 애드센스 코드는 사본에 원래 있었다.
+- 함정 하나: public/_headers 가 /scsi/* 에 noindex 를 붙여 usb.kr/scsi/ 시험 사본을 숨긴다. 본 도메인 scsi.kr 에서는 워커가 이 헤더를 지운다 (src/index.js serveScsi). 지우는 코드를 빼면 구글이 scsi.kr 전체를 색인하지 않는다.
+- 함정 둘: scsi.kr 영역에 보안 규칙 block country (한국 외 차단) 가 있다. 구글봇이 미국에서 오므로 not cf.client.bot 조건을 붙였다. 서치 콘솔 실시간 URL 테스트와 사이트맵 제출 (https://scsi.kr/sitemap.xml 성공 119개) 로 확인했다. 샌드박스는 미국이라 scsi.kr 이 계속 403 이므로 화면 확인은 사용자 폰으로 한다.
