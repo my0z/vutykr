@@ -38,7 +38,8 @@
 
 ## 자동으로 도는 것
 - 매시: 상품 갱신 · 쿠팡 수익 수집(20시간마다) · IndexNow
-- GitHub Actions: health(매일) · uptime · weekly-report(월요일 09시 Issues 에 주간 리포트) · live-banners · maintenance
+- GitHub Actions: health(매일) · uptime · weekly-report(월요일 09시 Issues 에 주간 리포트) · maintenance
+- Oracle VM cron: 배너(매시 5분) · 숏폼(3시간마다 34분) — `scripts/vm/`
 - 주간 리포트 = 사이트별 사람 방문 · 쿠팡 실제 클릭 주문 수수료(사이트별) · usb.kr 방문
 
 ## 지금 숫자 (12월 2일 기준)
@@ -211,3 +212,10 @@
 - 소개와 개인정보처리방침과 ads.txt 가 있다. 애드센스 코드는 사본에 원래 있었다.
 - 함정 하나: public/_headers 가 /scsi/* 에 noindex 를 붙여 usb.kr/scsi/ 시험 사본을 숨긴다. 본 도메인 scsi.kr 에서는 워커가 이 헤더를 지운다 (src/index.js serveScsi). 지우는 코드를 빼면 구글이 scsi.kr 전체를 색인하지 않는다.
 - 함정 둘: scsi.kr 영역에 보안 규칙 block country (한국 외 차단) 가 있다. 구글봇이 미국에서 오므로 not cf.client.bot 조건을 붙였다. 서치 콘솔 실시간 URL 테스트와 사이트맵 제출 (https://scsi.kr/sitemap.xml 성공 119개) 로 확인했다. 샌드박스는 미국이라 scsi.kr 이 계속 403 이므로 화면 확인은 사용자 폰으로 한다.
+
+## 12월 29일 배너와 숏폼을 Oracle VM 으로 이전 (2026-12-29 05:36 KST)
+- 이유: 이번 달 Actions 사용량 대부분이 live-banners(매시간 약 18분)였다. 공개 저장소라 무료지만 약관의 과도한 사용에 걸릴 수 있어 옮겼다.
+- 설치: VM 에서 `scripts/vm/setup.sh` 를 한 번 실행한다. 키는 `~/.vutykr-media.env` · 로그는 `~/vutykr-media.log` · 실행 전마다 main 을 받는다.
+- 주기: 배너 매시 5분(사진 1 영상 3) · 숏폼 3시간마다 34분(사이트당 6개). 사용자 지시로 배너를 다시 켰다.
+- GitHub 의 live-banners 와 shorts 는 수동 실행만 남겼다. 워커 kickGithub 과 health-check 도 배너 작업을 더 깨우지 않는다.
+- VM 설치가 확인될 때까지 Claude 예약 작업이 3시간마다 shorts.yml 을 부른다. 확인되면 그 예약을 끈다.

@@ -6,7 +6,6 @@ if [ "$1" = "-q" ]; then
   echo "$out" | grep "^!!"
   echo "$out" | grep -E "^배너 [0-9]" | head -1
   echo "$out" | grep -E "^[a-z0-9.]+ 상품 [0-9]+" | awk '{n=$3; if(min==""||n<min)min=n; if(n>max)max=n; c++} END{print "상품 사이트 " c "개 · 최소 " min " 최대 " max}'
-  echo "$out" | grep -E "^live-banners:" | head -1
   echo "$out" | tail -1
   if [ -n "$SHEET" ]; then
     ids=$(echo "$out" | grep -o "최신 6개: \[.*\]" | grep -o "'[^']*'" | tr -d "'")
@@ -21,13 +20,13 @@ fi
 UA="Mozilla/5.0 Chrome/120"; R=my0z/vutykr; BAD=0; flag(){ echo "!! $*"; BAD=$((BAD+1)); }
 SITES="vuty.kr bodcar.com seareal.kr zakgong.com pemily.kr bbping.kr noridong.com moban.kr mogun.kr mohh.kr zonsal.com vutyhon.com"
 echo "## 1. 자동 작업 (최근 5건 결론)"
-for w in deploy live-banners maintenance test; do
+# 작업: 2026-12-29 05:36 (KST) · 배너와 숏폼은 Oracle VM 이 만들어 여기서 보지 않는다 (배너가 멈추면 5번이 알린다)
+for w in deploy maintenance test; do
   v=$(gh api "repos/$R/actions/workflows/$w.yml/runs?per_page=5" --jq '[.workflow_runs[]|.conclusion//"running"]|join(" ")' 2>/dev/null)
   last=$(gh api "repos/$R/actions/workflows/$w.yml/runs?per_page=1" --jq '.workflow_runs[0].created_at' 2>/dev/null)
   age=$(( ($(date +%s) - $(date -d "$last" +%s)) / 60 ))
   echo "$w: $v (마지막 ${age}분 전)"
   echo "$v" | grep -q failure && flag "$w 최근 5건 중 실패 있음"
-  if [ "$w" = live-banners ] && [ $age -gt 90 ]; then flag "live-banners 마지막 실행이 ${age}분 전 (정시 실행 멈춤) → 직접 실행을 걸었다"; gh api -X POST "repos/$R/actions/workflows/live-banners.yml/dispatches" -f ref=main -f 'inputs[count]=1' -f 'inputs[videos]=3' >/dev/null 2>&1; fi
 done
 echo "## 2. 사이트 응답과 속도"
 for h in $SITES; do
