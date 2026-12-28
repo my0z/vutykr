@@ -192,3 +192,13 @@
 - 상품 태그: src/seo.js tagsOf 가 상품마다 관련 태그를 만들어 본문과 JSON-LD keywords 에 넣는다.
 - vuty classify 규칙(선케어 클렌징 메이크업 바디헤어 스킨케어)을 추가해 엉뚱한 상품을 걸러낸다.
 - 홈 첫 화면에 숏폼 띠가 있고 스튜디오 서브도메인 영상 아래에 쿠팡 링크 버튼이 있다.
+
+## 12월 28일 scsi.kr 이전 (코드는 my0z/usb.new 저장소)
+- 옛 iwinv PHP 호스팅의 scsi.kr 을 usb.new 워커(이름 new)가 낸다. 정적 사본은 public/scsi/ 에 글 109개와 youngstoryzero 9개와 robots.txt 와 sitemap.xml 이 있다. 조회수는 정적 사본이라 멈춘다.
+- 외부 링크 이동 glr번호lk 는 src/lib/scsi-lk.js 목록으로 302 이동한다.
+- 연결된 이름: scsi.kr www.scsi.kr go.scsi.kr ex.scsi.kr 은 워커 커스텀 도메인이다. go.scsi.kr 은 usb.kr 로 301 이동한다.
+- zeroworker.scsi.kr 은 워커가 아니라 블로거의 맞춤 도메인이다 (Cloudflare DNS 전용 CNAME zeroworker 를 ghs.google.com 으로). 옛 zeroworkernim 은 삭제했고 사본 메인의 링크도 모두 zeroworker 로 바꿨다. 블로거의 HTTPS 인증서가 나오면 HTTPS 리디렉션을 켠다.
+- cdn.*.scsi.kr 이미지는 image-proxy 워커가 jsDelivr 의 my0z/fast@run 에서 받아 낸다. 와일드카드 경로 *.scsi.kr/* 가 이 도메인보다 먼저 받으므로 usb.new 워커 안에도 같은 동작이 들어 있다 (src/index.js 의 cdn 정규식). 이 부분을 지우면 이미지가 scsi.kr 로 이동해 깨진다.
+- 없는 서브도메인은 scsi.kr 로 302 이동한다. 와일드카드 *.scsi.kr 레코드는 프록시 켜기와 주소 192.0.2.1 이다.
+- 구독 입력칸은 일단 숨겼다 (src/index.js 의 SCSI_SUB 를 true 로 하면 켜진다).
+- 남은 일: 배포용 API 토큰에 scsi.kr 영역의 Workers 경로 편집 권한을 추가한다 (지금 usb.new 배포가 경로 동기화에서 빨간색으로 끝나지만 코드는 올라간다). 권한이 생기면 wrangler.jsonc 에 { "pattern": "*.scsi.kr/*", "zone_name": "scsi.kr" } 를 넣는다. 그 뒤 iwinv 를 백업하고 해지하며 해지할 때 와일드카드 옛 A 레코드가 남아 있지 않은지 본다.
