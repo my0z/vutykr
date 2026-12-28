@@ -218,4 +218,5 @@
 - 설치: VM 에서 `scripts/vm/setup.sh` 를 한 번 실행한다. 키는 `~/.vutykr-media.env` · 로그는 `~/vutykr-media.log` · 실행 전마다 main 을 받는다.
 - 주기: 배너 매시 5분(사진 1 영상 3) · 숏폼 3시간마다 34분(사이트당 6개). 사용자 지시로 배너를 다시 켰다.
 - GitHub 의 live-banners 와 shorts 는 수동 실행만 남겼다. 워커 kickGithub 과 health-check 도 배너 작업을 더 깨우지 않는다.
-- VM 설치가 확인될 때까지 Claude 예약 작업이 3시간마다 shorts.yml 을 부른다. 확인되면 그 예약을 끈다.
+- 2026-12-29 06:04 VM 설치를 마쳤고 3시간마다 shorts.yml 을 부르던 Claude 예약 작업을 껐다. 이제 VM cron 만 만든다.
+- VM 디스크는 45GB 이고 이날 꽉 찼다. usb.new 백업과 scripts/backup-kv.mjs 에서 배너와 숏폼 파일을 뺐다.
