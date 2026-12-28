@@ -747,14 +747,14 @@ async function seo(req, env, url, ctx, h = {}) {
       // 상품 본문 페이지는 상품 목록이 필요 없어서 비워 용량을 줄인다
       const boot = d ? [rr.t === 'item' ? { updatedAt: d.updatedAt, categories: d.categories, meta: d.meta, products: [] } : { ...d, products: list.map(({ rocket, ...x }) => x) }, clicks] : null;
       const html = inject(await tpl.text(), pg, (rr.t === 'item' ? (rr.p.image || '') : first ? first.image : ''), boot);
-      // 브라우저에는 1분 엣지에는 하루 보관하고 5분이 지나면 보여 주면서 뒤에서 새로 만든다
+      // 브라우저에는 1분 엣지에는 하루 보관하고 1시간이 지나면 보여 주면서 뒤에서 새로 만든다 (봇이 많은 페이지를 자주 다시 만들어 CPU 요금이 나가는 것을 줄인다)
       return new Response(html, { headers: { 'content-type': 'text/html;charset=utf-8', 'cache-control': 'public,max-age=60,s-maxage=86400', 'x-gen': String(Date.now()), 'server-timing': `gen;dur=${Date.now() - t0}` } });
     };
     if (req.method === 'GET') {
       const hit = await cache.match(key);
       if (hit) {
         const age = Date.now() - Number(hit.headers.get('x-gen') || 0);
-        if (age > 300000 && ctx && !busy.has(key.url)) {
+        if (age > 3600000 && ctx && !busy.has(key.url)) {
           busy.add(key.url);
           ctx.waitUntil((async () => { try { const n = await gen(); if (n) await cache.put(key, n); else if (miss) await cache.delete(key); } catch (e) {} finally { busy.delete(key.url); } })());
         }

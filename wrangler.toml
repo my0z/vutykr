@@ -193,7 +193,7 @@ persist = true
 
 [observability.traces]
 enabled = true
-head_sampling_rate = 0.05
+head_sampling_rate = 0.01
 persist = true
 
 [observability.issues]
