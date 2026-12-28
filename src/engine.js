@@ -207,7 +207,7 @@ async function getProducts(env) {
 
 async function image(req, url, ctx, env) {
   const id = url.pathname.slice(3);
-  const webp = /image\/webp/.test(req.headers.get('accept') || '');
+  const webp = false;
   // 캐시를 먼저 확인해서 적중하면 KV도 읽지 않는다
   const key = new Request(url.origin + url.pathname + (webp ? '?f=w' : '?f=j'));
   const hit = await caches.default.match(key);
@@ -223,15 +223,7 @@ async function image(req, url, ctx, env) {
   if (!up.ok) return new Response('upstream ' + up.status, { status: 502 });
   const buf = await up.arrayBuffer();
   let body = buf, type = up.headers.get('content-type') || 'image/jpeg';
-  // 카드에 보이는 크기에 맞춰 줄이고 WebP로 바꿔 용량을 크게 줄인다 (실패하면 원본 그대로)
-  // 무료 한도(월 5000장)를 넘지 않도록 WebP 요청만 변환하고 사이트마다 월 350장까지만 변환한다 (12개 사이트 합계가 무료 5000장 안에 들도록)
-  if (env.IMAGES && webp && !(await overBudget(env)) && (await imgUsed(env)) < 350) {
-    try {
-      const out = await env.IMAGES.input(new Response(buf).body).transform({ width: 480, fit: 'scale-down' }).output({ format: 'image/webp', quality: 78 });
-      const small = await out.response().arrayBuffer();
-      if (small.byteLength && small.byteLength < buf.byteLength) { body = small; type = 'image/webp'; ctx.waitUntil(bumpImg(env)); }
-    } catch (e) { console.error('img', e.message); }
-  }
+  // 이미지 변환은 과금되므로 쓰지 않고 쿠팡 원본을 그대로 낸다
   const res = new Response(body, { headers: { 'content-type': type, 'cache-control': 'public,max-age=2592000', 'vary': 'Accept' } });
   ctx.waitUntil(caches.default.put(key, res.clone()));
   return res;
