@@ -169,7 +169,7 @@ async function edgeJson(url, ctx, ttl, make) {
 export function createSite(SITE, mods) {
   // 이 사이트 설정(sites/*.js)에서 분야와 검색어와 분류 규칙을 읽는다
   const { analytics, seo, community } = mods;
-  const { track, admin, bannerAdmin, authed, clickCounts, countRequest, overBudget, pruneOld, recordPrices, getHist } = analytics;
+  const { track, admin, bannerAdmin, login, authed, clickCounts, countRequest, overBudget, pruneOld, recordPrices, getHist } = analytics;
   const communityHandle = community.handle;
   const CATEGORIES = Object.fromEntries(Object.entries(SITE.cats).map(([c, v]) => [c, v.kw]));
   const YEAR = new Date().getFullYear();
@@ -398,6 +398,7 @@ const handler = {
     // 취약점 스캐너가 찾는 경로는 저장소를 건드리지 않고 바로 404로 돌려보낸다 (요청 수 집계와 CPU를 아낀다)
     if (SCAN.test(path)) return new Response('Not found', { status: 404, headers: { 'cache-control': 'public,max-age=3600', 'x-robots-tag': 'noindex' } });
     countRequest(env, ctx);
+    if (path === '/0/login') return login(req, env);
     if (path === '/0') return admin(req, env, url);
     if (path === '/0/bn' || path === '/0/bn.json') return bannerAdmin(req, env, url);
     if (/^\/i\/\d+$/.test(path)) return image(req, url, ctx, env);
@@ -459,7 +460,7 @@ const handler = {
     }
     { const sr = await seo(req, env, url, ctx, { products: getProducts, clicks: () => getClicks(env, ctx), hist: id => getHist(env, id) }); if (sr) return sr; }
     if (url.pathname === '/api/debug') {
-      if (!authed(req, env)) return new Response('Not found', { status: 404 }); // 환경 정보는 관리자만 본다
+      if (!(await authed(req, env))) return new Response('Not found', { status: 404 }); // 환경 정보는 관리자만 본다
       const info = { version: env.CF_VERSION_METADATA && env.CF_VERSION_METADATA.id, versionAt: env.CF_VERSION_METADATA && env.CF_VERSION_METADATA.timestamp, envKeys: Object.keys(env), hasKeys: !!(env.COUPANG_ACCESS_KEY && env.COUPANG_SECRET_KEY), keyLen: [(env.COUPANG_ACCESS_KEY || '').length, (env.COUPANG_SECRET_KEY || '').length] };
       if (url.searchParams.get('run') === '1' && info.hasKeys && !(await env.DATA.get('lock'))) {
         await env.DATA.put('lock', '1', { expirationTtl: 300 });

@@ -127,12 +127,42 @@ function safeEq(a, b) {
   return r === 0;
 }
 
-function authed(req, env) {
+function basicOk(req, env) {
   const h = req.headers.get('authorization') || '';
   if (!h.startsWith('Basic ')) return false;
   let s;
   try { s = atob(h.slice(6)); } catch (e) { return false; }
   return safeEq(s.slice(s.indexOf(':') + 1), env.ADMIN_PASSWORD);
+}
+
+// 로그인 창으로 들어오면 쿠키(adm)에 비밀번호로 만든 확인 값을 심는다. 비밀번호가 바뀌면 이전 쿠키는 저절로 무효가 된다
+async function sessionToken(env) {
+  const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(String(env.ADMIN_PASSWORD || '')), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const sig = await crypto.subtle.sign('HMAC', k, new TextEncoder().encode('stats-session-v1'));
+  return [...new Uint8Array(sig)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+async function authed(req, env) {
+  if (!env.ADMIN_PASSWORD) return false;
+  if (basicOk(req, env)) return true; // 프로그램이 부르는 주소 (다른 사이트의 통합 통계 등)는 계속 기본 인증으로 연다
+  const m = /(?:^|;\s*)adm=([0-9a-f]{64})/.exec(req.headers.get('cookie') || '');
+  return !!m && safeEq(m[1], await sessionToken(env));
+}
+
+// 브라우저에는 암호 팝업 대신 입력창을 보여 주고 프로그램에는 기본 인증 요청을 돌려준다
+function wantsPage(req) { return (req.headers.get('accept') || '').includes('text/html'); }
+function loginPage(next, msg, status = 401) {
+  const safe = next === '/0/bn' ? '/0/bn' : '/0';
+  return new Response(`<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>관리자</title></head><body style="margin:0;background:#f6f7f9"><form method="post" action="/0/login" style="font:16px system-ui,sans-serif;max-width:360px;margin:18vh auto 0;padding:0 16px"><p style="margin:0 0 12px;font-weight:700">관리자 암호</p>${msg ? `<p style="color:#c00;margin:0 0 10px">${esc(msg)}</p>` : ''}<input type="hidden" name="next" value="${safe}"><input type="password" name="password" autocomplete="current-password" autofocus required style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #bbb;border-radius:8px;font:inherit"><button style="margin-top:12px;width:100%;padding:12px;border:0;border-radius:8px;background:#111;color:#fff;font:inherit;cursor:pointer">들어가기</button></form></body></html>`, { status, headers: { 'content-type': 'text/html;charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
+}
+async function login(req, env) {
+  const head = { 'content-type': 'text/html;charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' };
+  if (req.method !== 'POST') return Response.redirect(new URL('/0', req.url).href, 302);
+  if (!env.ADMIN_PASSWORD) return new Response('ADMIN_PASSWORD 가 필요합니다', { status: 503, headers: head });
+  if ((await rlCount(req)) >= 10) return new Response('시도가 너무 많습니다. 15분 뒤에 다시 해 주세요', { status: 429, headers: { ...head, 'retry-after': '900' } });
+  const f = await req.formData().catch(() => null);
+  const given = String((f && f.get('password')) || ''), next = String((f && f.get('next')) || '/0');
+  if (!safeEq(given, env.ADMIN_PASSWORD)) { await rlFail(req); return loginPage(next, '암호가 맞지 않습니다'); }
+  return new Response(null, { status: 303, headers: { location: next === '/0/bn' ? '/0/bn' : '/0', 'set-cookie': `adm=${await sessionToken(env)}; Path=/0; Max-Age=2592000; HttpOnly; Secure; SameSite=Lax`, 'cache-control': 'no-store' } });
 }
 
 const q = async (env, sql, ...b) => (await env.DB.prepare(sql).bind(...b).all()).results || [];
@@ -157,7 +187,7 @@ async function bannerAdmin(req, env, url) {
   const head = { 'content-type': 'text/html;charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' };
   if (!env.ADMIN_PASSWORD) return new Response('ADMIN_PASSWORD 가 필요합니다', { status: 500, headers: head });
   if ((await rlCount(req)) >= 10) return new Response('시도가 너무 많습니다. 15분 뒤에 다시 해 주세요', { status: 429, headers: { ...head, 'retry-after': '900' } });
-  if (!authed(req, env)) { if (req.headers.get('authorization')) await rlFail(req); return new Response('로그인이 필요합니다', { status: 401, headers: { ...head, 'www-authenticate': 'Basic realm="stats"' } }); }
+  if (!(await authed(req, env))) { if (req.headers.get('authorization')) await rlFail(req); if (wantsPage(req)) return loginPage(url.pathname); return new Response('로그인이 필요합니다', { status: 401, headers: { ...head, 'www-authenticate': 'Basic realm="stats"' } }); }
   const dp = Number(url.searchParams.get('d'));
   const d = [0, 1, 7, 30].includes(dp) && url.searchParams.has('d') ? dp : 7;
   const data = await bnData({ DB: env.GDB, G: env.G }, d);
@@ -169,7 +199,7 @@ async function admin(req, env, url) {
   const head = { 'content-type': 'text/html;charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' };
   if (!env.ADMIN_PASSWORD) return new Response('<meta charset="utf-8"><body style="font-family:sans-serif;padding:40px">통계 페이지를 쓰려면 GitHub 시크릿 ADMIN_PASSWORD를 등록하고 다시 배포하세요.', { status: 503, headers: head });
   if ((await rlCount(req)) >= 10) return new Response('시도가 너무 많습니다. 15분 뒤에 다시 해 주세요', { status: 429, headers: { ...head, 'retry-after': '900' } });
-  if (!authed(req, env)) { if (req.headers.get('authorization')) await rlFail(req); return new Response('로그인이 필요합니다', { status: 401, headers: { ...head, 'www-authenticate': 'Basic realm="stats", charset="UTF-8"' } }); }
+  if (!(await authed(req, env))) { if (req.headers.get('authorization')) await rlFail(req); if (wantsPage(req)) return loginPage(url.pathname); return new Response('로그인이 필요합니다', { status: 401, headers: { ...head, 'www-authenticate': 'Basic realm="stats", charset="UTF-8"' } }); }
   if (!env.DB) return new Response('D1 데이터베이스가 연결되지 않았습니다', { status: 500, headers: head });
   await init(env);
   await initCommunity(env);
@@ -469,5 +499,5 @@ async function getHist(env, id) {
   catch (e) { try { await init(env); return (await q()).results || []; } catch (e2) { return []; } }
 }
 
-return { track, admin, bannerAdmin, authed, clickCounts, countRequest, overBudget, pruneOld, recordPrices, getHist };
+return { track, admin, bannerAdmin, login, authed, clickCounts, countRequest, overBudget, pruneOld, recordPrices, getHist };
 }
