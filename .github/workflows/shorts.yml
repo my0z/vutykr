@@ -1,8 +1,6 @@
 name: shorts
-# 사이트마다 분야에 맞는 세로 숏폼 영상을 만들어 KV 에 올린다 (매시간 사이트당 2개 · 비용 0 · 커밋과 배포 없음)
+# 작업: 2026-12-29 05:36 (KST) · 세로 숏폼 영상을 만들어 KV 에 올린다 (수동 실행만 · 정기 실행은 Oracle VM 의 scripts/vm/run.sh 가 한다)
 on:
-  schedule:
-    - cron: '17 * * * *'
   workflow_dispatch:
     inputs:
       per_site:

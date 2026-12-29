@@ -16,6 +16,7 @@ for (const [label, host, db] of SITES) {
   const kr = await q(db, `SELECT SUM(country='KR') k, COUNT(*) n FROM hits WHERE bot=0 AND type='view' AND ts>=${since}`);
   const land = await q(db, `SELECT name k, COUNT(*) n FROM hits WHERE bot=0 AND type='view' AND code='page' AND ts>=${since} GROUP BY name ORDER BY n DESC LIMIT 3`);
   const clk = await q(db, `SELECT name k, COUNT(*) n FROM hits WHERE bot=0 AND type='click' AND ts>=${since} GROUP BY name ORDER BY n DESC LIMIT 3`);
+  const [sh] = await q(db, `SELECT SUM(type='view') v, SUM(type='click') c FROM hits WHERE bot=0 AND src='shorts' AND ts>=${since}`); // 숏폼에서 온 방문과 클릭
   const bots = await q(db, `SELECT COUNT(*) n FROM hits WHERE bot=1 AND ts>=${since}`);
   const p = await get(`https://${host}/api/products`);
   const sm = await txt(`https://${host}/sitemap.xml`);
@@ -24,7 +25,7 @@ for (const [label, host, db] of SITES) {
   const d = (a, b) => (a === b ? '→' : a > b ? `▲${a - b}` : `▼${b - a}`);
   rows.push(`| ${label} | ${v} (${d(v, pv)}) | ${(cur && cur.u) || 0} | ${c} (${d(c, pc)}) | ${(cur && cur.kc) || 0} | ${eng} | ${kr[0] && kr[0].n ? Math.round(kr[0].k / kr[0].n * 100) : 0}% | ${p ? p.products.length : '?'} | ${(sm.match(/\/t\//g) || []).length} | ${(bots[0] && bots[0].n) || 0} |`);
   const t1 = land.map(r => `${r.k} ${r.n}`).join(' / '), t2 = clk.map(r => `${String(r.k).slice(0, 24)} ${r.n}`).join(' / ');
-  if (t1 || t2 || src.length) tops.push(`- **${label}** 유입: ${src.map(r => `${r.k} ${r.n}`).join(' · ') || '없음'}${t1 ? `\n  - 들어온 페이지: ${t1}` : ''}${t2 ? `\n  - 많이 누른 상품: ${t2}` : ''}`);
+  if (t1 || t2 || src.length) tops.push(`- **${label}** 유입: ${src.map(r => `${r.k} ${r.n}`).join(' · ') || '없음'}${t1 ? `\n  - 들어온 페이지: ${t1}` : ''}${t2 ? `\n  - 많이 누른 상품: ${t2}` : ''}${sh && (sh.v || sh.c) ? `\n  - 숏폼: 방문 ${sh.v || 0} · 쿠팡 클릭 ${sh.c || 0}` : ''}`);
 }
 const live = await get('https://vuty.kr/api/live');
 const items = Array.isArray(live) ? live : (live && live.items) || [];

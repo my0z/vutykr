@@ -164,7 +164,7 @@
       const box = $('vsh'); if (!box) return;
       const v = all.filter(b => b.site === SITE.id && b.cat !== '속옷').sort((a, b) => b.ts - a.ts).slice(0, 14); if (v.length < 3) return;
       const more = SITE.studio ? `<a href="https://${SITE.studio}.${location.hostname.replace(/^www\./, '')}/">전체 영상 ›</a>` : '';
-      box.innerHTML = `<div class="vh"><h3>🎬 지금 인기템 <em>숏폼</em></h3>${more}</div><div class="vrail">${v.map(b => `<a class="vcard" href="/c/${encodeURIComponent(b.cat)}"><video src="/shorts/${b.id}.mp4" muted loop playsinline preload="none" aria-label="${esc(b.cat)} 인기템 영상"></video></a>`).join('')}</div>`;
+      box.innerHTML = `<div class="vh"><h3>🎬 지금 인기템 <em>숏폼</em></h3>${more}</div><div class="vrail">${v.map(b => `<a class="vcard" href="/c/${encodeURIComponent(b.cat)}?s=sh"><video src="/shorts/${b.id}.mp4" muted loop playsinline preload="none" aria-label="${esc(b.cat)} 인기템 영상"></video></a>`).join('')}</div>`;
       box.hidden = false;
       const vs = [...box.querySelectorAll('video')];
       if (!('IntersectionObserver' in window)) return;
@@ -449,7 +449,7 @@
     const u = new URL(a.href);
     if (u.origin !== location.origin || !/^\/(c\/.+|all)?$/.test(u.pathname)) return;
     e.preventDefault();
-    history.pushState(null, '', u.pathname);
+    history.pushState(null, '', u.pathname + u.search); // 숏폼 표시(s=sh)를 지키려고 물음표 뒤도 남긴다
     route();
   });
   (async () => {
