@@ -6,7 +6,7 @@ import { favApi, favShare } from './fav.js';
 import { feedApi } from './feed.js';
 import { pingIndexNow } from './indexnow.js';
 // 쿠팡 파트너스 채널 ID 는 도메인에서 점을 뺀 값(vutykr 처럼)으로 등록한다 · 10개까지만 만들 수 있어 mohh zonsal vutyhon 은 mogunkr 하나를 같이 쓴다
-const subOf = S => { const v = String(S.subId || S.host || S.id).replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/.*$/, '').replace(/\./g, ''); return v.length < 8 && /kr$/.test(v) ? v.slice(0, -2) + 'kkrr' : v; }; // 채널 아이디는 점 없이 8자 이상이라 짧은 값은 끝의 kr 을 kkrr 로 늘려 등록했다
+const subOf = S => String(S.subId || S.host || S.id).replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/.*$/, '').replace(/\./g, ''); // 채널 아이디는 점 없이 8자 이상이라 짧은 사이트는 sites/*.js 의 subId 로 직접 정한다
 // 이미 만들어 둔 링크는 이동할 때 subid 값을 도메인으로 바꿔 준다
 const reSub = (u, S) => /[?&]subid=/i.test(u) ? u.replace(/([?&]subid=)[^&]*/i, '$1' + encodeURIComponent(subOf(S))) : u;
 

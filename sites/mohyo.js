@@ -40,7 +40,7 @@ export default {
     "www.mohh.kr"
   ],
   "host": "https://mohh.kr",
-  "subId": "mogunkr",
+  "subId": "mogunkrr",
   "redirects": ["mohyo.zakgong.com", "mohh.co.kr", "www.mohh.co.kr"],
   "contact": "help@zakgong.com",
   "name": "모두의 효도",

@@ -40,7 +40,7 @@ export default {
     "www.zonsal.com"
   ],
   "host": "https://zonsal.com",
-  "subId": "mogunkr",
+  "subId": "mogunkrr",
   "redirects": ["mohon.zakgong.com", "zonsal.kr", "www.zonsal.kr", "zonsal.co.kr", "www.zonsal.co.kr"],
   "contact": "help@zakgong.com",
   "name": "존이 추천하는 살림템",
