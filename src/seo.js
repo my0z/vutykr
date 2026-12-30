@@ -3,6 +3,7 @@ import { DISC, SITES, ADS } from '../sites/index.js';
 import { indexNowKey } from './indexnow.js';
 import { legalPage, siteMail } from './legal.js';
 import { faqChat } from './faqchat.js';
+import { aboutVuty } from './about-vuty.js';
 
 // 사이트 설정을 받아 그 사이트의 서버 렌더링과 sitemap과 robots와 llms.txt를 만든다
 export function createSeo(SITE) {
@@ -601,7 +602,7 @@ function build(r, list) {
   if (r.t === 'premium') return buildPremium(list);
   if (r.t === 'under') return buildGroup(list, underSpec(list, r.max));
   if (r.t === 'gadgets') return buildGroup(list, gadgetSpec(list));
-  if (r.t === 'legal') { const g = legalPage(SITE, r.k); return { title: g.title, desc: g.desc, canonical: abs('/' + r.k), body: g.body, ld: [crumbs([['홈', '/'], [g.title.split(' | ')[0], '/' + r.k]])] }; }
+  if (r.t === 'legal') { const g = legalPage(SITE, r.k); if (SITE.id === 'vuty' && r.k === 'about') g.body = g.body.replace(/<article class="ip gd ssr"><section><h1>[\s\S]*?<\/section>/, m => '<article class="ip gd ssr">' + aboutVuty(SITE, list, { esc, shortName, won })); return { title: g.title, desc: g.desc, canonical: abs('/' + r.k), body: g.body, ld: [crumbs([['홈', '/'], [g.title.split(' | ')[0], '/' + r.k]])] }; }
   const top = list.slice(0, 20);
   if (r.t === 'home') {
     let body = `<section class="ssr"><h1>${esc(SITE.h1)}</h1><p>${esc(SITE.intro)}</p>${nav()}`;
@@ -794,7 +795,7 @@ async function seo(req, env, url, ctx, h = {}) {
     const r = isStudio ? (p === '/' ? { t: 'studio' } : null) : route(p);
     if (!r) return null;
     const cache = caches.default;
-    const key = new Request(url.origin + url.pathname + '?v=190' + (r.t === 'pblog' ? 'c' : '') + '&s=' + SITE.id); // 상품 블로그 글만 따로 올려 옛 짧은 주소가 남은 저장본을 건너뛴다
+    const key = new Request(url.origin + url.pathname + '?v=191' + (r.t === 'pblog' ? 'c' : '') + '&s=' + SITE.id); // 상품 블로그 글만 따로 올려 옛 짧은 주소가 남은 저장본을 건너뛴다
     let miss = false; // 상품 목록은 읽었는데 이 상품만 없을 때
     const gone = () => new Response('<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>상품이 목록에서 빠졌어요</title><body style="font-family:sans-serif;padding:40px;line-height:1.7"><h1>이 상품은 더 이상 목록에 없어요</h1><p>판매가 끝났거나 인기 목록에서 빠진 상품입니다.</p><p><a href="/all">전체 상품 보기</a></p>', { status: 410, headers: { 'content-type': 'text/html;charset=utf-8', 'cache-control': 'public,max-age=3600', 'x-robots-tag': 'noindex' } });
     const gen = async () => {
