@@ -693,7 +693,7 @@ function inject(html, pg, img, boot) {
     .replace(/<link rel="stylesheet" href="\/style\.css[^"]*">/, m => (boot ? `<script>window.__p=${JSON.stringify(boot).replace(/</g, '\\u003c')}</script>` + (pg.home ? `\n<script>${HERO_JS}</script>\n` : '\n') : '') + m)
     .replace('</head>', tags + '\n</head>')
     .replace(/<main id="view" class="wrap">[\s\S]*?<\/main>/, () => `<main id="view" class="wrap">${pg.body}</main>`)
-    .replace('</body>', () => `<script type="application/json" id="faq-data">${JSON.stringify(SITE.faq).replace(/</g, '\\u003c')}</script>\n${SITE.id === 'vuty' ? faqChat(SITE, siteMail(SITE)) : ''}</body>`); // 도움말 대화창은 쁘띠.끄에서만 먼저 켠다
+    .replace('</body>', () => `<script type="application/json" id="faq-data">${JSON.stringify(SITE.faq).replace(/</g, '\\u003c')}</script>\n${faqChat(SITE, siteMail(SITE))}</body>`); // 도움말 대화창은 12개 사이트가 함께 쓴다
   return SITE.plain ? out.replace(/<p[^>]*>[^<]*쿠팡[^<]*<\/p>\s*/g, '') : out;
 }
 
@@ -795,7 +795,7 @@ async function seo(req, env, url, ctx, h = {}) {
     const r = isStudio ? (p === '/' ? { t: 'studio' } : null) : route(p);
     if (!r) return null;
     const cache = caches.default;
-    const key = new Request(url.origin + url.pathname + '?v=191' + (r.t === 'pblog' ? 'c' : '') + '&s=' + SITE.id); // 상품 블로그 글만 따로 올려 옛 짧은 주소가 남은 저장본을 건너뛴다
+    const key = new Request(url.origin + url.pathname + '?v=192' + (r.t === 'pblog' ? 'c' : '') + '&s=' + SITE.id); // 상품 블로그 글만 따로 올려 옛 짧은 주소가 남은 저장본을 건너뛴다
     let miss = false; // 상품 목록은 읽었는데 이 상품만 없을 때
     const gone = () => new Response('<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>상품이 목록에서 빠졌어요</title><body style="font-family:sans-serif;padding:40px;line-height:1.7"><h1>이 상품은 더 이상 목록에 없어요</h1><p>판매가 끝났거나 인기 목록에서 빠진 상품입니다.</p><p><a href="/all">전체 상품 보기</a></p>', { status: 410, headers: { 'content-type': 'text/html;charset=utf-8', 'cache-control': 'public,max-age=3600', 'x-robots-tag': 'noindex' } });
     const gen = async () => {
