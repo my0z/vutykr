@@ -4,6 +4,7 @@ import { writeFileSync, mkdtempSync, rmSync, readFileSync, existsSync } from 'no
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { createRequire } from 'node:module';
 import { SITES } from '../sites/index.js';
 import { EN } from './product-en.mjs';
 
@@ -84,14 +85,79 @@ function badLook(file) {
   const mean = sum / fr.length, sd = Math.sqrt(sq / fr.length - mean * mean);
   return mean < 40 || mean > 225 || sd < 22;
 }
-function compose(dir, src, text1, text2, credit) {
-  const t1 = join(dir, 't1.txt'), t2 = join(dir, 't2.txt'), t3 = join(dir, 't3.txt'), out = join(dir, 'out.mp4');
-  writeFileSync(t1, text1); writeFileSync(t2, text2); writeFileSync(t3, credit);
-  const dt = (f, size, x, y, extra = '') => `drawtext=fontfile=${FONT}:textfile=${f}:fontsize=${size}:fontcolor=white:x=${x}:y=${y}:shadowcolor=black@0.7:shadowx=2:shadowy=2${extra}`;
-  const vf = ['scale=720:1280:force_original_aspect_ratio=increase', 'crop=720:1280', 'fps=24', 'format=yuv420p', 'drawbox=x=0:y=ih-420:w=iw:h=420:color=black@0.45:t=fill', dt(t1, 36, 40, 70), dt(t2, 70, 40, 'h-330'), dt(t3, 22, 'w-tw-24', 'h-44')].join(',');
-  const a = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-stream_loop', '-1', '-i', src, '-t', '8', '-vf', vf, '-an', '-c:v', 'libx264', '-crf', '29', '-preset', 'veryfast', '-movflags', '+faststart', out], { encoding: 'utf8' });
+// 글자는 크로미엄으로 투명 PNG 에 그려 영상에 얹는다 (ffmpeg drawtext 는 환경마다 글꼴이 깨져 네모로 나온 적이 있다) · playwright 가 없으면 drawtext 로 돌아간다
+let browser = null;
+async function overlayPng(dir, text1, text2, credit) {
+  if (browser === false) return null;
+  if (!browser) {
+    try { browser = await createRequire(import.meta.url)('playwright').chromium.launch(); } catch (e) { browser = false; console.log('playwright 없음 → drawtext 로 글자 넣기'); return null; }
+  }
+  const page = await browser.newPage({ viewport: { width: 720, height: 1280 } });
+  try {
+    const esc = t => String(t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+    await page.setContent(`<html><body style="margin:0;width:720px;height:1280px;background:transparent;overflow:hidden;font-family:'Noto Sans CJK KR','Noto Sans KR','Noto Sans CJK JP',sans-serif;font-weight:700;color:#fff"><style>div{position:absolute;white-space:nowrap;line-height:1.15;text-shadow:2px 2px 0 rgba(0,0,0,.7)}</style><div id="a" style="left:40px;top:62px;font-size:36px">${esc(text1)}</div><div id="b" style="left:40px;top:942px;font-size:70px">${esc(text2)}</div><div id="c" style="right:24px;top:1226px;font-size:22px">${esc(credit)}</div></body></html>`);
+    await page.evaluate(() => { const b = document.getElementById('b'); let s = 70; while (b.scrollWidth > 640 && s > 34) { s -= 2; b.style.fontSize = s + 'px'; } });
+    await page.evaluate(() => document.fonts.ready);
+    const f = join(dir, 'ov.png'); await page.screenshot({ path: f, omitBackground: true }); return f;
+  } finally { await page.close(); }
+}
+async function compose(dir, src, text1, text2, credit) {
+  const out = join(dir, 'out.mp4'), base = ['scale=720:1280:force_original_aspect_ratio=increase', 'crop=720:1280', 'fps=24', 'format=yuv420p', 'drawbox=x=0:y=ih-420:w=iw:h=420:color=black@0.45:t=fill'];
+  const enc = ['-an', '-c:v', 'libx264', '-crf', '29', '-preset', 'veryfast', '-movflags', '+faststart', out];
+  const ov = await overlayPng(dir, text1, text2, credit); let a;
+  if (ov) a = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-stream_loop', '-1', '-i', src, '-loop', '1', '-i', ov, '-t', '8', '-filter_complex', `[0:v]${base.join(',')}[v];[v][1:v]overlay=0:0:format=auto,format=yuv420p[o]`, '-map', '[o]', ...enc], { encoding: 'utf8' });
+  else {
+    const t1 = join(dir, 't1.txt'), t2 = join(dir, 't2.txt'), t3 = join(dir, 't3.txt');
+    writeFileSync(t1, text1); writeFileSync(t2, text2); writeFileSync(t3, credit);
+    const dt = (f, size, x, y) => `drawtext=fontfile=${FONT}:textfile=${f}:fontsize=${size}:fontcolor=white:x=${x}:y=${y}:shadowcolor=black@0.7:shadowx=2:shadowy=2`;
+    a = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-stream_loop', '-1', '-i', src, '-t', '8', '-vf', [...base, dt(t1, 36, 40, 70), dt(t2, 70, 40, 'h-330'), dt(t3, 22, 'w-tw-24', 'h-44')].join(','), ...enc], { encoding: 'utf8' });
+  }
   if (a.status !== 0) throw new Error('ffmpeg ' + String(a.stderr).slice(0, 300));
   return readFileSync(out);
+}
+
+// 글자가 깨진 영상 고치기: REDO_SINCE(예 2026-12-28T20:00:00Z) 이후 영상을 같은 원본으로 다시 만들어 새 번호로 올리고 옛 영상을 지운다 (고친 영상에는 fx 표시 · 한 번에 REDO_MAX 개)
+if (process.env.REDO_SINCE) {
+  const since = Date.parse(process.env.REDO_SINCE), LIM = Number(process.env.REDO_MAX || 40);
+  if (!since) { console.log('REDO_SINCE 형식 오류'); process.exit(1); }
+  const order = new Map(); for (const x of [...index].sort((a, b) => a.ts - b.ts)) { const l = order.get(x.src) || []; l.push(x.id); order.set(x.src, l); }
+  const fixed = new Map(); let n = 0, rq = 0;
+  for (const it of [...index].sort((a, b) => a.ts - b.ts)) {
+    if (n >= LIM || rq >= 100) break;
+    if ((it.ts || 0) < since || it.fx || !SITES[it.site]) continue;
+    try {
+      rq++; const [kind, pid] = it.src.split(':'); let link = null, portrait = false;
+      if (kind === 'pexelsv') {
+        const r = await fetch('https://api.pexels.com/videos/videos/' + pid, { headers: { authorization: PEXELS } }); if (r.status === 429) { console.log('Pexels 한도 → 여기서 멈춤'); break; } if (!r.ok) throw new Error('Pexels ' + r.status);
+        const v = await r.json(); portrait = Number(v.height) > Number(v.width); link = fileOf(v, portrait); await sleep(600);
+      } else if (kind === 'pixabayv' && PIXABAY) {
+        const r = await fetch(`https://pixabay.com/api/videos/?key=${PIXABAY}&id=${pid}`); if (r.status === 429) { console.log('Pixabay 한도 → 여기서 멈춤'); break; } if (!r.ok) throw new Error('Pixabay ' + r.status);
+        const h = ((await r.json()).hits || [])[0], vv = (h && h.videos) || {}, f = ['medium', 'small', 'large'].map(k => vv[k]).filter(x => x && x.url && Number(x.height) >= 720).sort((a, b) => a.width * a.height - b.width * b.height)[0];
+        if (f) { link = f.url; portrait = Number(f.height) > Number(f.width); } await sleep(700);
+      }
+      if (!link) { console.log('원본 못 찾음', it.id); fixed.set(it.id, null); continue; }
+      const dir = mkdtempSync(join(tmpdir(), 'rd-'));
+      try {
+        const vr = await fetch(link, { signal: AbortSignal.timeout(60000) }); if (!vr.ok) throw new Error('내려받기 ' + vr.status);
+        const src = join(dir, 'src.mp4'); writeFileSync(src, Buffer.from(await vr.arrayBuffer()));
+        const k = (order.get(it.src) || []).indexOf(it.id), cat = it.cat;
+        const mp4 = await compose(dir, src, SITES[it.site].name, [`${cat} 인기템`, `요즘 많이 찾는 ${cat}`, `${cat} 이번 주 추천`][Math.max(0, k) % 3], kind.startsWith('pixabay') ? 'Video: Pixabay' : 'Video: Pexels');
+        if (mp4.length > 6e6) throw new Error('용량 큼 ' + mp4.length);
+        const nid = `${it.site}${Date.now().toString(36)}${pid}`;
+        if (!DRY) { await kvPut(`shorts:vid:${nid}`, mp4); await kvDel(`shorts:vid:${it.id}`); }
+        fixed.set(it.id, { id: nid, bytes: mp4.length, fx: 1 }); n++;
+        console.log(DRY ? 'DRY 고침' : '고침', it.id, '→', nid, it.cat, Math.round(mp4.length / 1024) + 'KB');
+      } finally { rmSync(dir, { recursive: true, force: true }); }
+    } catch (e) { console.log('고치기 실패', it.id, e.message); }
+  }
+  if (!DRY && fixed.size) { // 쓰기 직전에 목록을 다시 읽어 그 사이 새로 생긴 영상이 지워지지 않게 합친다
+    let cur = index; try { cur = JSON.parse((await kvGet('shorts:index')) || '[]'); } catch (e) {}
+    cur = cur.map(x => fixed.has(x.id) ? (fixed.get(x.id) ? { ...x, ...fixed.get(x.id) } : { ...x, fx: 2 }) : x);
+    await kvPut('shorts:index', JSON.stringify(cur));
+  }
+  if (browser) await browser.close();
+  console.log('고친 영상', n, '· 남은 대상', index.filter(x => (x.ts || 0) >= since && !x.fx && !fixed.has(x.id) && SITES[x.site]).length);
+  process.exit(0);
 }
 
 const ids = Object.keys(SITES).filter(id => (!ONLY || id === ONLY) && EN[id]).sort((a, b) => (index.filter(x => x.site === a).length - index.filter(x => x.site === b).length) || (Math.random() - 0.5)); // 영상이 적은 사이트부터
@@ -125,7 +191,7 @@ for (const id of ids) {
               if (!vr.ok) throw new Error('내려받기 ' + vr.status);
               const src = join(dir, 'src.mp4'); writeFileSync(src, Buffer.from(await vr.arrayBuffer()));
               if (badLook(src)) throw new Error('화면이 어둡거나 한 색뿐');
-              const mp4 = compose(dir, src, site.name, [`${cat} 인기템`, `요즘 많이 찾는 ${cat}`, `${cat} 이번 주 추천`][(cnt.get(hit.src) || 0) % 3], hit.src.startsWith('pixabay') ? 'Video: Pixabay' : 'Video: Pexels');
+              const mp4 = await compose(dir, src, site.name, [`${cat} 인기템`, `요즘 많이 찾는 ${cat}`, `${cat} 이번 주 추천`][(cnt.get(hit.src) || 0) % 3], hit.src.startsWith('pixabay') ? 'Video: Pixabay' : 'Video: Pexels');
               if (mp4.length > 6e6) throw new Error('용량 큼 ' + mp4.length);
               const sid = `${id}${Date.now().toString(36)}${hit.id}`;
               const item = { id: sid, site: id, cat, q, src: hit.src, ts: Date.now(), bytes: mp4.length };
@@ -154,4 +220,5 @@ if (!DRY) {
   console.log('숏폼 합계', Math.round(tot / 1e6) + 'MB');
   await kvPut('shorts:index', JSON.stringify(index));
 }
+if (browser) await browser.close();
 console.log('완료 새로 만든 영상', made, '전체', index.length);

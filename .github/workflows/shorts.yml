@@ -12,6 +12,9 @@ on:
       remove:
         description: '지울 영상 번호 (공백으로 구분)'
         default: ''
+      redo_since:
+        description: '글자 깨진 영상 고치기: 이 시각 이후 영상을 다시 만든다 (예 2026-12-28T20:00:00Z)'
+        default: ''
       dry:
         description: '1 이면 올리지 않고 시험만'
         default: ''
@@ -31,6 +34,8 @@ jobs:
           node-version: 22
       - name: 글꼴과 영상 도구 준비
         run: sudo apt-get update -y && sudo apt-get install -y fonts-noto-cjk ffmpeg
+      - name: 글자 그리기용 브라우저
+        run: npm i --no-save --no-package-lock --silent playwright && npx playwright install --with-deps chromium > /dev/null
       - name: 숏폼 만들기
         env:
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
@@ -41,4 +46,5 @@ jobs:
           ONLY: ${{ inputs.only }}
           DRY: ${{ inputs.dry }}
           REMOVE: ${{ inputs.remove }}
+          REDO_SINCE: ${{ inputs.redo_since }}
         run: node scripts/shorts.mjs
