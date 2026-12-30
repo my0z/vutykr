@@ -36,6 +36,18 @@ import moreMogun from './guides/mogun-more.js';
 import moreMohyo from './guides/mohyo-more.js';
 import zakgong from './zakgong.js';
 
+import pblogVuty from './pblog/vuty.js';
+import pblogBodcar from './pblog/bodcar.js';
+import pblogSeareal from './pblog/seareal.js';
+import pblogZakgong from './pblog/zakgong.js';
+import pblogPemily from './pblog/pemily.js';
+import pblogBebepong from './pblog/bebepong.js';
+import pblogNoridong from './pblog/noridong.js';
+import pblogMoban from './pblog/moban.js';
+import pblogMogun from './pblog/mogun.js';
+import pblogMohyo from './pblog/mohyo.js';
+import pblogMohon from './pblog/mohon.js';
+import pblogHonsu from './pblog/honsu.js';
 import blogVuty from './blog/vuty.js';
 import blogBodcar from './blog/bodcar.js';
 import blogSeareal from './blog/seareal.js';
@@ -55,6 +67,7 @@ vuty.guides = withMore(guideVuty, moreVuty); bodcar.guides = withMore(guideBodca
 moban.guides = withMore(guideMoban, moreMoban); mogun.guides = withMore(guideMogun, moreMogun); mohyo.guides = withMore(guideMohyo, moreMohyo); mohon.guides = guideMohon; honsu.guides = guideHonsu;
 
 vuty.blog = blogVuty; bodcar.blog = blogBodcar; seareal.blog = blogSeareal; zakgong.blog = blogZakgong; pemily.blog = blogPemily; bebepong.blog = blogBebepong; noridong.blog = blogNoridong; moban.blog = blogMoban; mogun.blog = blogMogun; mohyo.blog = blogMohyo; mohon.blog = blogMohon; honsu.blog = blogHonsu; // 사이트별 블로그 글 (sites/blog/<이름>.js)
+vuty.pblog = pblogVuty; bodcar.pblog = pblogBodcar; seareal.pblog = pblogSeareal; zakgong.pblog = pblogZakgong; pemily.pblog = pblogPemily; bebepong.pblog = pblogBebepong; noridong.pblog = pblogNoridong; moban.pblog = pblogMoban; mogun.pblog = pblogMogun; mohyo.pblog = pblogMohyo; mohon.pblog = pblogMohon; honsu.pblog = pblogHonsu; // 직접 쓴 인기 상품 소개 글 (sites/pblog/<이름>.js)
 
 // 사이트마다 화사한 꾸밈 (쁘띠.끄는 자기 설정 파일에 있다)
 bodcar.theme.extra = bright({ a: '#cfe3ff', b: '#d0f1ff', c: '#e1dcff', base: '#f3f8ff', line: '#d3e3ff', soft: '#e8f1ff', g1: '#0b5fff', g2: '#2f9bff', g3: '#7c5cff', glow: '11,95,255' });

@@ -512,18 +512,20 @@ function buildPBlog(p, list, hist) {
   const prices = hist.map(r => r.price), br = brandOf(p.name);
   const posText = idx >= 0 && byPrice.length >= 8 ? (() => { const cheaper = Math.round((1 - idx / (byPrice.length - 1)) * 100); return cheaper >= 50 ? `${cat} 상품 ${byPrice.length}개 중 ${idx + 1}번째로 저렴해 가격이 낮은 쪽에 속합니다.` : `${cat} 상품 ${byPrice.length}개 중 ${idx + 1}번째로 저렴해 가격이 높은 쪽에 속합니다.`; })() : '';
   const histText = hist.length >= 2 ? `${mdate(hist[0].ts)}부터 가격을 기록했고 가장 낮았던 값은 ${fmt(Math.min(...prices))}원 가장 높았던 값은 ${fmt(Math.max(...prices))}원입니다. 마지막으로 가격이 바뀐 날은 ${mdate(hist[hist.length - 1].ts)}입니다.` : hist.length === 1 ? `${mdate(hist[0].ts)}부터 가격을 기록하고 있으며 지금까지 바뀐 적은 없습니다.` : '아직 가격 기록이 충분히 쌓이지 않았습니다.';
-  const lead = `${nm} 상품을 정리했습니다. ${cat} 분야 인기 상품이며 쿠팡 판매가는 ${p.price ? fmt(p.price) + '원' : '쿠팡에서 확인'}입니다. 상품 이름에 적힌 구성과 가격 위치와 비슷한 상품 비교를 한 번에 볼 수 있게 모았습니다.`;
+  const hw = (SITE.pblog || {})[p.id]; // 직접 쓴 소개 글이 있으면 그것을 앞에 쓴다
+  const lead = hw ? `${hw.lead} 쿠팡 판매가는 ${p.price ? fmt(p.price) + '원' : '쿠팡에서 확인'}입니다.` : `${nm} 상품을 정리했습니다. ${cat} 분야 인기 상품이며 쿠팡 판매가는 ${p.price ? fmt(p.price) + '원' : '쿠팡에서 확인'}입니다. 상품 이름에 적힌 구성과 가격 위치와 비슷한 상품 비교를 한 번에 볼 수 있게 모았습니다.`;
   const desc = clean(lead).slice(0, 150);
   const tips = (GUIDE[cat] || []).slice(0, 4);
   const code = blogCodes(list).byId.get(p.id) || '';
   const shortUrl = code ? abs('/' + code) : '';
   const secs = [];
+  const hwPoints = hw && hw.points && hw.points.length ? `<section><h2>구매 전에 알아둘 점</h2><ul class="ip-tips">${hw.points.map(t => `<li>${esc(t)}</li>`).join('')}</ul><p>이 글은 상품 이름에 적힌 정보와 일반적인 상식만으로 썼습니다. 실제 구성과 사양은 쿠팡 상세 페이지에서 확인하세요.</p></section>` : '';
   secs.push(['상품 이름으로 보는 구성', specs.length ? `상품 이름에는 ${specs.map(clean).join(' 과 ')} 같은 정보가 적혀 있습니다. 실제 구성과 크기는 쿠팡 상세 페이지의 설명을 한 번 더 확인하는 것이 좋습니다.` : '상품 이름만으로는 구성이 자세히 드러나지 않습니다. 구매하기 전에 쿠팡 상세 페이지에서 구성과 크기와 사용 방법을 확인하세요.']);
   secs.push(['가격은 어느 정도인가', [p.price ? `쿠팡 판매가는 ${fmt(p.price)}원입니다.` : '', posText, unit ? `상품 이름의 용량 기준으로 단위 가격은 ${clean(unit)}으로 계산됩니다.` : '', p.rocket ? '로켓배송 표시가 있는 상품입니다.' : '', histText].filter(Boolean).join(' ')]);
   const body = `<article class="ip gd ssr" data-cat="${esc(cat)}"><nav class="crumb"><a href="/">홈</a> › <a href="/blog">블로그</a> › <span>${esc(nm)}</span></nav>
 <section><h1>${esc(nm)} 상품 소개</h1><p>${esc(lead)}</p>${p.image ? `<p><img src="${esc(p.image)}" alt="${esc(p.name)}" style="max-width:320px;width:100%;border-radius:12px" decoding="async" referrerpolicy="no-referrer"></p>` : ''}
 <p><a class="ip-cta" href="${esc(p.url)}" target="_blank" rel="sponsored nofollow noopener">쿠팡에서 최신 가격 확인하기</a></p><p class="ip-note">쿠팡 파트너스 활동의 일환으로 이에 따른 일정액의 수수료를 제공받을 수 있습니다.</p></section>
-${secs.map(([h, t]) => `<section><h2>${esc(h)}</h2><p>${esc(t)}</p></section>`).join('')}
+${hwPoints}${secs.map(([h, t]) => `<section><h2>${esc(h)}</h2><p>${esc(t)}</p></section>`).join('')}
 ${near.length ? `<section><h2>비슷한 가격대 상품</h2><ul class="ip-tips">${near.map(x => `<li><a href="${pblogUrl(x)}">${esc(shortName(x.name, 50))}</a> ${won(x.price)}</li>`).join('')}</ul></section>` : ''}
 ${tips.length ? `<section><h2>${esc(cat)} 고를 때 확인할 점</h2><ul class="ip-tips">${tips.map(t => `<li>${esc(clean(t))}</li>`).join('')}</ul>${hasGuide(cat) ? `<p><a href="${guideUrl(cat)}">${esc(cat)} 구매 가이드 전체 보기</a></p>` : ''}</section>` : ''}
 <section><h2>더 보기</h2><ul class="ip-tips"><li><a href="/item/${esc(p.id)}">이 상품의 가격 변화와 비교표</a></li><li><a href="${catUrl(cat)}">${esc(cat)} 인기 랭킹</a></li>${shortUrl ? `<li>공유용 짧은 주소 <a href="${esc(shortUrl)}">${esc(shortUrl.replace(/^https?:\/\//, ''))}</a></li>` : ''}</ul></section>
@@ -791,7 +793,7 @@ async function seo(req, env, url, ctx, h = {}) {
     const r = isStudio ? (p === '/' ? { t: 'studio' } : null) : route(p);
     if (!r) return null;
     const cache = caches.default;
-    const key = new Request(url.origin + url.pathname + '?v=188' + (r.t === 'pblog' ? 'b' : '') + '&s=' + SITE.id); // 상품 블로그 글만 따로 올려 옛 짧은 주소가 남은 저장본을 건너뛴다
+    const key = new Request(url.origin + url.pathname + '?v=188' + (r.t === 'pblog' ? 'c' : '') + '&s=' + SITE.id); // 상품 블로그 글만 따로 올려 옛 짧은 주소가 남은 저장본을 건너뛴다
     let miss = false; // 상품 목록은 읽었는데 이 상품만 없을 때
     const gone = () => new Response('<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>상품이 목록에서 빠졌어요</title><body style="font-family:sans-serif;padding:40px;line-height:1.7"><h1>이 상품은 더 이상 목록에 없어요</h1><p>판매가 끝났거나 인기 목록에서 빠진 상품입니다.</p><p><a href="/all">전체 상품 보기</a></p>', { status: 410, headers: { 'content-type': 'text/html;charset=utf-8', 'cache-control': 'public,max-age=3600', 'x-robots-tag': 'noindex' } });
     const gen = async () => {
