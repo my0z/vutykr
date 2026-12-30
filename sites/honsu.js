@@ -40,6 +40,7 @@ export default {
     "www.vutyhon.com"
   ],
   "host": "https://vutyhon.com",
+  "subId": "mogunkr",
   "redirects": [
     "honsu.zakgong.com",
     "vutyhon.kr",

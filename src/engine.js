@@ -5,8 +5,8 @@ import { goPage } from './go.js';
 import { favApi, favShare } from './fav.js';
 import { feedApi } from './feed.js';
 import { pingIndexNow } from './indexnow.js';
-// 쿠팡 파트너스 채널 ID 는 도메인(vuty.kr 처럼)으로 등록되어 있어서 subId 도 도메인으로 보낸다
-const subOf = S => String(S.subId || S.host || S.id).replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/.*$/, '');
+// 쿠팡 파트너스 채널 ID 는 도메인에서 점을 뺀 값(vutykr 처럼)으로 등록한다 · 10개까지만 만들 수 있어 mohh zonsal vutyhon 은 mogunkr 하나를 같이 쓴다
+const subOf = S => String(S.subId || S.host || S.id).replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/.*$/, '').replace(/\./g, ''); // 채널 아이디는 점 없이 등록하므로 점을 뺀다
 // 이미 만들어 둔 링크는 이동할 때 subid 값을 도메인으로 바꿔 준다
 const reSub = (u, S) => /[?&]subid=/i.test(u) ? u.replace(/([?&]subid=)[^&]*/i, '$1' + encodeURIComponent(subOf(S))) : u;
 
@@ -72,7 +72,7 @@ const searchUrl = q => `https://www.coupang.com/np/search?component=&q=${encodeU
 async function searchLink(env, q) {
   const target = searchUrl(q);
   if (!env.COUPANG_ACCESS_KEY || !env.COUPANG_SECRET_KEY) return target;
-  const cache = caches.default, key = new Request('https://deeplink.local/d/' + encodeURIComponent(q));
+  const cache = caches.default, key = new Request('https://deeplink.local/e/' + encodeURIComponent(q) + '/' + subOf(SITE));
   const hit = await cache.match(key);
   if (hit) return hit.text();
   const G = env.G || env.DATA, hour = Math.floor(Date.now() / 3600e3);
