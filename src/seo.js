@@ -469,6 +469,26 @@ ${list.length ? `<section><h2>상품 소개 글</h2><ul class="ip-tips">${list.s
 
 // 상품마다 있는 블로그 글 (/blog/p-<상품번호>): 상품 이름과 가격과 가격 기록과 비슷한 상품으로 사실만 풀어 쓴다 · 글에는 쉼표와 효능 표현을 쓰지 않는다
 const pblogUrl = p => '/blog/p-' + p.id;
+// 블로그 글 짧은 주소: 사이트/<4자리 코드> · 영문 대소문자와 숫자가 섞이고 대문자가 반드시 하나 들어가 소문자만 쓰는 쿠팡 단축 주소와 겹치지 않는다 · 상품마다 고정된 무작위 모양
+const B62 = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+function h32(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } h ^= h >>> 13; h = Math.imul(h, 0x5bd1e995); h ^= h >>> 15; return h >>> 0; }
+function blogCodeOf(id, salt) {
+  let n = h32(SITE.id + '|' + id + '|' + salt), c = '';
+  for (let i = 0; i < 4; i++) { c += B62[n % 62]; n = Math.floor(n / 62); }
+  if (!/[A-Z]/.test(c)) c = B62[10 + (h32(c + salt) % 26)] + c.slice(1);
+  return c;
+}
+const codeMaps = new WeakMap();
+function blogCodes(list) { // 같은 코드가 겹치면 번호 순서가 앞선 상품이 코드를 갖고 나머지는 다시 뽑는다
+  let m = codeMaps.get(list); if (m) return m;
+  const byCode = new Map(), byId = new Map();
+  for (const p of [...new Map(list.map(x => [x.id, x])).values()].sort((a, b) => String(a.id).localeCompare(String(b.id), 'en', { numeric: true }))) {
+    let salt = 0, c; do { c = blogCodeOf(p.id, salt++); } while (byCode.has(c) && salt < 50);
+    byCode.set(c, p); byId.set(p.id, c);
+  }
+  m = { byCode, byId }; codeMaps.set(list, m); return m;
+}
+
 const shortName = (n, k = 40) => { const t = String(n || '').replace(/[,，]/g, ' ').replace(/\s+/g, ' ').trim(); return t.length > k ? t.slice(0, k - 1) + '…' : t; };
 const clean = t => String(t).replace(/[,，]/g, ' ').replace(/\s{2,}/g, ' ');
 function specsOf(name) { // 상품 이름에 적힌 구성 정보를 뽑는다
@@ -495,8 +515,8 @@ function buildPBlog(p, list, hist) {
   const lead = `${nm} 상품을 정리했습니다. ${cat} 분야 인기 상품이며 쿠팡 판매가는 ${p.price ? fmt(p.price) + '원' : '쿠팡에서 확인'}입니다. 상품 이름에 적힌 구성과 가격 위치와 비슷한 상품 비교를 한 번에 볼 수 있게 모았습니다.`;
   const desc = clean(lead).slice(0, 150);
   const tips = (GUIDE[cat] || []).slice(0, 4);
-  const code = /^\/[a-z0-9]{4}$/.test(p.url || '') ? p.url.slice(1) : '';
-  const shortUrl = code ? abs('/b/' + code) : '';
+  const code = blogCodes(list).byId.get(p.id) || '';
+  const shortUrl = code ? abs('/' + code) : '';
   const secs = [];
   secs.push(['상품 이름으로 보는 구성', specs.length ? `상품 이름에는 ${specs.map(clean).join(' 과 ')} 같은 정보가 적혀 있습니다. 실제 구성과 크기는 쿠팡 상세 페이지의 설명을 한 번 더 확인하는 것이 좋습니다.` : '상품 이름만으로는 구성이 자세히 드러나지 않습니다. 구매하기 전에 쿠팡 상세 페이지에서 구성과 크기와 사용 방법을 확인하세요.']);
   secs.push(['가격은 어느 정도인가', [p.price ? `쿠팡 판매가는 ${fmt(p.price)}원입니다.` : '', posText, unit ? `상품 이름의 용량 기준으로 단위 가격은 ${clean(unit)}으로 계산됩니다.` : '', p.rocket ? '로켓배송 표시가 있는 상품입니다.' : '', histText].filter(Boolean).join(' ')]);
@@ -755,6 +775,10 @@ async function seo(req, env, url, ctx, h = {}) {
       const dr = dall.map(x => ({ name: x.p.name.slice(0, 60), old: x.old, cur: x.cur, pct: x.pct, rocket: x.p.rocket === 1, image: x.p.image || '', url: abs('/item/' + x.p.id) }));
       return new Response(JSON.stringify({ site: SITE.id, name: SITE.name, host: SITE.host, drops: dr, picks: pk, theme: { p1: SITE.theme.light.p1, p2: SITE.theme.light.p2, soft: SITE.theme.light.soft || SITE.theme.light.bg, ink: SITE.theme.light.ink, bg: SITE.theme.light.line } }), { headers: { 'content-type': 'application/json', 'cache-control': 'public,max-age=900', 'access-control-allow-origin': '*' } });
     }
+    if (/^\/[A-Za-z0-9]{4}$/.test(p) && /[A-Z]/.test(p)) { // 블로그 글 짧은 주소: 사이트/<4자리 코드> (대소문자를 구분한다)
+      const dd = await (h.products ? h.products(env) : load(env)); const pr = blogCodes(rfirst((dd && dd.products) || [])).byCode.get(p.slice(1));
+      if (!pr) return null;
+      return new Response(null, { status: 301, headers: { location: abs('/blog/p-' + pr.id), 'cache-control': 'public,max-age=3600', 'x-robots-tag': 'noindex' } }); }
     { const sm = p.match(/^\/b\/([a-z0-9]{4})$/); if (sm) { // 블로그 글 짧은 주소: 상품의 4자리 코드로 그 상품 블로그 글에 이동한다
         const dd = await (h.products ? h.products(env) : load(env)); const pr = ((dd && dd.products) || []).find(x => x.url === '/' + sm[1]);
         if (!pr) return new Response('Not found', { status: 404, headers: headers('text/plain;charset=utf-8', 60) });
