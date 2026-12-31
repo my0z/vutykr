@@ -44,12 +44,15 @@ async function productCandidates(id) {
   return (Array.isArray(list) ? list : (list.products || [])).filter(x => x.url && x.image && x.name && x.price > 0 && !done.has(host + x.url)).map(x => ({ ...x, host, u: host + x.url }));
 }
 function composeProduct(x) {
-  const name = clean(x.name).slice(0, 70).trim(), link = x.u;
-  return { text: `${name}\n가격 ${won(x.price)}\n\n쿠팡에서 확인하기\n${link}\n${link}\n${link}\n\n${DISCLOSE}`, image: x.image };
+  const name = clean(x.name).slice(0, 80).trim(), link = x.u;
+  const cat = x.category ? clean(x.category) : '';
+  const main = `${name}\n${cat ? cat + ' 분야 인기 상품입니다\n' : ''}쿠팡 판매가 ${won(x.price)}\n구매 전에 상품 구성과 크기를 확인하세요\n\n상품 링크는 댓글에 있습니다`;
+  const reply = `쿠팡에서 확인하기\n${link}\n${link}\n${link}\n\n${DISCLOSE}`;
+  return { text: main, reply, image: x.image };
 }
-async function post(text, image) {
+async function post(text, image, replyTo) {
   const H = { authorization: `Bearer ${TOKEN}`, 'content-type': 'application/x-www-form-urlencoded' };
-  const a = await fetch('https://graph.threads.net/v1.0/me/threads', { method: 'POST', headers: H, body: new URLSearchParams(image ? { media_type: 'IMAGE', image_url: image, text } : { media_type: 'TEXT', text }) });
+  const a = await fetch('https://graph.threads.net/v1.0/me/threads', { method: 'POST', headers: H, body: new URLSearchParams({ ...(image ? { media_type: 'IMAGE', image_url: image } : { media_type: 'TEXT' }), text, ...(replyTo ? { reply_to_id: replyTo } : {}) }) });
   const aj = await a.json(); if (!a.ok || !aj.id) throw new Error('만들기 ' + a.status + ' ' + JSON.stringify(aj).slice(0, 200));
   await sleep(image ? 12000 : 6000);
   const b = await fetch('https://graph.threads.net/v1.0/me/threads_publish', { method: 'POST', headers: H, body: new URLSearchParams({ creation_id: aj.id }) });
@@ -63,16 +66,16 @@ let made = 0;
 for (const id of ids) {
   if (made >= COUNT) break;
   try {
-    let text = null, image = '', key = '';
+    let text = null, image = '', key = '', reply = '';
     if (MODE === 'guide') {
       for (const c of (await candidates(id)).slice(0, 5)) { text = await compose(c); if (text && text.length <= 480) { key = c.u; break; } text = null; }
     } else {
       const x = (await productCandidates(id))[0];
-      if (x) { ({ text, image } = composeProduct(x)); key = x.u; }
+      if (x) { ({ text, image, reply } = composeProduct(x)); key = x.u; }
     }
     if (!text) continue;
-    console.log(`--- ${id}${image ? ' [사진 ' + image + ']' : ''}\n${text}`);
-    if (!DRY) { const pid = await post(text, image); log.push({ u: key, s: id, t: Date.now(), id: pid }); await kvPut('threads:posted', JSON.stringify(log.slice(-2000))); console.log('올림', pid); }
+    console.log(`--- ${id}\n${text}${reply ? '\n  [댓글' + (image ? ' + 사진 ' + image : '') + ']\n' + reply : ''}`);
+    if (!DRY) { const pid = await post(text, MODE === 'guide' ? image : '', ''); if (reply) { await sleep(4000); await post(reply, image, pid); } log.push({ u: key, s: id, t: Date.now(), id: pid }); await kvPut('threads:posted', JSON.stringify(log.slice(-2000))); console.log('올림', pid); }
     made++;
   } catch (e) { console.log('실패', id, e.message); }
 }
