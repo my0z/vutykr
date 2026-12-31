@@ -18,6 +18,11 @@ export const skins = {
     + '.sh{justify-content:center;flex-direction:column;align-items:center;gap:6px;margin-bottom:18px}.sh h2::before{content:"❀ ";color:#e79ab8;font-size:.8em}.sh h2::after{content:" ❀";color:#9db4ff;font-size:.8em}.sh a{font-size:.8rem}'
     + '.icons i{background:#fff;border:1px solid var(--line);border-radius:50%}.icons a:hover i{background:var(--soft);transform:scale(1.06)}.wrap{padding-top:26px}',
 
+  // 여행짐 — 가볍고 산뜻한 여행 분위기 (둥근 고딕 + 맑은 청록)
+  trip: font('Gothic A1', 'Gothic+A1:wght@400;600;800') + ff('Gothic A1')
+    + `${HEAD}{letter-spacing:-.02em;font-weight:800}.logo{font-size:1.85rem;font-weight:800}.sh h2{font-size:1.35rem}`
+    + '.pc,.box,.item,.band,.ip-top,.ip section,.icons,.faq details,.tile,.car{border-radius:16px}.chip,.btn,.more{border-radius:999px}',
+
   // 혼수담 — 차분한 신혼 분위기 (가는 명조 + 샴페인 금빛 이중선 + 작은 모서리 + 가운데 정렬 제목)
   honsu: font('Nanum Myeongjo', 'Nanum+Myeongjo:wght@400;700;800') + ff('Nanum Myeongjo')
     + `${HEAD}{letter-spacing:-.02em;font-weight:700}.logo{font-size:1.85rem;font-weight:800}.sh h2{font-size:1.35rem}`
@@ -131,7 +136,7 @@ export const skins = {
 // 모든 사이트: 인물(테두리를 딴 실사 컷아웃 public/people/<사이트>.webp)은 글자 앞(왼쪽) 아이콘은 글자 뒤(오른쪽)에 2배 크기로 아래쪽은 투명 그라데이션
 for (const k of Object.keys(skins)) skins[k] += `.head .logo{display:inline-flex;align-items:center;position:relative;z-index:3}.head .logo .nm{font-style:normal;order:1;white-space:nowrap}.head .logo>span{order:2;display:inline-flex}.head .logo .mk{width:2.5em;height:2.5em;margin:0 0 0 .2em;vertical-align:baseline;filter:drop-shadow(0 3px 4px rgba(0,0,0,.18))}.head .logo::before{content:"";order:0;flex:none;align-self:flex-start;width:162px;height:168px;margin:-10px 10px -40px 0;background:var(--pp,url("/people/${k}.webp")) center bottom/contain no-repeat;-webkit-mask-image:linear-gradient(#000 55%,transparent 98%);mask-image:linear-gradient(#000 55%,transparent 98%);filter:drop-shadow(0 4px 6px rgba(0,0,0,.18))}@media(max-width:760px){.head .logo::before{width:105px;height:114px;margin:-12px 6px -30px 0}}`;
 const ring = (r, c) => Array.from({ length: 16 }, (_, i) => `${(Math.cos(i * Math.PI / 8) * r).toFixed(1)}px ${(Math.sin(i * Math.PI / 8) * r).toFixed(1)}px 0 ${c}`).join(',');
-const RING = { bebepong: '#7c5cfc', bodcar: '#0c5cfc', moban: '#e44c2c', mogun: '#0c948c', mohon: '#fc5484', mohyo: '#dc2c74', noridong: '#fc7c44', pemily: '#10a048', seareal: '#0080c8', vuty: '#d97aa0', zakgong: '#ec5c0c', honsu: '#9a6b4f' };
+const RING = { bebepong: '#7c5cfc', bodcar: '#0c5cfc', moban: '#e44c2c', mogun: '#0c948c', mohon: '#fc5484', mohyo: '#dc2c74', noridong: '#fc7c44', pemily: '#10a048', seareal: '#0080c8', vuty: '#d97aa0', zakgong: '#ec5c0c', honsu: '#9a6b4f', trip: '#0e7490' };
 // 모든 사이트 공통: 인물 사진 1.5배(레이아웃 간격은 그대로 transform) 로고 글자 1.5배와 이중 테두리(안쪽 흰색 바깥 사이트색) 윗줄 안내 문구는 오른쪽으로
 for (const k of Object.keys(skins)) skins[k] += `.head .logo::before{transform:scale(1.5);transform-origin:40% 100%}.head .logo .nm{position:relative;z-index:2;font-size:1.5em;text-shadow:${ring(2, '#fff')},${ring(4.5, RING[k] || '#334')}}.topbar .in{justify-content:flex-end;gap:24px}` + (k === 'seareal' ? '' : '@media(max-width:760px){.head .logo .nm{font-size:1.1em}}');
 skins.seareal += `.head .logo::before{-webkit-mask-image:none;mask-image:none}`; // seareal 은 바다 사진 원형이라 아래쪽 투명 그라데이션을 끈다

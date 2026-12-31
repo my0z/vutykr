@@ -39,7 +39,7 @@ function bind(env, site) {
 }
 
 // 메일 구독 띠: usb.kr 의 sub.js 한 줄을 HTML 페이지 끝에 붙인다 (usb.kr 쪽에서 허용한 도메인만 · 관리자와 이동 화면은 제외)
-const SUB_SITES = new Set(['vuty', 'bodcar', 'seareal', 'zakgong', 'pemily', 'noridong', 'bebepong', 'moban', 'mogun', 'mohyo', 'mohon', 'honsu']);
+const SUB_SITES = new Set(['vuty', 'bodcar', 'seareal', 'zakgong', 'pemily', 'noridong', 'bebepong', 'moban', 'mogun', 'mohyo', 'mohon', 'honsu', 'trip']);
 // 구독 띠 색을 사이트 대표색(theme.light.p1)에 맞춘다 (sub.js 의 기본 보라색을 덮어쓴다)
 const subCss = (site) => {
   const c = (site.theme && site.theme.light && site.theme.light.p1) || '';

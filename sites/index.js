@@ -8,6 +8,7 @@ import mogun from './mogun.js';
 import mohyo from './mohyo.js';
 import mohon from './mohon.js';
 import honsu from './honsu.js';
+import trip from './trip.js';
 import bebepong from './bebepong.js';
 import pemily from './pemily.js';
 import bright from './bright.js';
@@ -25,6 +26,7 @@ import guideMogun from './guides/mogun.js';
 import guideMohyo from './guides/mohyo.js';
 import guideMohon from './guides/mohon.js';
 import guideHonsu from './guides/honsu.js';
+import guideTrip from './guides/trip.js';
 import polls from './polls.js';
 import moreVuty from './guides/vuty-more.js';
 import moreBodcar from './guides/bodcar-more.js';
@@ -48,6 +50,7 @@ import pblogMogun from './pblog/mogun.js';
 import pblogMohyo from './pblog/mohyo.js';
 import pblogMohon from './pblog/mohon.js';
 import pblogHonsu from './pblog/honsu.js';
+import pblogTrip from './pblog/trip.js';
 import blogVuty from './blog/vuty.js';
 import blogBodcar from './blog/bodcar.js';
 import blogSeareal from './blog/seareal.js';
@@ -60,14 +63,15 @@ import blogMogun from './blog/mogun.js';
 import blogMohyo from './blog/mohyo.js';
 import blogMohon from './blog/mohon.js';
 import blogHonsu from './blog/honsu.js';
+import blogTrip from './blog/trip.js';
 
 // 분야별 구매 가이드 글을 각 사이트 설정에 붙인다 (새 사이트는 sites/guides/<이름>.js 를 만들고 여기에 한 줄을 더한다)
 const withMore = (g, more) => { for (const [c, v] of Object.entries(g)) v.sections = [...v.sections, ...(more[c] || [])]; return g; };
 vuty.guides = withMore(guideVuty, moreVuty); bodcar.guides = withMore(guideBodcar, moreBodcar); seareal.guides = withMore(guideSeareal, moreSeareal); zakgong.guides = withMore(guideZakgong, moreZakgong); pemily.guides = guidePemily; bebepong.guides = guideBebepong; noridong.guides = withMore(guideNoridong, moreNoridong);
-moban.guides = withMore(guideMoban, moreMoban); mogun.guides = withMore(guideMogun, moreMogun); mohyo.guides = withMore(guideMohyo, moreMohyo); mohon.guides = guideMohon; honsu.guides = guideHonsu;
+moban.guides = withMore(guideMoban, moreMoban); mogun.guides = withMore(guideMogun, moreMogun); mohyo.guides = withMore(guideMohyo, moreMohyo); mohon.guides = guideMohon; honsu.guides = guideHonsu; trip.guides = guideTrip;
 
-vuty.blog = blogVuty; bodcar.blog = blogBodcar; seareal.blog = blogSeareal; zakgong.blog = blogZakgong; pemily.blog = blogPemily; bebepong.blog = blogBebepong; noridong.blog = blogNoridong; moban.blog = blogMoban; mogun.blog = blogMogun; mohyo.blog = blogMohyo; mohon.blog = blogMohon; honsu.blog = blogHonsu; // 사이트별 블로그 글 (sites/blog/<이름>.js)
-vuty.pblog = pblogVuty; bodcar.pblog = pblogBodcar; seareal.pblog = pblogSeareal; zakgong.pblog = pblogZakgong; pemily.pblog = pblogPemily; bebepong.pblog = pblogBebepong; noridong.pblog = pblogNoridong; moban.pblog = pblogMoban; mogun.pblog = pblogMogun; mohyo.pblog = pblogMohyo; mohon.pblog = pblogMohon; honsu.pblog = pblogHonsu; // 직접 쓴 인기 상품 소개 글 (sites/pblog/<이름>.js)
+vuty.blog = blogVuty; bodcar.blog = blogBodcar; seareal.blog = blogSeareal; zakgong.blog = blogZakgong; pemily.blog = blogPemily; bebepong.blog = blogBebepong; noridong.blog = blogNoridong; moban.blog = blogMoban; mogun.blog = blogMogun; mohyo.blog = blogMohyo; mohon.blog = blogMohon; honsu.blog = blogHonsu; trip.blog = blogTrip; // 사이트별 블로그 글 (sites/blog/<이름>.js)
+vuty.pblog = pblogVuty; bodcar.pblog = pblogBodcar; seareal.pblog = pblogSeareal; zakgong.pblog = pblogZakgong; pemily.pblog = pblogPemily; bebepong.pblog = pblogBebepong; noridong.pblog = pblogNoridong; moban.pblog = pblogMoban; mogun.pblog = pblogMogun; mohyo.pblog = pblogMohyo; mohon.pblog = pblogMohon; honsu.pblog = pblogHonsu; trip.pblog = pblogTrip; // 직접 쓴 인기 상품 소개 글 (sites/pblog/<이름>.js)
 
 // 사이트마다 화사한 꾸밈 (쁘띠.끄는 자기 설정 파일에 있다)
 bodcar.theme.extra = bright({ a: '#cfe3ff', b: '#d0f1ff', c: '#e1dcff', base: '#f3f8ff', line: '#d3e3ff', soft: '#e8f1ff', g1: '#0b5fff', g2: '#2f9bff', g3: '#7c5cff', glow: '11,95,255' });
@@ -84,14 +88,15 @@ mogun.theme.extra = bright({ a: '#c8f1ea', b: '#d6f5e0', c: '#dcecff', base: '#f
 mohyo.theme.extra = bright({ a: '#ffd6e6', b: '#ffecc2', c: '#e6dcff', base: '#fff5f9', line: '#fbd5e3', soft: '#ffe6f0', g1: '#db2777', g2: '#f472b6', g3: '#f59e0b', glow: '219,39,119' });
 vuty.partner = 'honsu'; honsu.partner = 'vuty'; // 서로의 배너를 70% 확률로 보여 준다 (src/shell.js · public/index.html)
 vuty.theme.extra = bright({ a: '#fde4ee', b: '#e4ecff', c: '#f0e9ff', base: '#fcfcff', line: '#e9e9f7', soft: '#f5f2fc', g1: '#e58bad', g2: '#b7c6ff', g3: '#d8c7f5', glow: '217,122,160' });
+trip.theme.extra = bright({ a: '#c9edf5', b: '#fdf0d5', c: '#dcebff', base: '#f4fbfd', line: '#cfe8ee', soft: '#e3f4f8', g1: '#0e7490', g2: '#38bdf8', g3: '#f59e0b', glow: '14,116,144' });
 mohon.theme.extra = bright({ a: '#ffd9e5', b: '#fff1b5', c: '#cdf3ea', base: '#fffaf3', line: '#ffe3d1', soft: '#ffeef3', g1: '#ff4f81', g2: '#ffb02e', g3: '#2ec4b6', glow: '255,79,129' });
 
-for (const [k, v] of Object.entries({ vuty, bodcar, seareal, zakgong, pemily, bebepong, noridong, moban, mogun, mohyo, mohon, honsu })) v.theme.skin = skins[k];
-export const SITES = { vuty, bodcar, seareal, zakgong, pemily, bebepong, noridong, moban, mogun, mohyo, mohon, honsu };
+for (const [k, v] of Object.entries({ vuty, bodcar, seareal, zakgong, pemily, bebepong, noridong, moban, mogun, mohyo, mohon, honsu, trip })) v.theme.skin = skins[k];
+export const SITES = { vuty, bodcar, seareal, zakgong, pemily, bebepong, noridong, moban, mogun, mohyo, mohon, honsu, trip };
 for (const [id, l] of Object.entries(polls)) if (SITES[id]) SITES[id].polls = l; // 사이트별 오늘의 투표 질문
 // 광고 (승인받은 뒤 ID만 넣으면 켜진다 · 비어 있으면 아무것도 나오지 않는다)
 // adsense: 'ca-pub-숫자' 한 개로 모든 사이트 · adfit: 사이트마다 광고 단위 'DAN-...' (PC용 728x90 · 모바일용 320x100)
-export const ADS = { adsense: 'ca-pub-2288471568694039', adfit: { vuty: {}, bodcar: {}, seareal: {}, zakgong: {}, pemily: {}, bebepong: {}, noridong: {}, moban: {}, mogun: {}, mohyo: {}, mohon: {}, honsu: {} } };
+export const ADS = { adsense: 'ca-pub-2288471568694039', adfit: { vuty: {}, bodcar: {}, seareal: {}, zakgong: {}, pemily: {}, bebepong: {}, noridong: {}, moban: {}, mogun: {}, mohyo: {}, mohon: {}, honsu: {}, trip: {} } };
 
 // 사이트마다 홈페이지와 영상 제작 안내 페이지를 하위 주소로 연다 (예: studio.vuty.kr)
 const STUDIO = { vuty: 'studio', bodcar: 'garage', seareal: 'harbor', zakgong: 'works', pemily: 'lab', bebepong: 'nest', noridong: 'play', moban: 'table', mogun: 'care', mohyo: 'with', mohon: 'home', honsu: 'bride' };

@@ -63,6 +63,14 @@ export const EN = {
     웨딩소품: ['wedding photo props', 'a bridal bouquet', 'a balloon garland'], 신혼여행: ['a travel suitcase', 'a passport cover', 'a travel adapter'],
     신혼가전: ['a dishwasher', 'a robot vacuum cleaner', 'an electric rice cooker'], 신혼침구식기: ['a bedding comforter set', 'a ceramic dinnerware set', 'a stack of white towels'],
   },
+  trip: {
+    캐리어: ['a carry on suitcase', 'a hard shell suitcase', 'a luggage cover'], 여행가방: ['a travel backpack', 'a small crossbody bag', 'a waist bag'],
+    파우치정리: ['packing pouches', 'a vacuum compression bag', 'a passport holder'], 충전어댑터: ['a universal travel adapter', 'a portable power bank', 'a charging cable'],
+    편안한이동: ['a neck pillow', 'a sleep eye mask', 'ear plugs'], 여행세면: ['a travel toiletry kit', 'small travel bottles', 'a compact towel'],
+    우산우비: ['a compact folding umbrella', 'a rain poncho', 'a waterproof phone pouch'], 카메라촬영: ['a mini tripod', 'a selfie stick', 'an action camera'],
+    아이동반: ['a lightweight stroller', 'a baby carrier', 'a kids travel backpack'], 캠핑소품: ['a camping lantern', 'a folding camp chair', 'a picnic mat'],
+    여행편의: ['a luggage lock', 'a portable luggage scale', 'a neck wallet'],
+  },
   mohon: {
     '1인주방': ['a small rice cooker', 'a compact air fryer', 'an electric kettle'], 주방용품: ['a set of food storage containers', 'a non stick frying pan', 'kitchen utensils set'],
     소형가전: ['a cordless stick vacuum', 'a small desk fan circulator', 'a compact dehumidifier'], 수납정리: ['plastic storage boxes', 'a clothes rack hanger', 'a metal storage shelf'],
