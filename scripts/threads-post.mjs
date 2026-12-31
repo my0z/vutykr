@@ -58,7 +58,7 @@ function composeProduct(x) {
     `${nm}\n${cat} 인기 목록에 올라와 있길래 정리해봤어요\n쿠팡 기준 ${pr}\n사이즈나 수량은 상세페이지에서 꼭 확인해보세요\n댓글에 링크 남겨요`,
     `오늘 챙겨본 ${cat} 상품이에요\n${nm}\n지금 가격은 ${pr}\n궁금하면 댓글 링크에서 확인해보세요`
   ];
-  const reply = `쿠팡에서 확인하기\n${link}\n${link}\n${link}\n\n${DISCLOSE}`;
+  const reply = `${DISCLOSE}\n\n${link}\n${link}\n${link}`;
   return { text: T[h % T.length], reply, image: x.image };
 }
 async function post(text, image, replyTo) {
