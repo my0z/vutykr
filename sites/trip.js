@@ -1,4 +1,4 @@
-// 여행짐 사이트 설정 — 이 파일 하나만 고치면 이 사이트의 이름과 분야와 검색어와 색상이 바뀝니다 (임시 주소 trip.usb.kr · 정식 도메인이 정해지면 domains 와 host 와 wrangler routes 를 바꾼다)
+// 여행짐 사이트 설정 — 이 파일 하나만 고치면 이 사이트의 이름과 분야와 검색어와 색상이 바뀝니다 (임시 주소 trip.zakgong.com · 정식 도메인이 정해지면 domains 와 host 와 wrangler routes 를 바꾼다)
 export default {
   "id": "trip",
   "verify": {},
@@ -36,9 +36,9 @@ export default {
   ],
   "strict": true,
   "domains": [
-    "trip.usb.kr"
+    "trip.zakgong.com"
   ],
-  "host": "https://trip.usb.kr",
+  "host": "https://trip.zakgong.com",
   "subId": "tourring",
   "redirects": [],
   "contact": "help@zakgong.com",

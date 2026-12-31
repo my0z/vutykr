@@ -15,7 +15,7 @@ routes = [
   { pattern = "with.mohh.kr", custom_domain = true },
   { pattern = "home.zonsal.com", custom_domain = true },
   { pattern = "bride.vutyhon.com", custom_domain = true },
-  { pattern = "trip.usb.kr", custom_domain = true },
+  { pattern = "trip.zakgong.com", custom_domain = true },
   { pattern = "vuty.kr", custom_domain = true },
   { pattern = "www.vuty.kr", custom_domain = true },
   { pattern = "bodcar.com", custom_domain = true },
