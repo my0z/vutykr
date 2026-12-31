@@ -49,7 +49,7 @@ async function productCandidates(id) {
   return (Array.isArray(list) ? list : (list.products || [])).filter(x => x.url && x.image && x.name && x.price > 0 && !done.has(host + x.url)).map(x => ({ ...x, host, u: host + x.url, cu: LINKS[x.url.slice(1, 5)] ? reSub(LINKS[x.url.slice(1, 5)].u, SITES[id]) : '' })).filter(x => /^https:\/\/[a-z.]*coupang\.com\//.test(x.cu));
 }
 function composeProduct(x) {
-  const full = clean(x.name), link = x.cu;
+  const full = clean(x.name), link = x.u;
   const nm = full.length > 50 ? full.slice(0, 50).replace(/\s\S*$/, '') : full;
   const cat = x.category ? clean(x.category) : '이 분야', pr = won(x.price);
   let h = 0; for (const ch of link) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
