@@ -44,11 +44,18 @@ async function productCandidates(id) {
   return (Array.isArray(list) ? list : (list.products || [])).filter(x => x.url && x.image && x.name && x.price > 0 && !done.has(host + x.url)).map(x => ({ ...x, host, u: host + x.url }));
 }
 function composeProduct(x) {
-  const name = clean(x.name).slice(0, 80).trim(), link = x.u;
-  const cat = x.category ? clean(x.category) : '';
-  const main = `${name}\n${cat ? cat + ' 분야 인기 상품입니다\n' : ''}쿠팡 판매가 ${won(x.price)}\n구매 전에 상품 구성과 크기를 확인하세요\n\n상품 링크는 댓글에 있습니다`;
+  const full = clean(x.name), link = x.u;
+  const nm = full.length > 50 ? full.slice(0, 50).replace(/\s\S*$/, '') : full;
+  const cat = x.category ? clean(x.category) : '이 분야', pr = won(x.price);
+  let h = 0; for (const ch of link) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  const T = [
+    `${nm}\n요즘 ${cat} 찾는 분들이 많이 보는 상품이에요\n지금 쿠팡에서 ${pr}\n구성이랑 크기는 한 번 더 확인하고 고르세요\n링크는 댓글에 달아둘게요`,
+    `${cat} 보다가 눈에 들어와서 가져왔어요\n${nm}\n가격은 ${pr} 정도예요\n후기랑 구성 꼼꼼히 보고 결정하면 좋아요\n링크는 댓글에 있어요`,
+    `${nm}\n${cat} 인기 목록에 올라와 있길래 정리해봤어요\n쿠팡 기준 ${pr}\n사이즈나 수량은 상세페이지에서 꼭 확인해보세요\n댓글에 링크 남겨요`,
+    `오늘 챙겨본 ${cat} 상품이에요\n${nm}\n지금 가격은 ${pr}\n궁금하면 댓글 링크에서 확인해보세요`
+  ];
   const reply = `쿠팡에서 확인하기\n${link}\n${link}\n${link}\n\n${DISCLOSE}`;
-  return { text: main, reply, image: x.image };
+  return { text: T[h % T.length], reply, image: x.image };
 }
 async function post(text, image, replyTo) {
   const H = { authorization: `Bearer ${TOKEN}`, 'content-type': 'application/x-www-form-urlencoded' };
