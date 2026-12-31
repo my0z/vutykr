@@ -37,7 +37,7 @@ async function compose(c) {
 // 상품 글: 사진과 상품 이름과 가격과 쿠팡 링크(우리 사이트 이동 주소) 3번과 쿠팡 파트너스 고지 문구
 const won = n => n >= 10000 ? (Math.round(n / 1000) / 10) + '만원' : n + '원';
 const DISCLOSE = '이 포스팅은 쿠팡 파트너스 활동의 일환으로 수수료를 받습니다';
-const subOf = S => String(S.subId || S.host || S.id).replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/.*$/, '').replace(/\./g, '');
+const subOf = S => String(S.subId || 'shopping');
 // 쿠팡 원래 주소에서 필요한 값만 남기고 채널 아이디(subid)를 사이트 것으로 넣는다
 const reSub = (u, S) => { try { const x = new URL(u); if (!/coupang\.com$/.test(x.hostname)) return u; const o = new URL(x.origin + x.pathname); for (const k of ['lptag', 'pageKey', 'itemId', 'vendorItemId']) if (x.searchParams.get(k)) o.searchParams.set(k, x.searchParams.get(k)); o.searchParams.set('subid', subOf(S)); return o.toString(); } catch (e) { return u; } };
 let LINKS = null;

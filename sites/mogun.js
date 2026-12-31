@@ -40,7 +40,7 @@ export default {
     "www.mogun.kr"
   ],
   "host": "https://mogun.kr",
-  "subId": "mogunkrr",
+  "subId": "shopping",
   "redirects": ["mogun.zakgong.com"],
   "contact": "help@zakgong.com",
   "name": "모두의 건강",

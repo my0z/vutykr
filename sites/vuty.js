@@ -10,7 +10,7 @@ export default {
   strict: true, // 분류 규칙이 있는 분야는 상품 이름에 그 단어가 있을 때만 담는다
   domains: ['vuty.kr', 'www.vuty.kr'],
   host: 'https://vuty.kr',
-  subId: 'vutykkrr', // 쿠팡 채널 아이디 (8자 이상)
+  subId: 'shopping', // 쿠팡 채널 아이디 (8자 이상)
   name: '쁘띠.끄',
   mark: '✦', // 로고 앞에 붙는 표시
   icon: '🌸', // 브라우저 탭 아이콘

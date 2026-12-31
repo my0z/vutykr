@@ -39,7 +39,7 @@ export default {
     "trip.usb.kr"
   ],
   "host": "https://trip.usb.kr",
-  "subId": "mogunkrr",
+  "subId": "tourring",
   "redirects": [],
   "contact": "help@zakgong.com",
   "name": "여행짐",
