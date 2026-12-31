@@ -432,9 +432,14 @@ ${similar.length ? `<section><h2>같은 카테고리의 다른 상품</h2><div c
   };
 }
 
+// 상품 카드 목록 (사진과 이름과 가격과 쿠팡 버튼) · 글 안에서 쓴다
+const PC_CSS = '<style>.pcg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:12px 0;padding:0;list-style:none}.pcg li{border:1px solid #e5e7eb;border-radius:14px;overflow:hidden;background:#fff;display:flex;flex-direction:column}.pcg img{width:100%;aspect-ratio:1/1;object-fit:cover;background:#f3f4f6}.pcg .pn{display:block;padding:8px 10px 0;font-size:.86rem;line-height:1.4;color:inherit;text-decoration:none;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.pcg .pp{padding:4px 10px;font-weight:800}.pcg .pb{margin:auto 10px 10px;padding:8px;border-radius:10px;background:#ffd84d;color:#222;text-align:center;font-weight:800;font-size:.84rem;text-decoration:none}</style>';
+const prodCards = items => items.length ? `${PC_CSS}<ul class="pcg">${items.map(p => `<li>${p.image ? `<a href="${esc(p.url)}" target="_blank" rel="sponsored nofollow noopener"><img src="${esc(p.image)}" alt="${esc(shortName(p.name, 40))}" loading="lazy" decoding="async" referrerpolicy="no-referrer"></a>` : ''}<a class="pn" href="${esc(p.url)}" target="_blank" rel="sponsored nofollow noopener">${esc(shortName(p.name, 60))}</a><span class="pp">${won(p.price)}</span><a class="pb" href="${esc(p.url)}" target="_blank" rel="sponsored nofollow noopener">쿠팡에서 보기</a></li>`).join('')}</ul>` : '';
+const DISCLOSE = '<p class="ip-note">쿠팡 파트너스 활동의 일환으로 이에 따른 일정액의 수수료를 제공받을 수 있습니다.</p>';
+
 function buildGuide(c, list) {
   const g = SITE.guides[c];
-  const items = list.filter(p => p.category === c).slice(0, 10);
+  const items = list.filter(p => p.category === c).slice(0, 12);
   const others = Object.keys(SITE.guides).filter(k => k !== c);
   const title = `${c} 구매 가이드 | ${SITE.name}`;
   const desc = g.lead.slice(0, 150);
@@ -443,7 +448,7 @@ function buildGuide(c, list) {
 <section><h1>${esc(c)} 구매 가이드</h1><p>${esc(g.lead)}</p></section>
 ${g.sections.map(([h, t]) => `<section><h2>${esc(h)}</h2><p>${esc(t)}</p></section>`).join('')}
 <section><h2>구매 전 체크리스트</h2><ul class="ip-tips">${g.check.map(x => `<li>${esc(x)}</li>`).join('')}</ul></section>
-${items.length ? `<section><h2>${esc(c)} 인기 상품</h2><ul class="ip-tips">${items.map(p => `<li><a href="${esc(p.url)}" target="_blank" rel="sponsored nofollow noopener">${esc(p.name)}</a> ${won(p.price)}</li>`).join('')}</ul></section>` : ''}
+${items.length ? `<section><h2>${esc(c)} 인기 상품</h2>${prodCards(items)}${DISCLOSE}</section>` : ''}
 ${others.length ? `<section><h2>다른 분야 구매 가이드</h2><ul class="ip-tips">${others.map(k => `<li><a href="${guideUrl(k)}">${esc(k)} 구매 가이드</a></li>`).join('')}</ul></section>` : ''}
 <p class="ip-note"><a href="${catUrl(c)}">${esc(c)} 인기 랭킹 전체 보기</a> 가격과 재고는 쿠팡에서 바뀔 수 있습니다. ${esc(SITE.name)} 사이트는 상품을 소개만 하는 사이트이며 판매 당사자가 아닙니다.</p>
 </article>${faqHtml(catFaq(c))}`;
@@ -536,18 +541,26 @@ ${tips.length ? `<section><h2>${esc(cat)} 고를 때 확인할 점</h2><ul class
   return { title: `${nm} 상품 소개 | ${SITE.name}`, desc, canonical: abs(pblogUrl(p)), body, ld: [crumbs([['홈', '/'], ['블로그', '/blog'], [nm, pblogUrl(p)]]), ld({ '@type': 'Article', headline: `${nm} 상품 소개`, description: desc, inLanguage: 'ko-KR', datePublished: date, dateModified: date, image: p.image || undefined, author: { '@type': 'Organization', name: SITE.name }, publisher: { '@type': 'Organization', name: SITE.name }, mainEntityOfPage: abs(pblogUrl(p)) })] };
 }
 function buildBlog(post, list) {
-  const items = list.filter(p => p.category === post.cat).slice(0, 6);
+  const same = list.filter(p => p.category === post.cat);
+  const items = same.slice(0, 8);
+  const priced = same.filter(p => p.price).sort((x, y) => x.price - y.price);
+  const low = priced.slice(0, 4);
+  const med = priced.length ? priced[Math.floor(priced.length / 2)].price : 0;
+  const stat = priced.length >= 5 ? `쿠팡에 올라온 ${post.cat} 상품 ${priced.length}개의 판매가는 ${fmt(priced[0].price)}원부터 ${fmt(priced[priced.length - 1].price)}원까지이고 가운데 값은 ${fmt(med)}원입니다. 같은 분야라도 구성과 용량에 따라 가격 차이가 크니 상품 이름의 구성을 함께 비교하세요.` : '';
+  const tips = (GUIDE[post.cat] || []).slice(0, 5);
   const others = (SITE.blog || []).filter(x => x.slug !== post.slug).slice(0, 6);
   const desc = post.lead.slice(0, 150);
   const body = `<article class="ip gd ssr" data-cat="${esc(post.cat)}"><nav class="crumb"><a href="/">홈</a> › <a href="/blog">블로그</a> › <span>${esc(post.title)}</span></nav>
 <section><h1>${esc(post.title)}</h1><p><small>${esc(post.date)}</small></p><p>${esc(post.lead)}</p></section>
 ${post.sections.map(([h, t]) => `<section><h2>${esc(h)}</h2><p>${esc(t)}</p></section>`).join('')}
 ${post.check && post.check.length ? `<section><h2>정리하면</h2><ul class="ip-tips">${post.check.map(x => `<li>${esc(x)}</li>`).join('')}</ul></section>` : ''}
-${items.length ? `<section><h2>${esc(post.cat)} 인기 상품</h2><ul class="ip-tips">${items.map(p => `<li><a href="${esc(p.url)}" target="_blank" rel="sponsored nofollow noopener">${esc(p.name)}</a> ${won(p.price)}</li>`).join('')}</ul><p><a href="${catUrl(post.cat)}">${esc(post.cat)} 인기 랭킹 전체 보기</a>${hasGuide(post.cat) ? ` · <a href="${guideUrl(post.cat)}">${esc(post.cat)} 구매 가이드</a>` : ''}</p></section>` : ''}
+${stat ? `<section><h2>${esc(post.cat)} 가격 한눈에 보기</h2><p>${esc(stat)}</p>${low.length ? `<h3>가격이 낮은 상품</h3>${prodCards(low)}` : ''}</section>` : ''}
+${items.length ? `<section><h2>${esc(post.cat)} 인기 상품</h2>${prodCards(items)}<p><a href="${catUrl(post.cat)}">${esc(post.cat)} 인기 랭킹 전체 보기</a>${hasGuide(post.cat) ? ` · <a href="${guideUrl(post.cat)}">${esc(post.cat)} 구매 가이드</a>` : ''}</p>${DISCLOSE}</section>` : ''}
+${tips.length ? `<section><h2>${esc(post.cat)} 고를 때 확인할 점</h2><ul class="ip-tips">${tips.map(t => `<li>${esc(clean(t))}</li>`).join('')}</ul></section>` : ''}
 ${others.length ? `<section><h2>다른 글</h2><ul class="ip-tips">${others.map(x => `<li><a href="${blogUrl(x.slug)}">${esc(x.title)}</a></li>`).join('')}</ul></section>` : ''}
-<p class="ip-note"><a href="/blog">블로그 전체 보기</a> 가격과 재고는 쿠팡에서 바뀔 수 있습니다. ${esc(SITE.name)} 사이트는 상품을 소개만 하는 사이트이며 판매 당사자가 아닙니다.</p></article>`;
+<p class="ip-note"><a href="/blog">블로그 전체 보기</a> 가격과 재고는 쿠팡에서 바뀔 수 있습니다. ${esc(SITE.name)} 사이트는 상품을 소개만 하는 사이트이며 판매 당사자가 아닙니다.</p></article>${SITE.cats[post.cat] ? faqHtml(catFaq(post.cat)) : ''}`;
   const img = (items.find(p => p.image) || {}).image;
-  return { title: `${post.title} | ${SITE.name}`, desc, canonical: abs(blogUrl(post.slug)), body, ld: [crumbs([['홈', '/'], ['블로그', '/blog'], [post.title, blogUrl(post.slug)]]), ld({ '@type': 'Article', headline: post.title, description: desc, inLanguage: 'ko-KR', datePublished: post.date, dateModified: post.date, image: img || undefined, author: { '@type': 'Organization', name: SITE.name }, publisher: { '@type': 'Organization', name: SITE.name }, mainEntityOfPage: abs(blogUrl(post.slug)) })] };
+  return { title: `${post.title} | ${SITE.name}`, desc, canonical: abs(blogUrl(post.slug)), body, ld: [crumbs([['홈', '/'], ['블로그', '/blog'], [post.title, blogUrl(post.slug)]]), ld({ '@type': 'Article', headline: post.title, description: desc, inLanguage: 'ko-KR', datePublished: post.date, dateModified: post.date, image: img || undefined, author: { '@type': 'Organization', name: SITE.name }, publisher: { '@type': 'Organization', name: SITE.name }, mainEntityOfPage: abs(blogUrl(post.slug)) }), ...(SITE.cats[post.cat] ? [faqLd(catFaq(post.cat))] : [])] };
 }
 
 // 숏폼 영상 페이지 (하위 주소): 분야에 맞는 세로 영상과 그 분야 인기 상품의 실시간 가격을 함께 보여 준다
@@ -795,7 +808,7 @@ async function seo(req, env, url, ctx, h = {}) {
     const r = isStudio ? (p === '/' ? { t: 'studio' } : null) : route(p);
     if (!r) return null;
     const cache = caches.default;
-    const key = new Request(url.origin + url.pathname + '?v=192' + (r.t === 'pblog' ? 'c' : '') + '&s=' + SITE.id); // 상품 블로그 글만 따로 올려 옛 짧은 주소가 남은 저장본을 건너뛴다
+    const key = new Request(url.origin + url.pathname + '?v=193' + (r.t === 'pblog' ? 'c' : '') + '&s=' + SITE.id); // 상품 블로그 글만 따로 올려 옛 짧은 주소가 남은 저장본을 건너뛴다
     let miss = false; // 상품 목록은 읽었는데 이 상품만 없을 때
     const gone = () => new Response('<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>상품이 목록에서 빠졌어요</title><body style="font-family:sans-serif;padding:40px;line-height:1.7"><h1>이 상품은 더 이상 목록에 없어요</h1><p>판매가 끝났거나 인기 목록에서 빠진 상품입니다.</p><p><a href="/all">전체 상품 보기</a></p>', { status: 410, headers: { 'content-type': 'text/html;charset=utf-8', 'cache-control': 'public,max-age=3600', 'x-robots-tag': 'noindex' } });
     const gen = async () => {
