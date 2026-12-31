@@ -55,7 +55,7 @@ function composeProduct(x) {
   const nm = full.length > 50 ? full.slice(0, 50).replace(/\s\S*$/, '') : full;
   const cat = x.category ? clean(x.category) : '이 분야', pr = won(x.price);
   let h = 0; for (const ch of link) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  const pick = (arr, k) => arr[(h >> k) % arr.length];
+  const pick = (arr, k) => arr[(h >>> k) % arr.length];
   // 상품 이름에 적힌 수량과 용량
   const specs = [...new Set((full.match(/\d+(?:\.\d+)?\s?(?:kg|g|ml|mL|L|개입|개|매|팩|롤|장|입|구|단|cm|mm|m|인치|W|V|mAh|세트|병|봉|캔|켤레|족)(?![a-zA-Z가-힣])/g) || []).map(t => t.replace(/\s/g, '')))].slice(0, 3);
   // 같은 분야 안에서 가격 위치
