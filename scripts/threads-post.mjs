@@ -37,14 +37,18 @@ async function compose(c) {
 // 상품 글: 사진과 상품 이름과 가격과 쿠팡 링크(우리 사이트 이동 주소) 3번과 쿠팡 파트너스 고지 문구
 const won = n => n >= 10000 ? (Math.round(n / 1000) / 10) + '만원' : n + '원';
 const DISCLOSE = '이 포스팅은 쿠팡 파트너스 활동의 일환으로 수수료를 받습니다';
+const subOf = S => String(S.subId || S.host || S.id).replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/.*$/, '').replace(/\./g, '');
+const reSub = (u, S) => /[?&]subid=/i.test(u) ? u.replace(/([?&]subid=)[^&]*/i, '$1' + encodeURIComponent(subOf(S))) : u;
+let LINKS = null;
 async function productCandidates(id) {
   const host = SITES[id].host.replace(/\/$/, '');
   const rs = await fetch(host + '/api/products', { headers: UA }); if (!rs.ok || !/json/.test(rs.headers.get('content-type') || '')) throw new Error('상품 목록 ' + rs.status);
   const list = await rs.json();
-  return (Array.isArray(list) ? list : (list.products || [])).filter(x => x.url && x.image && x.name && x.price > 0 && !done.has(host + x.url)).map(x => ({ ...x, host, u: host + x.url }));
+  if (!LINKS) LINKS = JSON.parse((await kvGet('links')) || '{}');
+  return (Array.isArray(list) ? list : (list.products || [])).filter(x => x.url && x.image && x.name && x.price > 0 && !done.has(host + x.url)).map(x => ({ ...x, host, u: host + x.url, cu: LINKS[x.url.slice(1, 5)] ? reSub(LINKS[x.url.slice(1, 5)].u, SITES[id]) : '' })).filter(x => /^https:\/\/[a-z.]*coupang\.com\//.test(x.cu));
 }
 function composeProduct(x) {
-  const full = clean(x.name), link = x.u;
+  const full = clean(x.name), link = x.cu;
   const nm = full.length > 50 ? full.slice(0, 50).replace(/\s\S*$/, '') : full;
   const cat = x.category ? clean(x.category) : '이 분야', pr = won(x.price);
   let h = 0; for (const ch of link) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
