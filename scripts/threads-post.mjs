@@ -46,21 +46,29 @@ async function productCandidates(id) {
   const rs = await fetch(host + '/api/products', { headers: UA }); if (!rs.ok || !/json/.test(rs.headers.get('content-type') || '')) throw new Error('상품 목록 ' + rs.status);
   const list = await rs.json();
   if (!LINKS) LINKS = JSON.parse((await kvGet('links')) || '{}');
-  return (Array.isArray(list) ? list : (list.products || [])).filter(x => x.url && x.image && x.name && x.price > 0 && !done.has(host + x.url)).map(x => ({ ...x, host, u: host + x.url, cu: LINKS[x.url.slice(1, 5)] ? reSub(LINKS[x.url.slice(1, 5)].u, SITES[id]) : '' })).filter(x => /^https:\/\/[a-z.]*coupang\.com\//.test(x.cu));
+  const all = Array.isArray(list) ? list : (list.products || []);
+  const peer = c => all.filter(y => y.category === c && y.price > 0).map(y => y.price).sort((a, b) => a - b);
+  return all.filter(x => x.url && x.image && x.name && x.price > 0 && !done.has(host + x.url)).map(x => ({ ...x, peers: peer(x.category), host, u: host + x.url, cu: LINKS[x.url.slice(1, 5)] ? reSub(LINKS[x.url.slice(1, 5)].u, SITES[id]) : '' })).filter(x => /^https:\/\/[a-z.]*coupang\.com\//.test(x.cu));
 }
 function composeProduct(x) {
   const full = clean(x.name), link = x.u;
   const nm = full.length > 50 ? full.slice(0, 50).replace(/\s\S*$/, '') : full;
   const cat = x.category ? clean(x.category) : '이 분야', pr = won(x.price);
   let h = 0; for (const ch of link) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  const T = [
-    `${nm}\n요즘 ${cat} 찾는 분들이 많이 보는 상품이에요\n지금 쿠팡에서 ${pr}\n구성이랑 크기는 한 번 더 확인하고 고르세요\n링크는 댓글에 달아둘게요`,
-    `${cat} 보다가 눈에 들어와서 가져왔어요\n${nm}\n가격은 ${pr} 정도예요\n후기랑 구성 꼼꼼히 보고 결정하면 좋아요\n링크는 댓글에 있어요`,
-    `${nm}\n${cat} 인기 목록에 올라와 있길래 정리해봤어요\n쿠팡 기준 ${pr}\n사이즈나 수량은 상세페이지에서 꼭 확인해보세요\n댓글에 링크 남겨요`,
-    `오늘 챙겨본 ${cat} 상품이에요\n${nm}\n지금 가격은 ${pr}\n궁금하면 댓글 링크에서 확인해보세요`
-  ];
+  const pick = (arr, k) => arr[(h >> k) % arr.length];
+  // 상품 이름에 적힌 수량과 용량
+  const specs = [...new Set((full.match(/\d+(?:\.\d+)?\s?(?:kg|g|ml|mL|L|개입|개|매|팩|롤|장|입|구|단|cm|mm|m|인치|W|V|mAh|세트|병|봉|캔|켤레|족)(?![a-zA-Z가-힣])/g) || []).map(t => t.replace(/\s/g, '')))].slice(0, 3);
+  // 같은 분야 안에서 가격 위치
+  const pe = x.peers || [], idx = pe.findIndex(v => v >= x.price), pos = pe.length >= 8 && idx >= 0 ? idx / (pe.length - 1) : -1;
+  const posLine = pos < 0 ? '' : pos < 0.34 ? pick([`${cat} 상품들 중에서는 저렴한 쪽이에요`, `같은 ${cat} 중에 가격이 낮은 편에 들어가요`], 3) : pos < 0.67 ? pick([`${cat} 중에서는 중간쯤 가격이에요`, `같은 분야에서 평균 정도예요`], 3) : pick([`${cat} 중에서는 조금 높은 쪽이에요`, `같은 분야에서 가격대가 있는 편이에요`], 3);
+  const opener = pick([`${cat} 보다가 눈에 들어와서 가져왔어요`, `요즘 ${cat} 찾는 분들이 많이 보는 상품이에요`, `${cat} 인기 목록에서 하나 골라봤어요`, `오늘 챙겨본 ${cat} 상품이에요`, `${cat} 필요하다는 분들 보라고 올려요`], 0);
+  const specLine = specs.length ? pick([`이름에 ${specs.join(' ')} 라고 적혀 있어서 구성은 그렇게 보면 돼요`, `상품명 기준으로 ${specs.join(' ')} 구성이에요`], 5) : '';
+  const priceLine = pick([`지금 쿠팡 가격은 ${pr}이에요`, `가격은 ${pr} 정도로 올라와 있어요`, `쿠팡에서 ${pr}에 팔고 있어요`], 7);
+  const rocket = /로켓|rocket/i.test(String(x.badge || '')) ? '로켓배송 표시가 붙어 있어요' : '';
+  const close = pick([`사기 전에 후기랑 상세페이지에서 구성 한 번 더 보세요`, `가격은 수시로 바뀌니까 살 때 다시 확인하세요`, `크기나 수량은 꼭 상세페이지에서 확인하고 고르세요`, `필요한 분은 댓글 링크에서 확인해보세요`], 9);
+  const text = [opener, nm, specLine, priceLine, posLine, rocket, close, '링크는 댓글에 달아둘게요'].filter(Boolean).join('\n');
   const reply = `${DISCLOSE}\n\n${link}\n${link}\n${link}`;
-  return { text: T[h % T.length], reply, image: x.image };
+  return { text, reply, image: x.image };
 }
 async function post(text, image, replyTo) {
   const H = { authorization: `Bearer ${TOKEN}`, 'content-type': 'application/x-www-form-urlencoded' };
