@@ -39,8 +39,9 @@ const won = n => n >= 10000 ? (Math.round(n / 1000) / 10) + '만원' : n + '원'
 const DISCLOSE = '이 포스팅은 쿠팡 파트너스 활동의 일환으로 수수료를 받습니다';
 async function productCandidates(id) {
   const host = SITES[id].host.replace(/\/$/, '');
-  const list = await (await fetch(host + '/api/products', { headers: UA })).json();
-  return (Array.isArray(list) ? list : []).filter(x => x.url && x.image && x.name && x.price > 0 && !done.has(host + x.url)).map(x => ({ ...x, host, u: host + x.url }));
+  const rs = await fetch(host + '/api/products', { headers: UA }); if (!rs.ok || !/json/.test(rs.headers.get('content-type') || '')) throw new Error('상품 목록 ' + rs.status);
+  const list = await rs.json();
+  return (Array.isArray(list) ? list : (list.products || [])).filter(x => x.url && x.image && x.name && x.price > 0 && !done.has(host + x.url)).map(x => ({ ...x, host, u: host + x.url }));
 }
 function composeProduct(x) {
   const name = clean(x.name).slice(0, 70).trim(), link = x.u;
