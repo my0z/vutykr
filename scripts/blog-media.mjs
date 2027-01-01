@@ -48,3 +48,8 @@ async function run() {
   console.log('블로그 사진 완료', Object.values(index).filter(m => m.photos.length >= 2 && m.video).length, '/', Object.keys(queries).length);
 }
 await run().catch(e => console.log('블로그 사진 실패', e.message));
+// 한 번도 못 채운 글이 남아 있으면 이어서 도는 배너 작업은 Pexels 를 쓰지 않는다 (시간당 200회를 블로그에 먼저 준다 · 배너는 Pixabay 로 만든다)
+try {
+  const r = await kv('blogm:index'), done = r.ok ? await r.json() : {};
+  if (Object.keys(read('blog-media-queries.json')).some(k => !done[k])) delete process.env.PEXELS_API_KEY;
+} catch (e) {}
