@@ -540,7 +540,7 @@ ${tips.length ? `<section><h2>${esc(cat)} 고를 때 확인할 점</h2><ul class
   const date = new Date().toISOString().slice(0, 10);
   return { title: `${nm} 상품 소개 | ${SITE.name}`, desc, canonical: abs(pblogUrl(p)), body, ld: [crumbs([['홈', '/'], ['블로그', '/blog'], [nm, pblogUrl(p)]]), ld({ '@type': 'Article', headline: `${nm} 상품 소개`, description: desc, inLanguage: 'ko-KR', datePublished: date, dateModified: date, image: p.image || undefined, author: { '@type': 'Organization', name: SITE.name }, publisher: { '@type': 'Organization', name: SITE.name }, mainEntityOfPage: abs(pblogUrl(p)) })] };
 }
-function buildBlog(post, list) {
+function buildBlog(post, list, media, short) {
   const same = list.filter(p => p.category === post.cat);
   const items = same.slice(0, 8);
   const priced = same.filter(p => p.price).sort((x, y) => x.price - y.price);
@@ -550,16 +550,22 @@ function buildBlog(post, list) {
   const tips = (GUIDE[post.cat] || []).slice(0, 5);
   const others = (SITE.blog || []).filter(x => x.slug !== post.slug).slice(0, 6);
   const desc = post.lead.slice(0, 150);
+  const credit = (kind, x) => `<figcaption class="ip-note">${kind}: <a href="${esc(x.url)}" target="_blank" rel="nofollow noopener">${esc(x.by || 'Pexels')} / Pexels</a></figcaption>`;
+  const box = 'width:100%;height:auto;border-radius:14px;display:block';
+  const photo = n => { const x = media && media.photos && media.photos[n]; return x ? `<figure style="margin:14px 0"><img src="/blogm/${esc(x.id)}.jpg" alt="${esc(post.title)}" loading="${n ? 'lazy' : 'eager'}" style="${box}">${credit('사진', x)}</figure>` : ''; };
+  const mv = media && media.video;
+  const video = mv ? `<figure style="margin:14px 0"><video src="/blogm/${esc(mv.id)}.mp4" controls muted loop playsinline preload="metadata" style="${box}"></video>${credit('영상', mv)}</figure>` : short ? `<figure style="margin:14px auto;max-width:320px"><video src="/shorts/${esc(short.id)}.mp4" controls muted loop playsinline preload="metadata" style="${box}"></video></figure>` : '';
+  const mid = Math.ceil(post.sections.length / 2);
   const body = `<article class="ip gd ssr" data-cat="${esc(post.cat)}"><nav class="crumb"><a href="/">홈</a> › <a href="/blog">블로그</a> › <span>${esc(post.title)}</span></nav>
-<section><h1>${esc(post.title)}</h1><p><small>${esc(post.date)}</small></p><p>${esc(post.lead)}</p></section>
-${post.sections.map(([h, t]) => `<section><h2>${esc(h)}</h2><p>${esc(t)}</p></section>`).join('')}
+<section><h1>${esc(post.title)}</h1><p><small>${esc(post.date)}</small></p><p>${esc(post.lead)}</p>${photo(0)}</section>
+${post.sections.map(([h, t], n) => `<section><h2>${esc(h)}</h2><p>${esc(t)}</p>${n === mid - 1 ? photo(1) : ''}</section>`).join('')}${video ? `<section>${video}</section>` : ''}
 ${post.check && post.check.length ? `<section><h2>정리하면</h2><ul class="ip-tips">${post.check.map(x => `<li>${esc(x)}</li>`).join('')}</ul></section>` : ''}
 ${stat ? `<section><h2>${esc(post.cat)} 가격 한눈에 보기</h2><p>${esc(stat)}</p>${low.length ? `<h3>가격이 낮은 상품</h3>${prodCards(low)}` : ''}</section>` : ''}
 ${items.length ? `<section><h2>${esc(post.cat)} 인기 상품</h2>${prodCards(items)}<p><a href="${catUrl(post.cat)}">${esc(post.cat)} 인기 랭킹 전체 보기</a>${hasGuide(post.cat) ? ` · <a href="${guideUrl(post.cat)}">${esc(post.cat)} 구매 가이드</a>` : ''}</p>${DISCLOSE}</section>` : ''}
 ${tips.length ? `<section><h2>${esc(post.cat)} 고를 때 확인할 점</h2><ul class="ip-tips">${tips.map(t => `<li>${esc(clean(t))}</li>`).join('')}</ul></section>` : ''}
 ${others.length ? `<section><h2>다른 글</h2><ul class="ip-tips">${others.map(x => `<li><a href="${blogUrl(x.slug)}">${esc(x.title)}</a></li>`).join('')}</ul></section>` : ''}
 <p class="ip-note"><a href="/blog">블로그 전체 보기</a> 가격과 재고는 쿠팡에서 바뀔 수 있습니다. ${esc(SITE.name)} 사이트는 상품을 소개만 하는 사이트이며 판매 당사자가 아닙니다.</p></article>${SITE.cats[post.cat] ? faqHtml(catFaq(post.cat)) : ''}`;
-  const img = (items.find(p => p.image) || {}).image;
+  const img = media && media.photos && media.photos[0] ? abs(`/blogm/${media.photos[0].id}.jpg`) : (items.find(p => p.image) || {}).image;
   return { title: `${post.title} | ${SITE.name}`, desc, canonical: abs(blogUrl(post.slug)), body, ld: [crumbs([['홈', '/'], ['블로그', '/blog'], [post.title, blogUrl(post.slug)]]), ld({ '@type': 'Article', headline: post.title, description: desc, inLanguage: 'ko-KR', datePublished: post.date, dateModified: post.date, image: img || undefined, author: { '@type': 'Organization', name: SITE.name }, publisher: { '@type': 'Organization', name: SITE.name }, mainEntityOfPage: abs(blogUrl(post.slug)) }), ...(SITE.cats[post.cat] ? [faqLd(catFaq(post.cat))] : [])] };
 }
 
@@ -607,7 +613,7 @@ function build(r, list) {
   if (r.t === 'guide') return buildGuide(r.c, list);
   if (r.t === 'studio') return buildStudio(list, r.shorts);
   if (r.t === 'blogs') return buildBlogs(list);
-  if (r.t === 'blog') return buildBlog(r.post, list);
+  if (r.t === 'blog') return buildBlog(r.post, list, r.media, r.short);
   if (r.t === 'logs') return buildLogs(r.logs || []);
   if (r.t === 'log') return r.l ? buildLog(r.l, list) : null;
   if (r.t === 'topic') return buildTopic(r.c, r.k, list);
@@ -808,7 +814,7 @@ async function seo(req, env, url, ctx, h = {}) {
     const r = isStudio ? (p === '/' ? { t: 'studio' } : null) : route(p);
     if (!r) return null;
     const cache = caches.default;
-    const key = new Request(url.origin + url.pathname + '?v=194' + (r.t === 'pblog' ? 'c' : '') + '&s=' + SITE.id); // 상품 블로그 글만 따로 올려 옛 짧은 주소가 남은 저장본을 건너뛴다
+    const key = new Request(url.origin + url.pathname + '?v=195' + (r.t === 'pblog' ? 'c' : '') + '&s=' + SITE.id); // 상품 블로그 글만 따로 올려 옛 짧은 주소가 남은 저장본을 건너뛴다
     let miss = false; // 상품 목록은 읽었는데 이 상품만 없을 때
     const gone = () => new Response('<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>상품이 목록에서 빠졌어요</title><body style="font-family:sans-serif;padding:40px;line-height:1.7"><h1>이 상품은 더 이상 목록에 없어요</h1><p>판매가 끝났거나 인기 목록에서 빠진 상품입니다.</p><p><a href="/all">전체 상품 보기</a></p>', { status: 410, headers: { 'content-type': 'text/html;charset=utf-8', 'cache-control': 'public,max-age=3600', 'x-robots-tag': 'noindex' } });
     const gen = async () => {
@@ -824,6 +830,9 @@ async function seo(req, env, url, ctx, h = {}) {
       const list = rfirst((d && d.products) || []);
       const rr = { ...r };
       if (r.t === 'deals' || r.t === 'home') rr.drops = await getDrops(env, list);
+      if (r.t === 'blog') { // 글의 사진과 영상. 아직 없으면 같은 분야의 숏폼 영상을 보여 준다
+        try { rr.media = JSON.parse((await env.G.get('blogm:index')) || '{}')[SITE.id + '/' + r.post.slug]; if (!rr.media || !rr.media.video) { const vs = JSON.parse((await env.G.get('shorts:index')) || '[]').filter(x => x.site === SITE.id && x.cat === r.post.cat); rr.short = vs[vs.length - 1]; } } catch (e) {}
+      }
       if (r.t === 'studio') { try { rr.shorts = JSON.parse((await env.G.get('shorts:index')) || '[]').filter(x => x.site === SITE.id); } catch (e) { rr.shorts = []; } }
       if (r.t === 'logs' || r.t === 'log') {
         let all = []; try { all = JSON.parse((await env.DATA.get('logs', { cacheTtl: 60 })) || '[]'); } catch (e) {}

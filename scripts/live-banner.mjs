@@ -9,6 +9,7 @@ import { chromium } from 'playwright';
 import { SITES } from '../sites/index.js';
 import { EN } from './product-en.mjs';
 import { buildHtml, randomDesign, copyOf } from './banner-design.mjs';
+await import('./blog-media.mjs'); // 블로그 글의 사진과 영상 채우기 (없는 글만)
 
 const COVERR = process.env.COVERR_API_KEY || ''; // 있으면 Coverr 영상도 쓴다 (무료 등급은 출처 표시가 필요해 사이트 아래에 적는다)
 const PEXELS = process.env.PEXELS_API_KEY || ''; // 있으면 Pexels 사진과 동영상도 쓴다 (사진 가운데 구석에 출처를 적는다)

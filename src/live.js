@@ -20,6 +20,23 @@ export async function liveRoute(url, env, req) {
     }
     return new Response(buf, { headers: head });
   }
+  const bm = url.pathname.match(/^\/blogm\/(\d{1,20})\.(jpg|mp4)$/); // 블로그 글의 사진과 영상 (scripts/blog-media.mjs 가 채운다)
+  if (bm) {
+    const isVid = bm[2] === 'mp4';
+    const buf = await kv.get(`blogm:${isVid ? 'vid' : 'img'}:${bm[1]}`, 'arrayBuffer');
+    if (!buf) return new Response('없음', { status: 404 });
+    const head = { 'content-type': isVid ? 'video/mp4' : 'image/jpeg', 'cache-control': 'public,max-age=86400', 'accept-ranges': 'bytes' };
+    const rg = isVid && /^bytes=(\d*)-(\d*)$/.exec(req.headers.get('range') || '');
+    if (rg) {
+      const total = buf.byteLength, a = rg[1] === '' ? Math.max(0, total - Number(rg[2])) : Number(rg[1]), b = rg[1] === '' || rg[2] === '' ? total - 1 : Math.min(Number(rg[2]), total - 1);
+      if (a > b || a >= total) return new Response(null, { status: 416, headers: { 'content-range': `bytes */${total}` } });
+      return new Response(buf.slice(a, b + 1), { status: 206, headers: { ...head, 'content-range': `bytes ${a}-${b}/${total}`, 'content-length': String(b - a + 1) } });
+    }
+    return new Response(buf, { headers: head });
+  }
+  if (url.pathname === '/api/blogm') { // 블로그 사진 목록 (어울리는지 확인용)
+    return json(JSON.parse((await kv.get('blogm:index')) || '{}'), { 'cache-control': 'no-store' });
+  }
   const sm = url.pathname.match(/^\/shorts\/([A-Za-z0-9]+)\.mp4$/); // 숏폼 영상 (분야별 세로 영상)
   if (sm) {
     const buf = await kv.get(`shorts:vid:${sm[1]}`, 'arrayBuffer');
