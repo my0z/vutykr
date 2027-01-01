@@ -15,6 +15,12 @@ main() { # 전체를 함수로 읽어 둔 뒤 실행한다 (실행 중에 git pu
   timeout 120 git pull -q --ff-only || echo "git pull 실패 · 지금 있는 코드로 돌린다"
   [ -r "$envf" ] || { echo "키 파일 없음: $envf · scripts/vm/setup.sh 를 먼저 실행한다"; return 1; }
   set -a; . "$envf"; set +a
+  # VM 백업은 하지 않는다 (사용자 지시 2027-01-02). backup.js cron 줄만 지우고 지우기 전 crontab 은 사본을 남긴다
+  local cur
+  if cur="$(crontab -l 2>/dev/null)" && grep -q 'backup\.js' <<< "$cur"; then
+    printf '%s\n' "$cur" > "$HOME/.crontab.before-nobackup"
+    grep -v 'backup\.js' <<< "$cur" | crontab - && echo "VM 백업 cron 을 껐다"
+  fi
   if [ "$job" = shorts ]; then
     export PER_SITE="${PER_SITE:-6}"
     timeout -k 30 2400 nice -n 19 ionice -c 3 node scripts/shorts.mjs 9>&- || code=$?
