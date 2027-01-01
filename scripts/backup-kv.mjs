@@ -16,7 +16,7 @@ for (const [title, ns] of Object.entries(targets)) {
     if (!r.success) { console.log('키 목록 실패', title, JSON.stringify(r.errors)); process.exit(1); }
     keys.push(...r.result.map(x => x.name)); cursor = r.result_info && r.result_info.cursor || '';
   } while (cursor);
-  const small = keys.filter(k => !/^(live:(img|vid)|shorts:vid):/.test(k));
+  const small = keys.filter(k => !/^(live:(img|vid)|shorts:vid|blogm:(img|vid)):/.test(k));
   out[title] = {};
   let i = 0; // 값은 30개씩 동시에 받는다 (글이 많은 저장소가 오래 걸리지 않게)
   await Promise.all(Array.from({ length: 30 }, async () => {
