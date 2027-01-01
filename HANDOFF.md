@@ -231,3 +231,4 @@
 - 구현: my0z/usb.new 의 `src/lib/scsi-flags.js` 의 `LIVE` 집합과 `feature(이름 staging)`. 새 기능은 `feature()` 로 감싸고 LIVE 에 넣지 않은 채 푸시한다. 승인되면 이름을 LIVE 에 넣고 푸시한다.
 - ex.scsi.kr 은 검색에서 숨김(noindex)이고 방문 통계에 세지 않는다. 지금 LIVE 에는 shop(옛 글 머리말 보정 · 쿠팡 연결 · 다음 영상 카드)만 있다.
 - 12월 29일 추가분: scsi.kr/0 통계 화면(방문 전 주소 · 유입 · 기기 · 시간대 등 scsi_dim 표), usb.kr/0 통합 통계의 scsi.kr 패널, 12개 사이트 /0 암호 입력창(analytics.js login), 카운터 1시간 중복 제외.
+- 2027-01-02 스레드 상품 글: 본문에도 상품 이미지를 붙인다 (링크 없는 이미지 · 사용자 요청). 댓글은 그대로 (쿠팡 파트너스 고지 + 링크 3번 + 이미지). scripts/threads-post.mjs 의 본문 post() 에 image 를 넘긴다 (guide 모드는 image 가 빈 값이라 그대로).

@@ -95,7 +95,7 @@ for (const id of ids) {
     }
     if (!text) continue;
     console.log(`--- ${id}\n${text}${reply ? '\n  [댓글]\n' + reply : ''}`);
-    if (!DRY) { const pid = await post(text, MODE === 'guide' ? image : '', ''); if (reply) { await sleep(4000); await post(reply, image, pid); } log.push({ u: key, s: id, t: Date.now(), id: pid }); await kvPut('threads:posted', JSON.stringify(log.slice(-2000))); console.log('올림', pid); }
+    if (!DRY) { const pid = await post(text, image, ''); if (reply) { await sleep(4000); await post(reply, image, pid); } log.push({ u: key, s: id, t: Date.now(), id: pid }); await kvPut('threads:posted', JSON.stringify(log.slice(-2000))); console.log('올림', pid); }
     made++;
   } catch (e) { console.log('실패', id, e.message); }
 }
