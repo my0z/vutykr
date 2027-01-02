@@ -1,5 +1,5 @@
 // 블로그 글에 붙일 사진 2장과 영상 1개를 Pexels 에서(한도에 걸리면 Pixabay 에서) 받아 KV 에 둔다. Oracle VM 의 배너 작업이 매시 부른다 (GitHub Actions 는 쓰지 않는다)
-// 없는 글만 채운다. 어울리지 않는 것은 sites/blog-media-block.json 에 Pexels 번호를 적으면 지우고 다시 받는다
+// 없는 글만 채운다. 어울리지 않는 것은 sites/blog-media-block.json 에 번호를 적으면 빠진다
 import { readFileSync } from 'node:fs';
 
 const read = f => JSON.parse(readFileSync(new URL('../sites/' + f, import.meta.url)));
@@ -54,7 +54,7 @@ async function run() {
   let left = Number(process.env.BLOG_PER_RUN || 30);
   for (const [key, q] of Object.entries(queries)) {
     const m = index[key] || { photos: [], video: null };
-    if ((m.photos.length >= 2 || m.pn) && (m.video || m.vn)) continue;
+    if (index[key]) continue; // 한 번 채운 글은 다시 받지 않는다 (빼낸 자리에 확인 안 한 사진이 붙지 않게 · 다시 받으려면 KV 목록에서 그 글을 지운다)
     if (!left--) break;
     try {
       if (m.photos.length < 2 && !m.pn) for (const p of await photos(q)) {

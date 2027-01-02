@@ -238,3 +238,4 @@
 - 사진과 영상: VM 배너 작업이 scripts/blog-media.mjs 를 불러 KV(blogm:*)에 채운다. 새 글은 sites/blog-media-queries.json 에 "사이트/slug": "영어 검색어" 를 더한다. 어울리지 않는 것은 sites/blog-media-block.json 에 번호를 적는다. 목록은 /api/blogm · 파일은 /blogm/<번호>.jpg|mp4.
 - GitHub Actions 는 되도록 쓰지 않는다 (작업은 VM 에서).
 - VM 에서는 백업하지 않는다. scripts/vm/run.sh 가 usb.new backup.js cron 줄을 지운다. Actions 의 KV 백업(maintenance.yml)은 계속 한다.
+- 2027-01-02 84편 사진과 영상을 눈으로 확인해 아닌 것은 block 목록에 넣었다. 빼낸 자리는 다시 채우지 않는다. 새 글의 사진은 자동으로 붙으므로 한 번 확인한다.
