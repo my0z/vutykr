@@ -234,7 +234,7 @@
 - 2027-01-02 스레드 상품 글: 본문에도 상품 이미지를 붙인다 (링크 없는 이미지 · 사용자 요청). 댓글은 그대로 (쿠팡 파트너스 고지 + 링크 3번 + 이미지). scripts/threads-post.mjs 의 본문 post() 에 image 를 넘긴다 (guide 모드는 image 가 빈 값이라 그대로).
 
 ## 2027-01-02 블로그와 백업 (사용자 지시)
-- 블로그 글이 성의 없다는 지적: 소제목 6개 이상과 본문 1500자 이상으로 쓰고 사진과 영상을 붙인다. 본보기는 vuty 의 winter-knit-care-guide. 나머지 83편은 아직 짧다.
+- 블로그 글이 성의 없다는 지적: 소제목 6개 이상과 본문 1500자 이상으로 쓰고 사진과 영상을 붙인다. 본보기는 vuty 의 winter-knit-care-guide. 2027-01-02 에 84편 모두 이 기준으로 다시 썼다.
 - 사진과 영상: VM 배너 작업이 scripts/blog-media.mjs 를 불러 KV(blogm:*)에 채운다. 새 글은 sites/blog-media-queries.json 에 "사이트/slug": "영어 검색어" 를 더한다. 어울리지 않는 것은 sites/blog-media-block.json 에 번호를 적는다. 목록은 /api/blogm · 파일은 /blogm/<번호>.jpg|mp4.
 - GitHub Actions 는 되도록 쓰지 않는다 (작업은 VM 에서).
 - VM 에서는 백업하지 않는다. scripts/vm/run.sh 가 usb.new backup.js cron 줄을 지운다. Actions 의 KV 백업(maintenance.yml)은 계속 한다.
