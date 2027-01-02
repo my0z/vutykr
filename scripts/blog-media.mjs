@@ -1,4 +1,4 @@
-// 블로그 글에 붙일 사진 2장과 영상 1개를 Pexels 에서 받아 KV 에 둔다. Oracle VM 의 배너 작업이 매시 부른다 (GitHub Actions 는 쓰지 않는다)
+// 블로그 글에 붙일 사진 2장과 영상 1개를 Pexels 에서(한도에 걸리면 Pixabay 에서) 받아 KV 에 둔다. Oracle VM 의 배너 작업이 매시 부른다 (GitHub Actions 는 쓰지 않는다)
 // 없는 글만 채운다. 어울리지 않는 것은 sites/blog-media-block.json 에 Pexels 번호를 적으면 지우고 다시 받는다
 import { readFileSync } from 'node:fs';
 
@@ -10,8 +10,38 @@ const put = async (k, body) => { const r = await kv(k, { method: 'PUT', body });
 const search = async url => { const r = await fetch(url, { headers: { authorization: PEXELS }, signal: AbortSignal.timeout(30000) }); if (!r.ok) throw new Error('Pexels ' + r.status); return r.json(); };
 const grab = async (url, max) => { const r = await fetch(url, { signal: AbortSignal.timeout(60000) }); if (!r.ok) throw new Error('내려받기 ' + r.status); const b = Buffer.from(await r.arrayBuffer()); return b.length <= max ? b : null; };
 
+const PIXABAY = process.env.PIXABAY_API_KEY;
+const PIX = 9000000000000; // Pixabay 번호는 앞에 9 를 붙여 Pexels 번호와 겹치지 않게 한다
+let noPex = !PEXELS;
+
+// 두 곳의 결과를 같은 모양으로 맞춘다: { id, by, url, alt, src, link }
+async function photos(q) {
+  if (!noPex) try {
+    return ((await search(`https://api.pexels.com/v1/search?query=${encodeURIComponent(q)}&per_page=15&orientation=landscape`)).photos || []).map(p => ({ id: p.id, by: p.photographer, url: p.url, alt: p.alt || q, src: 'Pexels', link: p.src.large }));
+  } catch (e) { if (!/429/.test(e.message)) throw e; noPex = true; console.log('블로그 사진: Pexels 한도 → Pixabay'); }
+  if (!PIXABAY) throw new Error('Pexels 429 · Pixabay 키 없음');
+  const r = await fetch(`https://pixabay.com/api/?key=${PIXABAY}&q=${encodeURIComponent(q)}&image_type=photo&orientation=horizontal&safesearch=true&per_page=20`, { signal: AbortSignal.timeout(30000) });
+  if (!r.ok) throw new Error('Pixabay ' + r.status);
+  return ((await r.json()).hits || []).map(p => ({ id: PIX + p.id, by: p.user, url: p.pageURL, alt: p.tags, src: 'Pixabay', link: p.largeImageURL }));
+}
+async function videos(q) {
+  if (!noPex) try {
+    return ((await search(`https://api.pexels.com/videos/search?query=${encodeURIComponent(q)}&per_page=10&orientation=landscape`)).videos || []).map(v => {
+      const f = (v.video_files || []).filter(x => x.file_type === 'video/mp4' && x.width >= 600 && x.width <= 1280).sort((a, b) => a.width - b.width)[0];
+      return f && { id: v.id, by: v.user && v.user.name, url: v.url, alt: q, src: 'Pexels', link: f.link, duration: v.duration };
+    }).filter(Boolean);
+  } catch (e) { if (!/429/.test(e.message)) throw e; noPex = true; console.log('블로그 사진: Pexels 한도 → Pixabay'); }
+  if (!PIXABAY) throw new Error('Pexels 429 · Pixabay 키 없음');
+  const r = await fetch(`https://pixabay.com/api/videos/?key=${PIXABAY}&q=${encodeURIComponent(q)}&safesearch=true&per_page=20`, { signal: AbortSignal.timeout(30000) });
+  if (!r.ok) throw new Error('Pixabay ' + r.status);
+  return ((await r.json()).hits || []).map(v => {
+    const f = [v.videos.small, v.videos.medium].find(x => x && x.url && x.width >= 600 && x.width <= 1280);
+    return f && { id: PIX + v.id, by: v.user, url: v.pageURL, alt: v.tags, src: 'Pixabay', link: f.url, duration: v.duration };
+  }).filter(Boolean);
+}
+
 async function run() {
-  if (!PEXELS || !TOKEN) return console.log('블로그 사진: 키 없음');
+  if ((!PEXELS && !PIXABAY) || !TOKEN) return console.log('블로그 사진: 키 없음');
   const queries = read('blog-media-queries.json'), block = new Set(read('blog-media-block.json').map(String));
   const got = await kv('blogm:index');
   if (!got.ok && got.status !== 404) throw new Error('KV 읽기 ' + got.status); // 읽기에 실패하면 목록을 덮어쓰지 않는다
@@ -24,22 +54,21 @@ async function run() {
     if (m.photos.length >= 2 && m.video) continue;
     if (!left--) break;
     try {
-      const e = encodeURIComponent(q);
-      if (m.photos.length < 2) for (const p of (await search(`https://api.pexels.com/v1/search?query=${e}&per_page=15&orientation=landscape`)).photos || []) {
+      if (m.photos.length < 2) for (const p of await photos(q)) {
         if (m.photos.length >= 2) break;
         if (used.has(String(p.id))) continue;
-        const buf = await grab(p.src.large, 1e6); if (!buf) continue;
+        const buf = await grab(p.link, 1.5e6); if (!buf) continue;
         await put(`blogm:img:${p.id}`, buf); used.add(String(p.id));
-        m.photos.push({ id: p.id, by: p.photographer, url: p.url, alt: p.alt || q });
+        m.photos.push({ id: p.id, by: p.by, url: p.url, alt: p.alt, src: p.src });
       }
-      if (!m.video) for (const v of (await search(`https://api.pexels.com/videos/search?query=${e}&per_page=10&orientation=landscape`)).videos || []) {
-        const f = (v.video_files || []).filter(x => x.file_type === 'video/mp4' && x.width >= 600 && x.width <= 1280).sort((a, b) => a.width - b.width)[0];
-        if (!f || v.duration > 30 || used.has(String(v.id))) continue;
-        const buf = await grab(f.link, 8e6); if (!buf) continue;
+      if (!m.video) for (const v of await videos(q)) {
+        if (v.duration > 30 || used.has(String(v.id))) continue;
+        const buf = await grab(v.link, 8e6); if (!buf) continue;
         await put(`blogm:vid:${v.id}`, buf); used.add(String(v.id));
-        m.video = { id: v.id, by: v.user && v.user.name, url: v.url };
+        m.video = { id: v.id, by: v.by, url: v.url, alt: v.alt, src: v.src };
         break;
       }
+      await new Promise(r => setTimeout(r, 1500)); // Pixabay 분당 100회 제한
     } catch (e) { console.log('블로그 사진', key, e.message); if (/429/.test(e.message)) break; }
     index[key] = m;
     await put('blogm:index', JSON.stringify(index));
