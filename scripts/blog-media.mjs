@@ -13,6 +13,9 @@ const grab = async (url, max) => { const r = await fetch(url, { signal: AbortSig
 const PIXABAY = process.env.PIXABAY_API_KEY;
 const PIX = 9000000000000; // Pixabay 번호는 앞에 9 를 붙여 Pexels 번호와 겹치지 않게 한다
 let noPex = !PEXELS;
+// Pixabay 는 태그가 느슨해 엉뚱한 것이 많다: 만화와 초록 배경은 빼고 영상은 검색어 낱말이 두 개 이상 태그에 있어야 쓴다
+const ART = /cartoon|animation|animated|illustration|green screen|chroma|3d|render/i;
+const hitsOf = (q, tags) => q.toLowerCase().split(/\s+/).filter(w => w.length >= 3).filter(w => tags.toLowerCase().includes(w.replace(/s$/, ''))).length;
 
 // 두 곳의 결과를 같은 모양으로 맞춘다: { id, by, url, alt, src, link }
 async function photos(q) {
@@ -22,7 +25,7 @@ async function photos(q) {
   if (!PIXABAY) throw new Error('Pexels 429 · Pixabay 키 없음');
   const r = await fetch(`https://pixabay.com/api/?key=${PIXABAY}&q=${encodeURIComponent(q)}&image_type=photo&orientation=horizontal&safesearch=true&per_page=20`, { signal: AbortSignal.timeout(30000) });
   if (!r.ok) throw new Error('Pixabay ' + r.status);
-  return ((await r.json()).hits || []).map(p => ({ id: PIX + p.id, by: p.user, url: p.pageURL, alt: p.tags, src: 'Pixabay', link: p.largeImageURL }));
+  return ((await r.json()).hits || []).filter(p => !ART.test(p.tags)).map(p => ({ id: PIX + p.id, by: p.user, url: p.pageURL, alt: p.tags, src: 'Pixabay', link: p.largeImageURL }));
 }
 async function videos(q) {
   if (!noPex) try {
@@ -34,7 +37,7 @@ async function videos(q) {
   if (!PIXABAY) throw new Error('Pexels 429 · Pixabay 키 없음');
   const r = await fetch(`https://pixabay.com/api/videos/?key=${PIXABAY}&q=${encodeURIComponent(q)}&safesearch=true&per_page=20`, { signal: AbortSignal.timeout(30000) });
   if (!r.ok) throw new Error('Pixabay ' + r.status);
-  return ((await r.json()).hits || []).map(v => {
+  return ((await r.json()).hits || []).filter(v => !ART.test(v.tags) && hitsOf(q, v.tags) >= Math.min(2, q.split(/\s+/).length)).map(v => {
     const f = [v.videos.small, v.videos.medium].find(x => x && x.url && x.width >= 600 && x.width <= 1280);
     return f && { id: PIX + v.id, by: v.user, url: v.pageURL, alt: v.tags, src: 'Pixabay', link: f.url, duration: v.duration };
   }).filter(Boolean);
@@ -47,20 +50,21 @@ async function run() {
   if (!got.ok && got.status !== 404) throw new Error('KV 읽기 ' + got.status); // 읽기에 실패하면 목록을 덮어쓰지 않는다
   const index = got.ok ? await got.json() : {};
   const used = new Set(block);
-  for (const m of Object.values(index)) { m.photos = m.photos.filter(x => !block.has(String(x.id))); if (m.video && block.has(String(m.video.id))) m.video = null; for (const x of [...m.photos, m.video]) if (x) used.add(String(x.id)); }
+  for (const m of Object.values(index)) { const n = m.photos.length; m.photos = m.photos.filter(x => !block.has(String(x.id))); if (m.photos.length < n) m.pn = false; if (m.video && block.has(String(m.video.id))) { m.video = null; m.vn = false; } for (const x of [...m.photos, m.video]) if (x) used.add(String(x.id)); }
   let left = Number(process.env.BLOG_PER_RUN || 30);
   for (const [key, q] of Object.entries(queries)) {
     const m = index[key] || { photos: [], video: null };
-    if (m.photos.length >= 2 && m.video) continue;
+    if ((m.photos.length >= 2 || m.pn) && (m.video || m.vn)) continue;
     if (!left--) break;
     try {
-      if (m.photos.length < 2) for (const p of await photos(q)) {
+      if (m.photos.length < 2 && !m.pn) for (const p of await photos(q)) {
         if (m.photos.length >= 2) break;
         if (used.has(String(p.id))) continue;
         const buf = await grab(p.link, 1.5e6); if (!buf) continue;
         await put(`blogm:img:${p.id}`, buf); used.add(String(p.id));
         m.photos.push({ id: p.id, by: p.by, url: p.url, alt: p.alt, src: p.src });
       }
+      m.pn = true;
       if (!m.video) for (const v of await videos(q)) {
         if (v.duration > 30 || used.has(String(v.id))) continue;
         const buf = await grab(v.link, 8e6); if (!buf) continue;
@@ -68,6 +72,7 @@ async function run() {
         m.video = { id: v.id, by: v.by, url: v.url, alt: v.alt, src: v.src };
         break;
       }
+      m.vn = true;
       await new Promise(r => setTimeout(r, 1500)); // Pixabay 분당 100회 제한
     } catch (e) { console.log('블로그 사진', key, e.message); if (/429/.test(e.message)) break; }
     index[key] = m;

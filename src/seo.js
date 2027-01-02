@@ -1,4 +1,5 @@
 // SEO와 AEO 공용 모듈: 메타태그 JSON-LD 서버 렌더링 sitemap robots llms.txt
+import MEDIA_BLOCK from '../sites/blog-media-block.json' with { type: 'json' };
 import { DISC, SITES, ADS } from '../sites/index.js';
 import { indexNowKey } from './indexnow.js';
 import { legalPage, siteMail } from './legal.js';
@@ -814,7 +815,7 @@ async function seo(req, env, url, ctx, h = {}) {
     const r = isStudio ? (p === '/' ? { t: 'studio' } : null) : route(p);
     if (!r) return null;
     const cache = caches.default;
-    const key = new Request(url.origin + url.pathname + '?v=196' + (r.t === 'pblog' ? 'c' : '') + '&s=' + SITE.id); // 상품 블로그 글만 따로 올려 옛 짧은 주소가 남은 저장본을 건너뛴다
+    const key = new Request(url.origin + url.pathname + '?v=197' + (r.t === 'pblog' ? 'c' : '') + '&s=' + SITE.id); // 상품 블로그 글만 따로 올려 옛 짧은 주소가 남은 저장본을 건너뛴다
     let miss = false; // 상품 목록은 읽었는데 이 상품만 없을 때
     const gone = () => new Response('<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>상품이 목록에서 빠졌어요</title><body style="font-family:sans-serif;padding:40px;line-height:1.7"><h1>이 상품은 더 이상 목록에 없어요</h1><p>판매가 끝났거나 인기 목록에서 빠진 상품입니다.</p><p><a href="/all">전체 상품 보기</a></p>', { status: 410, headers: { 'content-type': 'text/html;charset=utf-8', 'cache-control': 'public,max-age=3600', 'x-robots-tag': 'noindex' } });
     const gen = async () => {
@@ -831,7 +832,7 @@ async function seo(req, env, url, ctx, h = {}) {
       const rr = { ...r };
       if (r.t === 'deals' || r.t === 'home') rr.drops = await getDrops(env, list);
       if (r.t === 'blog') { // 글의 사진과 영상. 아직 없으면 같은 분야의 숏폼 영상을 보여 준다
-        try { rr.media = JSON.parse((await env.G.get('blogm:index')) || '{}')[SITE.id + '/' + r.post.slug]; if (!rr.media || !rr.media.video) { const vs = JSON.parse((await env.G.get('shorts:index')) || '[]').filter(x => x.site === SITE.id && x.cat === r.post.cat); rr.short = vs[vs.length - 1]; } } catch (e) {}
+        try { rr.media = JSON.parse((await env.G.get('blogm:index')) || '{}')[SITE.id + '/' + r.post.slug]; if (rr.media) { const ok = x => x && !MEDIA_BLOCK.includes(String(x.id)); rr.media = { photos: rr.media.photos.filter(ok), video: ok(rr.media.video) ? rr.media.video : null }; } if (!rr.media || !rr.media.video) { const vs = JSON.parse((await env.G.get('shorts:index')) || '[]').filter(x => x.site === SITE.id && x.cat === r.post.cat); rr.short = vs[vs.length - 1]; } } catch (e) {}
       }
       if (r.t === 'studio') { try { rr.shorts = JSON.parse((await env.G.get('shorts:index')) || '[]').filter(x => x.site === SITE.id); } catch (e) { rr.shorts = []; } }
       if (r.t === 'logs' || r.t === 'log') {
